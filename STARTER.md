@@ -1,6 +1,6 @@
 # Next-DYO (Design Your Own) Headstone Application
 
-**Last Updated:** 2026-11-24
+**Last Updated:** 2026-11-26
 
 **Status entry order:** Add new dated status entries immediately after the table of contents, before the existing status entries. Keep status entries in reverse chronological order (newest first); do not append them to the end of this file.
 **Tech Stack:** Next.js 15.5.26, React 19, Three.js, R3F (React Three Fiber), Zustand, TypeScript, Tailwind CSS, PostgreSQL (local PostgreSQL + remote home.pl PostgreSQL), Nodemailer + React Email (email system), Playwright (dev screenshots), **Vitest 4.1.8** (unit tests), **Playwright 1.59.1** (E2E tests)
@@ -161,8 +161,25 @@
 148. [November 18 Home Shape Cards and Vercel Build Memory](#current-status-2026-11-18--home-shape-cards-and-vercel-build-memory)
 149. [November 19 Public Header and Popular Shape Loading](#current-status-2026-11-19--public-header-and-popular-shape-loading)
 150. [November 24 Design Catalog Counts and Category Navigation](#current-status-2026-11-24--design-catalog-counts-and-category-navigation)
+151. [November 26 Technical Audit, Vitest 100% Pass, ESLint 9 Flat Config Fix, and Next Link Migration](#current-status-2026-11-26--technical-audit-vitest-100-pass-eslint-9-flat-config-fix-and-next-link-migration)
 
 ---
+
+## Current Status (2026-11-26) — Technical Audit, Vitest 100% Pass, ESLint 9 Flat Config Fix, and Next Link Migration
+
+- **Full Project Quality & CI/CD Audit:** A comprehensive audit of the production repository was conducted following weeks of feature rollouts (AI Assistant, portal redesign, gallery indexing). Resolved all failing unit tests, configuration crashes, and linter errors to achieve a 100% clean validation pipeline.
+- **Vitest Unit Test Suite Recovery (166/166 passing):**
+  - In `lib/designer-preview-ready.ts`, removed premature empty-array short-circuits (`if (items.length === 0) return true;`) that previously masked unmounted/stale 3D objects still lingering in the Three.js scene (additions, motifs, inscriptions, emblems, images). Restored strict clean-scene verification.
+  - In `lib/virtual-designer-assistant.ts`, fixed academic prefix parsing (`prof.`, `dr.`) in Polish/English memorial commands, added automatic commemorative fallback subtexts for distinguished honorees, and tuned the base inscription font size to guarantee safe margin compliance (<= 11 mm) on bronze plaques.
+- **ESLint 9 Flat Config & Directory Scope:**
+  - Resolved `TypeError: Could not find plugin "react-hooks"` by explicitly scoping custom rule blocks to `files: ['**/*.{js,jsx,mjs,ts,tsx,mts,cts}']`.
+  - Added heavy artifact and export directories (`output/**`, `database-exports/**`, `logs/**`, `m3d/**`, `gsc/**`, `.next*/**`, `.tmp/**`) to `ignores` in `eslint.config.js` and `.prettierignore`.
+- **Client Routing Modernization:**
+  - Replaced native `<a>` tags with Next.js `<Link>` components in `MaterialSelectionGrid.tsx`, `ProductSelectionGrid.tsx`, and `ShapeSelectionGrid.tsx` for `/contact` and `/memorials/headstones`, eliminating all `@next/next/no-html-link-for-pages` linter errors and preserving SPA navigation state.
+- **Production Verification:**
+  - Changes committed in `8e273f335b`.
+  - Verified live deployment at `https://forevershining.org/`: Vercel build completed cleanly in 14 minutes with memory protections (`cpus: 1`, `max-old-space-size=4096`, disabled `webpackBuildWorker`).
+  - Production curls confirmed HTTP 200 OK, active HSTS / CSP / X-Frame-Options security headers, and edge caching (`X-Vercel-Cache: HIT` on `/` and `/designs/...` via ISR `revalidate = 86400`).
 
 ## Current Status (2026-11-24) — Design Catalog Counts and Category Navigation
 
