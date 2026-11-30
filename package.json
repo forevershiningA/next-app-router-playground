@@ -44,6 +44,7 @@
     "db:export": "node scripts/export-database.js",
     "db:import": "node scripts/import-to-neon.js",
     "db:sync": "node scripts/sync-to-neon.js",
+    "db:sync-schema": "cross-env DB_REQUIRE_EXPLICIT_URL=1 drizzle-kit migrate",
     "db:seed-materials": "tsx scripts/seed-materials.ts",
     "db:seed-shapes": "tsx scripts/seed-shapes.ts",
     "db:seed-sizes": "tsx scripts/seed-sizes.ts",

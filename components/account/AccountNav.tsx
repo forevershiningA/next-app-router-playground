@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ComponentType } from 'react';
 import {
@@ -22,6 +21,7 @@ import { useHeadstoneStore } from '#/lib/headstone-store';
 import { useMobileNavStore } from '#/lib/mobile-nav-store';
 import { getDesignerProductStepHref } from '#/lib/designer-product-routes';
 import { useTheme } from '#/components/theme/ThemeProvider';
+import SidebarBrand from '#/components/shared/SidebarBrand';
 
 const accountLinks = [
   {
@@ -144,21 +144,8 @@ export default function AccountNav() {
       >
         <div className="flex flex-1 flex-col overflow-hidden">
           {/* Desktop Header */}
-          <div className="hidden h-36 shrink-0 items-center justify-between px-6 lg:flex">
-            <Link
-              href="/"
-              className="transition-opacity hover:opacity-85"
-              aria-label="Forever Shining home"
-            >
-              <Image
-                src="/ico/forever-transparent-logo-bw.png"
-                alt="Forever Shining — Design Online"
-                width={400}
-                height={246}
-                className="h-28 w-auto object-contain"
-                priority
-              />
-            </Link>
+          <div className="hidden shrink-0 items-center justify-between gap-4 px-6 pt-5 pb-4 lg:flex">
+            <SidebarBrand />
             <button
               type="button"
               onClick={toggleTheme}

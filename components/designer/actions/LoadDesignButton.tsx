@@ -1,5 +1,7 @@
 'use client';
 
+import { trackCreatorDesignEvent } from '#/lib/creator-design-events';
+
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
@@ -309,6 +311,7 @@ export default function LoadDesignButton({ label = 'Load Design', variant = 'flo
       if (!result.success) {
         setError(result.message);
       } else {
+        trackCreatorDesignEvent(designId, 'configurator_use');
         // Clear any auto-selected items that were set during loading
         // (addMotif/addImage set activePanel/selectedXxxId as a side-effect)
         const { setActivePanel, setSelectedMotifId, setSelectedImageId } =

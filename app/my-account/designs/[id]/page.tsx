@@ -356,6 +356,13 @@ export default function DesignDetailPage() {
               </div>
             </div>
 
+          <Link
+            href={`/my-account/designs/${id}/publish`}
+            className="inline-flex min-h-11 items-center rounded-lg border border-white/20 px-4 text-sm font-medium hover:bg-white/10 day:border-gray-200 day:hover:bg-gray-100"
+          >
+            Publish to Creator profile
+          </Link>
+
           {/* Price quote — auto-height iframe, no nested scroll */}
           <div>
             <p className="mb-2 text-xs font-medium uppercase tracking-widest text-white/40 day:text-gray-400">Price Quote</p>

@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-dev/
 /.next-design-previews/
 /out/
 
@@ -84,6 +85,7 @@ text.txt
 # Database exports (contain sensitive data)
 /database-exports/
 *.sql
+!/drizzle/*.sql
 
 # Uploaded backgrounds (user-generated, not committed)
 /public/uploads/*

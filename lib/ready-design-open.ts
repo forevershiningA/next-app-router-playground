@@ -1,3 +1,5 @@
+import { trackCreatorDesignEvent } from './creator-design-events';
+
 // Both gallery entry points set this only after the saved design has loaded.
 // Keeping it in memory prevents reloads or a second tab from replaying a start.
 let pending: { designId: string; destination: string; cardPath: string } | undefined;
@@ -11,6 +13,7 @@ export function recordReadyDesignArrival(pathname: string) {
   const start = pending;
   pending = undefined;
   if (pathname !== start.destination) return;
+  trackCreatorDesignEvent(start.designId, 'configurator_use');
 
   const navigation = performance.getEntriesByType('navigation')[0];
   const landing = navigation ? new URL(navigation.name).pathname : '';

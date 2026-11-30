@@ -62,6 +62,8 @@ Do not commit `.env.local` or production credentials. Use `.env.local.example` a
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`                            | Stripe checkout UI                | Public Stripe key.                                  |
 | `STRIPE_WEBHOOK_SECRET`                                         | Stripe webhook                    | Signing secret for `/api/webhooks/stripe`.          |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Transactional email               | Country-specific SMTP variables are also supported. |
+| `CRON_SECRET`                                                   | Scheduled creator reports         | Use a long, random secret in Vercel Production.     |
+| `CREATOR_STUDIO_ACCOUNT_ID`                                     | Forever Shining reports           | Account UUID of the studio's designated recipient.  |
 | `UPLOAD_REMOTE_URL`, `UPLOAD_REMOTE_SECRET`                     | Remote upload proxy               | Optional production integration.                    |
 
 Generate a session secret, for example:
@@ -69,6 +71,15 @@ Generate a session secret, for example:
 ```sh
 openssl rand -hex 32
 ```
+
+### Creator activity emails
+
+Apply the Drizzle migrations before deploying the report scheduler. Configure
+`CRON_SECRET` and SMTP in Vercel Production. To let Forever Shining subscribe,
+set `CREATOR_STUDIO_ACCOUNT_ID` to the designated account UUID. That account
+can opt in from **My Account → Creator profile → Design activity emails**.
+Daily reports cover the previous UTC day. Weekly reports cover Monday through
+Sunday in UTC. Reports are skipped when the period has no activity.
 
 ## Common commands
 
@@ -89,6 +100,7 @@ Database commands:
 ```sh
 pnpm db:generate       # Generate Drizzle migrations
 pnpm db:migrate        # Apply migrations
+npm run db:sync-schema # Apply migrations using an explicitly set DATABASE_URL
 pnpm db:push           # Push the schema directly
 pnpm db:studio         # Open Drizzle Studio
 pnpm db:seed-materials # Seed material data

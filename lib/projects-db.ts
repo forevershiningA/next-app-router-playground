@@ -1,5 +1,5 @@
 import { and, desc, eq } from 'drizzle-orm';
-import { db, projects } from '#/lib/db/index';
+import { creatorPublications, db, projects } from '#/lib/db/index';
 import type {
   DesignerSnapshot,
   PricingBreakdown,
@@ -232,6 +232,7 @@ export async function listProjectSummaries(
       screenshotPath: string | null;
       thumbnailPath: string | null;
       jsonPath?: string | null;
+      publicationProjectId: string | null;
       updatedAt: Date;
       createdAt: Date;
     }[],
@@ -245,6 +246,7 @@ export async function listProjectSummaries(
       screenshotPath: normalizePublicPath(row.screenshotPath),
       thumbnailPath: normalizePublicPath(row.thumbnailPath),
       jsonPath: normalizePublicPath(row.jsonPath ?? null),
+      hasCreatorPublication: row.publicationProjectId !== null,
       updatedAt: row.updatedAt.toISOString(),
       createdAt: row.createdAt.toISOString(),
     }));
@@ -260,10 +262,12 @@ export async function listProjectSummaries(
         screenshotPath: projects.screenshotPath,
         thumbnailPath: projects.thumbnailPath,
         jsonPath: projects.jsonPath,
+        publicationProjectId: creatorPublications.projectId,
         updatedAt: projects.updatedAt,
         createdAt: projects.createdAt,
       })
       .from(projects)
+      .leftJoin(creatorPublications, eq(creatorPublications.projectId, projects.id))
       .where(eq(projects.accountId, accountId))
       .orderBy(desc(projects.updatedAt))
       .limit(limit);
@@ -280,10 +284,12 @@ export async function listProjectSummaries(
         currency: projects.currency,
         screenshotPath: projects.screenshotPath,
         thumbnailPath: projects.thumbnailPath,
+        publicationProjectId: creatorPublications.projectId,
         updatedAt: projects.updatedAt,
         createdAt: projects.createdAt,
       })
       .from(projects)
+      .leftJoin(creatorPublications, eq(creatorPublications.projectId, projects.id))
       .where(eq(projects.accountId, accountId))
       .orderBy(desc(projects.updatedAt))
       .limit(limit);

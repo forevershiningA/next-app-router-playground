@@ -7,6 +7,7 @@ import {
   type CanonicalDesignData,
 } from '#/lib/saved-design-loader-utils';
 import { logger } from '#/lib/logger';
+import { useHeadstoneStore } from '#/lib/headstone-store';
 import { getDesignPersonalizationHold, getExpectedDesignProductId } from '#/lib/design-personalization';
 const isDevEnvironment = process.env.NODE_ENV !== 'production';
 const DEFAULT_DESIGN_ID = '1725769905504';
@@ -42,6 +43,7 @@ export async function loadDesignById(designId: string, options?: { expectedProdu
       return { success: false, message: 'This template is being checked. Please choose another design.' };
     }
     await loadCanonicalDesignIntoEditor(canonicalData, { clearExisting: true });
+    useHeadstoneStore.setState({ sourceDesignId: designId });
 
     if (isDevEnvironment) {
       logger.log(`[loadDesignById] Successfully loaded canonical design ${designId}`);

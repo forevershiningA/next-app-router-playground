@@ -120,7 +120,19 @@ export interface PasswordResetEmailData extends BaseEmailData {
   resetUrl: string;
 }
 
+export interface CreatorReportEmailData extends BaseEmailData {
+  type: 'creator-report';
+  periodLabel: string;
+  views: number;
+  uses: number;
+  paidOrders: number;
+  topDesigns: { title: string; href: string; uses: number }[];
+  profileUrl: string;
+  settingsUrl: string;
+}
+
 export type EmailData =
+  | CreatorReportEmailData
   | SavedDesignEmailData
   | OrderEmailData
   | EnquiryEmailData

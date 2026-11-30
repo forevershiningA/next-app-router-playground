@@ -1,5 +1,11 @@
 'use client';
 
+import DesignCreatorCredit from '#/components/designs/DesignCreatorCredit';
+import DesignDetailHeader, { DesignDetailImage, designDetailActionClass, designDetailPageClass } from '#/components/designs/DesignDetailHeader';
+import DesignDetailAccordion from '#/components/designs/DesignDetailAccordion';
+import DesignDetailPanels from '#/components/designs/DesignDetailPanels';
+import { formatMarketingList, getDesignDetailFeatures, getSimplifiedProductName } from '#/lib/design-detail-features';
+
 import { useEffect, useState, Suspense, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -15,7 +21,6 @@ import { data } from '#/app/_internal/_data';
 import {
   AdjustmentsHorizontalIcon,
   ArrowPathIcon,
-  ChevronRightIcon,
   CurrencyDollarIcon,
   DocumentTextIcon,
   InformationCircleIcon,
@@ -27,7 +32,6 @@ import { MotifsData } from '#/motifs_data';
 import DesignContentBlock from '#/components/designs/DesignContentBlock';
 import type { CropBounds } from '#/lib/screenshot-crop';
 import { getMotifCategoryName } from '#/lib/motif-translations';
-import { ThemeToggle } from '#/components/theme/ThemeToggle';
 import './design-detail.css';
 import { logger } from '#/lib/logger';
 import { markReadyDesignStart } from '#/lib/ready-design-open';
@@ -43,20 +47,6 @@ type LayoutItem = {
   cy?: number;
 };
 
-function formatMarketingList(items: string[]): string {
-  if (items.length === 0) return '';
-  if (items.length === 1) return items[0];
-  if (items.length === 2) return `${items[0]} and ${items[1]}`;
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
-
-function AccordionHeaderIcon({ icon: Icon }: { icon: React.ComponentType<React.SVGProps<SVGSVGElement>> }) {
-  return (
-    <span className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-[#d8c487]/60 bg-[#fbfaf5] text-[#9b7a24]">
-      <Icon className="h-4 w-4 stroke-[1.6]" aria-hidden="true" />
-    </span>
-  );
-}
 
 // Helper function to detect if design uses physical coordinates
 function designUsesPhysicalCoords(
@@ -295,27 +285,13 @@ function DesignSpecificContent({
   }, [shapeName, productSlug, categoryTitle]);
 
   return (
-    <div className="bg-white rounded-none md:rounded-lg border-0 md:border border-slate-200 overflow-hidden mb-4 md:mb-6 shadow-none md:shadow-sm mt-4 md:mt-6">
-      <button
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-4 md:px-6 py-3 md:py-4 flex items-center justify-between hover:bg-slate-50 transition-colors"
-      >
-        <h3 className="font-serif font-light text-xl text-slate-900 flex items-center gap-3">
-          <AccordionHeaderIcon icon={DocumentTextIcon} />
-          <span>About This Design</span>
-        </h3>
-        <svg 
-          className={`w-5 h-5 text-slate-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-          fill="none" 
-          stroke="currentColor" 
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      
+    <DesignDetailAccordion
+      title="About This Design"
+      icon={DocumentTextIcon}
+      onToggle={(event) => setIsExpanded(event.currentTarget.open)}
+    >
       {isExpanded && (
-        <div className="px-4 md:px-6 pb-4 md:pb-6 border-t border-slate-200">
+        <>
           <div className="ml-0 md:ml-9 mt-6">
             {/* Design Title */}
             <h2 className="font-serif text-2xl text-slate-900 mb-4">{designTitle}</h2>
@@ -368,9 +344,9 @@ function DesignSpecificContent({
               </p>
             </div>
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </DesignDetailAccordion>
   );
 }
 
@@ -461,27 +437,13 @@ function ProductDescription({ productSlug, productId }: { productSlug: string; p
   if (!description && !sizes) return null;
 
   return (
-    <div className="bg-white rounded-none md:rounded-lg border-0 md:border border-slate-200 overflow-hidden mb-4 md:mb-6 shadow-none md:shadow-sm">
-      <button
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-4 md:px-6 py-3 md:py-4 flex items-center justify-between hover:bg-slate-50 transition-colors"
-      >
-        <h3 className="font-serif font-light text-xl text-slate-900 flex items-center gap-3">
-          <AccordionHeaderIcon icon={InformationCircleIcon} />
-          <span>Product Information</span>
-        </h3>
-        <svg 
-          className={`w-5 h-5 text-slate-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-          fill="none" 
-          stroke="currentColor" 
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      
+    <DesignDetailAccordion
+      title="Product Information"
+      icon={InformationCircleIcon}
+      onToggle={(event) => setIsExpanded(event.currentTarget.open)}
+    >
       {isExpanded && (
-        <div className="px-4 md:px-6 pb-4 md:pb-6 border-t border-slate-200">
+        <>
           {/* Text Description */}
           <div className="ml-0 md:ml-9 mt-6 mb-6">
             <h4 className="font-medium text-slate-900 mb-3" style={{ fontSize: '16px' }}>
@@ -515,9 +477,9 @@ function ProductDescription({ productSlug, productId }: { productSlug: string; p
               <RelatedProductCard productId="22" currentProductId={productId} />
             </div>
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </DesignDetailAccordion>
   );
 }
 
@@ -798,27 +760,14 @@ function PersonalizationOptions({ productId, productSlug }: { productId: string;
   const fonts = data.fonts;
 
   return (
-    <div className="bg-white rounded-none md:rounded-lg border-0 md:border border-slate-200 overflow-hidden mb-4 md:mb-6 shadow-none md:shadow-sm">
-      <button
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-4 md:px-6 py-3 md:py-4 flex items-center justify-between hover:bg-slate-50 transition-colors"
-      >
-        <h3 className="font-serif font-light text-lg md:text-xl text-slate-900 flex items-center gap-3">
-          <AccordionHeaderIcon icon={AdjustmentsHorizontalIcon} />
-          <span>Personalization Options</span>
-        </h3>
-        <svg 
-          className={`w-5 h-5 text-slate-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-          fill="none" 
-          stroke="currentColor" 
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      
+    <>
+    <DesignDetailAccordion
+      title="Personalization Options"
+      icon={AdjustmentsHorizontalIcon}
+      onToggle={(event) => setIsExpanded(event.currentTarget.open)}
+    >
       {isExpanded && (
-        <div className="px-4 md:px-6 pb-4 md:pb-6 border-t border-slate-200">
+        <>
           {/* Inscriptions Section */}
           {inscriptionInfo && (
             <div className="ml-0 md:ml-9 space-y-4 mb-6 mt-6">
@@ -999,8 +948,9 @@ function PersonalizationOptions({ productId, productSlug }: { productId: string;
             <MotifCategories />
           </div>
         )}
-      </div>
+        </>
       )}
+      </DesignDetailAccordion>
 
       {/* Photo Option Modal */}
       {selectedOption && (
@@ -1045,7 +995,7 @@ function PersonalizationOptions({ productId, productSlug }: { productId: string;
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -2773,21 +2723,6 @@ export default function DesignPageClient({
     return words.join(' ');
   }, [category]);
   
-  // Get simplified product name for H1
-  const getSimplifiedProductName = (name: string): string => {
-    const lower = name.toLowerCase();
-    if (lower.includes('laser-etched') || lower.includes('laser etched')) {
-      if (lower.includes('colour') || lower.includes('color')) {
-        return 'Laser-Etched Color';
-      }
-      return 'Laser-Etched Black Granite';
-    }
-    if (lower.includes('bronze')) return 'Bronze';
-    if (lower.includes('stainless steel')) return 'Stainless Steel';
-    if (lower.includes('traditional')) return 'Traditional Engraved';
-    if (lower.includes('full colour') || lower.includes('full color')) return 'Full Color';
-    return name;
-  };
   
   const simplifiedProductName = getSimplifiedProductName(productName);
 
@@ -2900,24 +2835,13 @@ export default function DesignPageClient({
     simplifiedProductName,
   ]);
 
-  const heroFeatures = useMemo(() => {
-    const features = [
-      shapeDisplayName ? `${shapeDisplayName} shape` : null,
-      simplifiedProductName,
-      `${designMetadata.inscriptionCount} text ${designMetadata.inscriptionCount === 1 ? 'area' : 'areas'}`,
-      designMetadata.motifNames.length > 0 ? `${formatMarketingList(designMetadata.motifNames.slice(0, 3))} motifs` : null,
-      designMetadata.hasPhoto ? 'Photo area' : null,
-      'Free proof before manufacture',
-    ];
-
-    return features.filter((feature): feature is string => Boolean(feature));
-  }, [
-    designMetadata.hasPhoto,
-    designMetadata.inscriptionCount,
-    designMetadata.motifNames,
-    shapeDisplayName,
-    simplifiedProductName,
-  ]);
+  const heroFeatures = getDesignDetailFeatures({
+    shape: shapeDisplayName,
+    product: simplifiedProductName,
+    textAreas: designMetadata.inscriptionCount,
+    motifs: designMetadata.motifNames,
+    hasPhoto: designMetadata.hasPhoto,
+  });
   
   // Extract generic inscriptions (without personal names/dates)
   const genericInscriptions = designData
@@ -2980,6 +2904,7 @@ export default function DesignPageClient({
   const canStartPersonalising = personalization.state === 'available' && (canonicalLoadState === 'success' || legacyLoadedRef.current);
   const startPersonalising = () => {
     if (!canStartPersonalising) return;
+    useHeadstoneStore.setState({ sourceDesignId: designId });
     setLoadingIntoEditor(true);
     const destination = getDesignerProductStepHref('select-size', designMetadata.productId);
     markReadyDesignStart(designId, destination);
@@ -2998,145 +2923,49 @@ export default function DesignPageClient({
         </div>
       )}
 
-      <div className="day:bg-[#f8f6f0] day:text-[#1d1a17] min-h-screen bg-[#0d0c0b] text-white md:ml-[400px]">
-      <div className="day:border-[#e2dad0] relative z-10 border-b border-white/10">
-        <div className="container mx-auto max-w-7xl px-4 pb-4 pt-20 md:px-8 md:py-8">
-          <div className="mb-7 flex items-center justify-between gap-4">
-          <nav className="hidden md:flex items-center gap-2 text-sm text-[#a89d8d]" aria-label="Breadcrumb">
-            <Link href="/designs" className="day:hover:text-[#1d1a17] hover:text-[#cfac6c] transition-colors font-light tracking-wide">Memorial Designs</Link>
-            <ChevronRightIcon className="w-4 h-4 flex-shrink-0" />
-            <Link href={`/designs/${productSlug}`} className="day:hover:text-[#1d1a17] hover:text-[#cfac6c] transition-colors font-light tracking-wide">{productName}</Link>
-            <ChevronRightIcon className="w-4 h-4 flex-shrink-0" />
-            <Link href={`/designs/${productSlug}/${category}`} className="day:hover:text-[#1d1a17] hover:text-[#cfac6c] transition-colors font-light tracking-wide">{categoryTitle}</Link>
-            <ChevronRightIcon className="w-4 h-4 flex-shrink-0" />
-            <span className="day:text-[#1d1a17] font-medium tracking-wide text-[#c0b39f] truncate">{formattedDesignTitle}</span>
-          </nav>
-          <div className="ml-auto"><ThemeToggle inline /></div>
-          </div>
+      <div className={designDetailPageClass}>
+      <DesignDetailHeader
+        title={editorialTitle ?? formattedDesignTitle}
+        breadcrumbTitle={formattedDesignTitle}
+        links={[
+          { href: '/designs', title: 'Memorial Designs' },
+          { href: `/designs/${productSlug}`, title: productName },
+          { href: `/designs/${productSlug}/${category}`, title: categoryTitle },
+        ]}
+        subtitle={`${categoryTitle} · ${simplifiedProductName} ${productTypeDisplay}`}
+        credit={<DesignCreatorCredit />}
+        preview={
+          <DesignDetailImage
+            src={`/screenshots/v2026-3d/${designId}.png`}
+            title={formattedDesignTitle}
+          />
+        }
+        imageHref={`/screenshots/v2026-3d/${designId}.png`}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={startPersonalising}
+              disabled={!canStartPersonalising || loadingIntoEditor}
+              className={designDetailActionClass}
+            >
+              {canonicalLoadState === 'loading' || loadingIntoEditor
+                ? 'Loading design…'
+                : personalization.state === 'available'
+                  ? 'Personalize design'
+                  : 'Personalization unavailable'}
+            </button>
+            {sanitizedDesignData && (
+              <a href="#price-quote" className="py-2 text-sm underline underline-offset-4">Check Price Quote</a>
+            )}
+          </>
+        }
+        status={personalization.message}
+        summary={heroSummary}
+        features={heroFeatures}
+      />
 
-          <nav className="md:hidden flex items-center gap-2 text-sm text-stone-500 mb-4" aria-label="Breadcrumb">
-            <Link href={`/designs/${productSlug}/${category}`} className="day:hover:text-[#1d1a17] hover:text-[#cfac6c] transition-colors font-light">
-              <ChevronRightIcon className="w-4 h-4 rotate-180 inline" />
-              <span className="ml-1">Back to {categoryTitle}</span>
-            </Link>
-          </nav>
-
-          <div className="grid gap-7 lg:grid-cols-[minmax(0,1.05fr)_380px] lg:items-start">
-            <section aria-labelledby="design-title">
-              <p className="mb-3 day:text-[#8a651f] text-xs font-semibold uppercase tracking-[0.22em] text-[#cfac6c]">
-                Customizable memorial design
-              </p>
-              <h1 id="design-title" className="max-w-4xl text-3xl md:text-5xl font-serif font-light day:text-[#1d1a17] text-white tracking-tight">
-                {editorialTitle ?? formattedDesignTitle}
-              </h1>
-              <p className="mt-3 text-base md:text-lg day:text-[#625a51] text-[#c3bbb0] font-light">
-                {categoryTitle} · {simplifiedProductName} {productTypeDisplay}
-              </p>
-              <p className="mt-5 max-w-3xl text-sm md:text-base day:text-[#625a51] text-[#c3bbb0] leading-relaxed font-light">
-                {heroSummary}
-              </p>
-
-              <div className="mt-5 flex flex-wrap gap-2">
-                {heroFeatures.map((feature) => (
-                  <span
-                    key={feature}
-                    className="day:border-[#e4ddd2] day:bg-white day:text-[#625a51] rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs md:text-sm text-white/80"
-                  >
-                    {feature}
-                  </span>
-                ))}
-              </div>
-
-              <div className="day:border-[#e4ddd2] mt-7 overflow-hidden rounded-sm border border-white/10 bg-[#141311]">
-                <div className="flex min-h-[360px] items-center justify-center bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f3f0e8_48%,#e6e1d7_100%)] px-4 py-8 md:min-h-[470px]">
-                  <img
-                    src={`/screenshots/v2026-3d/${designId}.png`}
-                    alt={`${formattedDesignTitle} — 3D preview`}
-                    className="h-auto w-auto max-w-full object-contain"
-                    style={{ maxHeight: '45vh' }}
-                    loading="eager"
-                  />
-                </div>
-                <a className="block px-4 pb-3 text-center text-sm underline" href={`/screenshots/v2026-3d/${designId}.png`}>
-                  View full-size design
-                </a>
-              </div>
-            </section>
-
-            <aside className="lg:sticky lg:top-6">
-              <div className="day:border-[#e4ddd2] day:bg-white day:shadow-sm rounded-sm border border-white/10 bg-[#141311] p-5">
-                <p className="day:text-[#8a651f] text-xs font-semibold uppercase tracking-[0.18em] text-[#cfac6c]">
-                  Ready to personalize
-                </p>
-                <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  <div className="day:bg-[#f6f3ed] rounded-sm bg-white/5 p-3">
-                    <p className="day:text-[#756c62] text-xs text-white/60">Material</p>
-                    <p className="day:text-[#1d1a17] mt-1 font-medium text-white">{simplifiedProductName}</p>
-                  </div>
-                  <div className="day:bg-[#f6f3ed] rounded-sm bg-white/5 p-3">
-                    <p className="day:text-[#756c62] text-xs text-white/60">Shape</p>
-                    <p className="day:text-[#1d1a17] mt-1 font-medium text-white">{shapeDisplayName || 'Standard'}</p>
-                  </div>
-                  <div className="day:bg-[#f6f3ed] rounded-sm bg-white/5 p-3">
-                    <p className="day:text-[#756c62] text-xs text-white/60">Text areas</p>
-                    <p className="day:text-[#1d1a17] mt-1 font-medium text-white">{designMetadata.inscriptionCount}</p>
-                  </div>
-                  <div className="day:bg-[#f6f3ed] rounded-sm bg-white/5 p-3">
-                    <p className="day:text-[#756c62] text-xs text-white/60">Proof</p>
-                    <p className="day:text-[#1d1a17] mt-1 font-medium text-white">Free</p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={startPersonalising}
-                  disabled={!canStartPersonalising}
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 day:bg-[#1d1a17] day:text-white day:hover:bg-[#342e26] rounded-sm bg-[#cfac6c] px-5 py-3 text-sm font-medium text-[#14120e] transition-colors hover:bg-[#e0c48c] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {(loading || canonicalLoadState === 'loading') ? (
-                    <>
-                      <div className="w-4 h-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                      Loading design…
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                      </svg>
-                      Start with this design
-                    </>
-                  )}
-                </button>
-                {personalization.message ? <p className="day:text-[#625a51] mt-3 text-sm text-white/70" role="status">{personalization.message}</p> : null}
-                <a
-                  href="#price-guide"
-                  className="mt-3 inline-flex w-full items-center justify-center day:border-[#bdb4a6] day:text-[#1d1a17] day:hover:bg-[#f6f3ed] rounded-sm border border-[#cfac6c]/60 px-5 py-3 text-sm font-medium text-[#f0d89f] transition-colors hover:bg-white/5"
-                >
-                  View quote details
-                </a>
-
-                <div className="day:border-[#e2dad0] mt-5 border-t border-white/10 pt-4">
-                  <ul className="day:text-[#625a51] space-y-2 text-sm text-white/70">
-                    <li className="flex gap-2">
-                      <span className="mt-0.5 text-[#9b7a24]">✓</span>
-                      <span>Change wording, fonts, motifs and photo placement</span>
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="mt-0.5 text-[#9b7a24]">✓</span>
-                      <span>Preview updates in the 3D designer before ordering</span>
-                    </li>
-                    <li className="flex gap-2">
-                      <span className="mt-0.5 text-[#9b7a24]">✓</span>
-                      <span>Request a proof before manufacturing begins</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </div>
-
-      <div className="design-detail-content container mx-auto max-w-7xl px-4 pb-24 md:px-8 md:pb-8">
+      <div className="design-detail-content container mx-auto max-w-7xl px-4 pb-8 md:px-8">
 
       {/* Download Links */}
       {isLocalhost && (
@@ -3209,32 +3038,19 @@ export default function DesignPageClient({
       )}
 
 
-      {/* Design-Specific Content for SEO */}
-      <div className="px-0 md:px-6 pt-8 md:pt-10">
+      <DesignDetailPanels>
         <DesignSpecificContent 
           shapeName={shapeDisplayName || 'Standard'}
           productSlug={productSlug}
           categoryTitle={categoryTitle}
           designTitle={formattedDesignTitle}
         />
-      </div>
-
-      {/* Product Description */}
-      <div className="px-0 md:px-6">
         <ProductDescription productSlug={productSlug} productId={designMetadata.productId} />
-      </div>
-
-      {/* Detailed Price Quote from saved HTML */}
-      <div className="px-0 md:px-6">
-      {designId && sanitizedDesignData && designMetadata && (
-        <DetailedPriceQuote designId={designId} mlDir={designMetadata.mlDir} />
-      )}
-      </div>
-
-      {/* Personalization Options */}
-      <div className="px-0 md:px-6 pb-4 md:pb-6">
+        {designId && sanitizedDesignData && designMetadata && (
+          <DetailedPriceQuote designId={designId} mlDir={designMetadata.mlDir} />
+        )}
         <PersonalizationOptions productId={designMetadata.productId} productSlug={productSlug} />
-      </div>
+      </DesignDetailPanels>
 
 
       {/* Unique Content Block for SEO */}
@@ -3246,29 +3062,6 @@ export default function DesignPageClient({
         productType={designMetadata.productType}
         productSlug={productSlug}
       />
-      </div>
-      
-      {/* Sticky Mobile CTA */}
-      <div className="day:border-[#e2dad0] day:bg-white md:hidden fixed bottom-0 left-0 right-0 bg-[#141311] border-t border-white/10 shadow-lg z-40 p-4">
-        <button
-          onClick={startPersonalising}
-          disabled={!canStartPersonalising}
-          className="w-full inline-flex items-center justify-center gap-2 day:bg-[#1d1a17] day:text-white day:hover:bg-[#342e26] px-6 py-3 bg-[#cfac6c] text-[#14120e] rounded-sm hover:bg-[#e0c48c] transition-all font-medium text-center disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {(loading || canonicalLoadState === 'loading') ? (
-            <>
-              <div className="w-5 h-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Loading…
-            </>
-          ) : (
-            <>
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-              {personalization.state === 'available' ? 'Start with this design' : 'Personalization unavailable'}
-            </>
-          )}
-        </button>
       </div>
     </div>
     </>
@@ -3410,31 +3203,18 @@ function DetailedPriceQuote({ designId, mlDir = 'headstonesdesigner' }: { design
     return () => document.removeEventListener('click', handleClick);
   }, []);
 
-  if (!priceHtml) return null;
-
   return (
     <>
-    <div id="price-guide" className="bg-white rounded-none md:rounded-lg border-0 md:border border-slate-200 overflow-hidden mb-4 md:mb-6 shadow-none md:shadow-sm">
-      <button
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-4 md:px-6 py-3 md:py-4 flex items-center justify-between hover:bg-slate-50 transition-colors"
-      >
-        <h3 className="font-serif font-light text-lg md:text-xl text-slate-900 flex items-center gap-3">
-          <AccordionHeaderIcon icon={CurrencyDollarIcon} />
-          <span>Price Quote</span>
-        </h3>
-        <svg 
-          className={`w-5 h-5 text-slate-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-          fill="none" 
-          stroke="currentColor" 
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-      
-      {isExpanded && (
-        <div className="px-4 md:px-6 pb-4 md:pb-6 border-t border-slate-200">
+    <DesignDetailAccordion
+      title="Price Quote"
+      icon={CurrencyDollarIcon}
+      id="price-guide"
+      contentAnchor="price-quote"
+      onToggle={(event) => setIsExpanded(event.currentTarget.open)}
+    >
+      {isExpanded && !priceHtml && <p>A saved estimate is unavailable for this design.</p>}
+      {isExpanded && priceHtml && (
+        <>
           <div className="ml-0 md:ml-9 mt-4">
             <div 
               className="prose max-w-none"
@@ -3512,9 +3292,9 @@ function DetailedPriceQuote({ designId, mlDir = 'headstonesdesigner' }: { design
               }
             `}</style>
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </DesignDetailAccordion>
 
     {/* Material Modal */}
     {selectedMaterial && (

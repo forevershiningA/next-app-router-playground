@@ -51,6 +51,8 @@ export const createProductSelectionSlice: StateCreator<
     // CRITICAL: Clear the old catalog to prevent showing stale data
     set({
       productId: id,
+      sourceDesignId:
+        prevSnapshot.productId === id ? prevSnapshot.sourceDesignId : null,
       productConfigurationReadyId: null,
       productConfigurationFailedId: null,
       catalog: null,

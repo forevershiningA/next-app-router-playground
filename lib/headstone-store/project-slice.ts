@@ -4,6 +4,7 @@ import type { HeadstoneState } from '#/lib/headstone-store.types';
 type ProjectSlice = Pick<
   HeadstoneState,
   | 'currentProjectId'
+  | 'sourceDesignId'
   | 'currentProjectTitle'
   | 'setProjectMeta'
   | 'layoutRevision'
@@ -17,6 +18,7 @@ export const createProjectSlice: StateCreator<
   ProjectSlice
 > = (set) => ({
   currentProjectId: null,
+  sourceDesignId: null,
   layoutRevision: 0,
   markLayoutReplacement: () =>
     set((state) => ({ layoutRevision: state.layoutRevision + 1 })),

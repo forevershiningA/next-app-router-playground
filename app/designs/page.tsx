@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import DesignCreatorCredit from '#/components/designs/DesignCreatorCredit';
+import CreatorPublicationArtwork from '#/components/designs/CreatorPublicationArtwork';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -26,6 +28,7 @@ import {
   groupDesignsByProduct,
 } from '#/lib/design-seo';
 import { PRODUCT_BADGES } from '#/lib/memorial-category-details';
+import { getCreatorPublicationHref } from '#/lib/creator-publication-routes';
 import { getProductPriceSamples } from '#/lib/server/product-pricing';
 import type { ProductPriceSample } from '#/lib/types/pricing';
 
@@ -85,10 +88,10 @@ const selectProductImageById = new Map(
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string | string[] }>;
 }): Promise<Metadata> {
   const { q } = await searchParams;
-  const hasSearchQuery = Boolean(q?.trim());
+  const hasSearchQuery = typeof q === 'string' && Boolean(q.trim());
   const totalDesigns = getSeoReadyDesigns().length;
   
   const title = 'Headstone & Grave Marker Designs | Forever Shining USA';
@@ -155,11 +158,16 @@ export async function generateMetadata({
 export default async function DesignsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string | string[] }>;
 }) {
   const { q } = await searchParams;
-  if (q?.trim()) {
+  if (typeof q === 'string' && q.trim()) {
     const query = q.trim();
+    const { getPublicCreatorPublications } = await import('#/lib/creator-publications');
+    const creatorResults = await getPublicCreatorPublications({ query }).catch((error: unknown) => {
+      console.error('Could not search Creator publications', error);
+      return [];
+    });
     const designs = getSeoReadyDesigns();
     const results = designs
       .filter((design) => matchesDesignSearch(design, query))
@@ -168,7 +176,8 @@ export default async function DesignsPage({
         const bTime = /^\d{13}$/.test(b.id) ? Number(b.id) : 0;
         return bTime - aTime;
       })
-      .slice(0, 120);
+      .slice(0, 120 - creatorResults.length);
+    const totalResults = creatorResults.length + results.length;
 
     return (
       <>
@@ -202,11 +211,10 @@ export default async function DesignsPage({
                 Custom Headstone & Memorial Design Results for &quot;{query}&quot;
               </h1>
               <p className="max-w-3xl text-lg font-light leading-relaxed text-stone-700 md:text-xl">
-                Browse matching custom headstone, grave marker and memorial plaque templates. Open a design to personalize
-                inscriptions, photos, motifs and layout details.
+                Browse matching memorial templates and designs published by creators.
               </p>
               <p className="mt-5 text-sm font-light text-stone-600">
-                {results.length.toLocaleString()} matching designs shown
+                {totalResults.toLocaleString()} matching designs shown
               </p>
             </header>
 
@@ -243,7 +251,7 @@ export default async function DesignsPage({
               </div>
             </section>
 
-            {results.length === 0 ? (
+            {totalResults === 0 ? (
               <div className="rounded-lg border border-stone-200 bg-white p-8">
                 <p className="text-lg font-light text-stone-700">No designs matched this search.</p>
                 <Link
@@ -259,6 +267,31 @@ export default async function DesignsPage({
                   Matching memorial designs
                 </h2>
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {creatorResults.map((publication) => (
+                    <article
+                      key={`creator-${publication.id}`}
+                      className="overflow-hidden rounded-lg border border-stone-200 bg-white transition-shadow hover:border-[#d8c487] hover:shadow-lg"
+                    >
+                      <Link href={getCreatorPublicationHref(publication)} className="group block">
+                        <CreatorPublicationArtwork preview={publication.preview} />
+                        <div className="px-6 pt-6 pb-3">
+                          <p className="mb-2 text-xs font-medium text-[#8a6b1f]">{publication.creatorName}</p>
+                          <h3 className="font-serif text-xl text-stone-950 group-hover:text-[#8a6b1f]">{publication.title}</h3>
+                        </div>
+                      </Link>
+                      {publication.location.productSlug !== 'creator-designs' && (
+                        <div className="flex flex-wrap items-center gap-2 px-6 pb-6 text-sm text-stone-700">
+                          <Link href={`/designs/${publication.location.productSlug}`} className="underline underline-offset-4">
+                            {getProductSeoInfo(publication.location.productSlug).shortName}
+                          </Link>
+                          <span aria-hidden="true">›</span>
+                          <Link href={`/designs/${publication.location.productSlug}/${publication.location.category}`} className="underline underline-offset-4">
+                            {getCategoryTitle(publication.location.category)}
+                          </Link>
+                        </div>
+                      )}
+                    </article>
+                  ))}
                   {results.map((design) => {
                     const categoryTitle = getCategoryTitle(design.category);
                     const product = getProductSeoInfo(design.productSlug);
@@ -420,19 +453,23 @@ export default async function DesignsPage({
 
           {/* Header */}
           <header className="mb-10 max-w-4xl">
-            <span className="day:border-[#d0c2ad] day:bg-[#e8e0d1] day:text-[#74551d] inline-flex items-center gap-1.5 rounded-full border border-[#cfac6c]/40 bg-[#cfac6c]/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#e6cb8b] uppercase">
-              <SparklesIcon className="size-3.5" />
-              Curated 3D Design Collections
-            </span>
+            <div className="flex flex-col items-start gap-6 md:gap-7">
+              <span className="day:border-[#d0c2ad] day:bg-[#e8e0d1] day:text-[#74551d] inline-flex items-center gap-1.5 rounded-full border border-[#cfac6c]/40 bg-[#cfac6c]/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#e6cb8b] uppercase">
+                <SparklesIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                Curated 3D Design Collections
+              </span>
 
-            <h1 className="day:text-[#1d1a17] mt-4 font-serif text-3xl leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Headstone, Grave Marker & Memorial Plaque Designs
-            </h1>
+              <h1 className="day:text-[#1d1a17] font-serif text-3xl leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-5xl">
+                Headstone, Grave Marker & Memorial Plaque Designs
+              </h1>
+            </div>
 
             <p className="day:text-[#5c544a] mt-4 max-w-3xl text-base leading-relaxed text-[#c3bbb0] sm:text-lg">
               Browse {designs.length.toLocaleString()} custom memorial designs across {productGroups.length} curated
               collections. Each template can be personalized online with inscriptions, motifs, photos and an instant 3D preview.
             </p>
+
+            <p className="mt-4 text-sm text-[#c3bbb0] day:text-[#5c544a]"><DesignCreatorCredit /></p>
 
             {/* 4 Pillars of Assurance */}
             <div className="day:border-[#dcd3c4] mt-8 grid w-full grid-cols-2 gap-3.5 border-t border-white/10 pt-5 sm:grid-cols-4">
@@ -504,6 +541,25 @@ export default async function DesignsPage({
                   </Link>
                 ))}
               </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="design-creator-invitation" className="mb-14 flex flex-col gap-4 border-y border-[#cfac6c]/30 py-5 day:border-[#dcd3c4] xl:flex-row xl:items-center xl:justify-between xl:gap-6">
+            <div>
+              <h2 id="design-creator-invitation" className="font-serif text-2xl text-white day:text-[#1d1a17]">
+                Design memorials in your own style
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#c3bbb0] day:text-[#5c544a]">
+                Bring your language, lettering and local traditions to life in 3D. Create a profile to introduce yourself and your work.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3">
+              <Link href="/my-account/creator" className="inline-flex min-h-11 items-center rounded-sm bg-[#cfac6c] px-4 text-sm font-semibold text-[#14120e] transition-colors hover:bg-[#e0c48c] day:bg-[#1d1a17] day:text-white day:hover:bg-[#342e26]">
+                Set up your creator profile
+              </Link>
+              <Link href="/select-product" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+                Open 3D designer
+              </Link>
             </div>
           </section>
 

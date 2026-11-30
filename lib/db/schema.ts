@@ -12,6 +12,8 @@ import {
   index,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
+import { creatorReportFrequencies } from '#/lib/creator-report-schedule';
+import type { CreatorPublicationArtworkData } from '#/lib/creator-publication-preview';
 
 // Core accounts
 export const accounts = pgTable('accounts', {
@@ -57,6 +59,25 @@ export const profiles = pgTable('profiles', {
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
+});
+
+export const creatorProfiles = pgTable('creator_profiles', {
+  accountId: uuid('account_id')
+    .primaryKey()
+    .references(() => accounts.id, { onDelete: 'cascade' }),
+  slug: text('slug').notNull().unique(),
+  displayName: text('display_name').notNull(),
+  country: text('country').notNull().default(''),
+  languages: text('languages').notNull().default(''),
+  specialties: text('specialties').notNull().default(''),
+  bio: text('bio').notNull().default(''),
+  avatar: text('avatar'),
+  published: boolean('published').notNull().default(false),
+  reportFrequency: text('report_frequency', { enum: creatorReportFrequencies })
+    .notNull()
+    .default('off'),
+  reportNextAt: timestamp('report_next_at', { withTimezone: true }),
+  reportLeaseUntil: timestamp('report_lease_until', { withTimezone: true }),
 });
 
 export const accountSessions = pgTable(
@@ -256,6 +277,15 @@ export const projects = pgTable(
   (t) => ({ accountIdIdx: index('projects_account_id_idx').on(t.accountId) }),
 );
 
+export const creatorPublications = pgTable('creator_publications', {
+  projectId: uuid('project_id')
+    .primaryKey()
+    .references(() => projects.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  preview: jsonb('preview').$type<CreatorPublicationArtworkData>().notNull(),
+  publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const projectAssets = pgTable(
   'project_assets',
   {
@@ -295,6 +325,25 @@ export const projectEvents = pgTable(
   (t) => ({
     projectIdIdx: index('project_events_project_id_idx').on(t.projectId),
     actorIdIdx: index('project_events_actor_id_idx').on(t.actorId),
+  }),
+);
+
+export const creatorDesignEvents = pgTable(
+  'creator_design_events',
+  {
+    id: uuid('id').primaryKey(),
+    creatorSlug: text('creator_slug').notNull(),
+    designId: text('design_id').notNull(),
+    kind: text('kind', { enum: ['view', 'configurator_use'] }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => ({
+    creatorKindIdx: index('creator_design_events_creator_kind_idx').on(
+      t.creatorSlug,
+      t.kind,
+    ),
   }),
 );
 

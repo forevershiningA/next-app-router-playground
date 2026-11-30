@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import SidebarBrand from '#/components/shared/SidebarBrand';
 import { getSeoReadyDesigns } from '#/lib/design-seo';
 
 interface DesignTreeNode {
@@ -107,16 +107,7 @@ export default function ServerDesignsTreeNav({
   return (
     <nav className="day:border-[#e2dad0] day:bg-[#fcfaf6] day:text-[#1d1a17] h-full overflow-y-auto border-r border-white/10 bg-[#121110] text-white [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-stone-300 day:[&::-webkit-scrollbar-thumb]:bg-stone-300 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1">
       <div className="day:border-[#e8e2d7] border-b border-white/10 px-6 pt-5 pb-4">
-        <Link href="/" className="block transition-opacity hover:opacity-80">
-          <Image
-            src="/ico/forever-transparent-logo-bw.png"
-            alt="Forever Shining"
-            width={400}
-            height={246}
-            className="h-auto w-full max-w-[200px]"
-            priority
-          />
-        </Link>
+        <SidebarBrand />
         <div className="day:border-[#e8e2d7] mt-4 flex items-center justify-between border-t border-white/10 pt-3">
           <Link
             href="/designs"

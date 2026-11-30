@@ -2,6 +2,7 @@ import { after, NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from '#/lib/auth/session';
 import { db } from '#/lib/db/index';
 import { orders, orderItems, payments } from '#/lib/db/schema';
+import { getCreatorDesignAttribution } from '#/lib/creator-design-attribution';
 import { eq, desc } from 'drizzle-orm';
 import { getProjectRecord } from '#/lib/projects-db';
 import { calculateAuthoritativeQuote } from '#/lib/server/design-pricing';
@@ -116,6 +117,13 @@ export async function POST(request: NextRequest) {
       ? 100
       : Math.round(quote.breakdown.subtotal! * 100);
     const taxCents = isTestOrder ? 0 : Math.round(quote.breakdown.tax! * 100);
+    const attribution = await getCreatorDesignAttribution(
+      project.designState?.sourceDesignId,
+    );
+    const creatorDesign =
+      !isTestOrder && attribution && attribution.productId === project.designState?.productId
+        ? attribution
+        : null;
 
     const order = await db.transaction(async (tx) => {
       const [created] = await tx
@@ -133,6 +141,7 @@ export async function POST(request: NextRequest) {
           notes: shippingDetails.notes || null,
           shippingDetails,
           designSnapshot: {
+            creatorDesign,
             title: project.title,
             designState: project.designState,
             screenshotPath: project.screenshotPath,

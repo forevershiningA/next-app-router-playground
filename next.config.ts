@@ -2,6 +2,7 @@ import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
 import { type CodeHikeConfig } from 'codehike/mdx';
 import { createRequire } from 'node:module';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 
 const sentryConfig = createRequire(`${process.cwd()}/next.config.ts`)(
   '@sentry/nextjs/config',
@@ -27,14 +28,16 @@ const sentryReleaseName =
   process.env.VERCEL_GIT_COMMIT_SHA ||
   process.env.GITHUB_SHA;
 
-const nextConfig = {
-  // Isolate local asset generation from other dev/build processes.
+const nextConfig = (phase: string) => ({
+  // Keep local development and asset generation separate from production output.
   distDir:
     process.env.DESIGNER_MCP_PILOT === '1'
       ? '.next-openbot-pilot'
       : process.env.DESIGN_PREVIEW_CAPTURE === '1'
         ? '.next-design-previews'
-        : '.next',
+        : phase === PHASE_DEVELOPMENT_SERVER
+          ? '.next-dev'
+          : '.next',
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
   eslint: { ignoreDuringBuilds: true },
   typescript: { ignoreBuildErrors: true },
@@ -207,7 +210,7 @@ const nextConfig = {
       },
     ];
   },
-} satisfies NextConfig;
+}) satisfies NextConfig;
 
 const codeHikeConfig = {
   components: { code: 'MyCode', inlineCode: 'MyInlineCode' },
@@ -220,8 +223,8 @@ const withMDX = createMDX({
   },
 });
 
-export default withMDX(
-  withSentryConfig(nextConfig, {
+export default (phase: string) => withMDX(
+  withSentryConfig(nextConfig(phase), {
     org: 'forever-shining',
     project: 'forever-shining-nextjs',
     tunnelRoute: '/sentry-tunnel',

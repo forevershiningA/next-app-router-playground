@@ -26,6 +26,7 @@ export function captureDesignSnapshot(): DesignerSnapshot {
 
   return {
     version: SNAPSHOT_VERSION,
+    sourceDesignId: state.sourceDesignId,
     productId: state.productId ?? null,
     shapeUrl: state.shapeUrl ?? null,
     borderName: state.borderName ?? null,
@@ -72,7 +73,7 @@ export function captureDesignSnapshot(): DesignerSnapshot {
   };
 }
 
-export async function applyDesignSnapshot(snapshot: DesignerSnapshot) {
+export async function applyDesignSnapshot(snapshot: Partial<DesignerSnapshot>) {
   const store = useHeadstoneStore.getState();
 
   if (snapshot.productId && store.productId !== snapshot.productId) {
@@ -86,6 +87,7 @@ export async function applyDesignSnapshot(snapshot: DesignerSnapshot) {
   const hydratedInscriptions = hydrateInscriptions(snapshot.inscriptions ?? []);
 
   useHeadstoneStore.setState({
+    sourceDesignId: snapshot.sourceDesignId ?? null,
     shapeUrl: snapshot.shapeUrl ?? null,
     borderName: snapshot.borderName ?? null,
     fixingType: snapshot.fixingType ?? store.fixingType,

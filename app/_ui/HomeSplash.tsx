@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import HomeHeroVideos from './HomeHeroVideos';
 import { SparklesIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import MemorialPublicHeader from '#/components/MemorialPublicHeader';
 
@@ -68,38 +68,7 @@ export default function HomeSplash() {
 
             {/* Right Column: Hero Visual Container */}
             <div className="order-first lg:order-none">
-              <figure className="day:border-[#e2dad0] day:bg-white day:shadow-xl relative overflow-hidden rounded-sm border border-white/15 bg-[#171410] p-3 shadow-2xl">
-                <div className="day:border-[#ece5d9] relative aspect-video overflow-hidden rounded-sm border border-white/10 bg-black">
-                  <video
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    poster="/videos/hero-garden-v9-poster.webp"
-                    aria-hidden="true"
-                    className="h-full w-full object-cover motion-reduce:hidden"
-                  >
-                    <source src="/videos/hero-garden-v9.webm" type="video/webm" />
-                    <source src="/videos/hero-garden-v9.mp4" type="video/mp4" />
-                  </video>
-                  <Image
-                    src="/videos/hero-garden-v9-poster.webp"
-                    alt="A laptop showing the 3D memorial designer beside a headstone in a garden"
-                    fill
-                    sizes="(min-width: 1024px) 50vw, 100vw"
-                    className="hidden object-cover motion-reduce:block"
-                  />
-
-                  <div className="day:border-[#d5c9b7] day:bg-white/90 day:text-[#70521c] absolute right-3 bottom-3 rounded-full border border-white/20 bg-black/75 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#e6cb8b] uppercase backdrop-blur-xs">
-                    ✦ Real-time 3D Configurator
-                  </div>
-                </div>
-
-                <figcaption className="day:text-[#1d1a17] mt-3 px-2 py-1 text-xs font-medium text-white/90">
-                  Interactive 3D Preview with Instant Pricing
-                </figcaption>
-              </figure>
+              <HomeHeroVideos />
             </div>
           </div>
         </div>

@@ -281,6 +281,7 @@ export type HeadstoneState = {
   setProductId: (id: string) => Promise<void>;
 
   currentProjectId: string | null;
+  sourceDesignId: string | null;
   layoutRevision: number;
   markLayoutReplacement: () => void;
   currentProjectTitle: string | null;

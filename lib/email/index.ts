@@ -70,6 +70,7 @@ import { OrderInvoiceEmail } from './templates/OrderInvoiceEmail';
 import { EnquiryEmail } from './templates/EnquiryEmail';
 import { RegistrationEmail } from './templates/RegistrationEmail';
 import { PasswordResetEmail } from './templates/PasswordResetEmail';
+import { CreatorReportEmail } from './templates/CreatorReportEmail';
 
 // ---------------------------------------------------------------------------
 // Template rendering
@@ -83,6 +84,9 @@ async function renderTemplate(
   let element: React.ReactElement;
 
   switch (data.type) {
+    case 'creator-report':
+      element = createElement(CreatorReportEmail, { data, config });
+      break;
     case 'saved-design':
       element = createElement(SavedDesignEmail, { data, config, translations });
       break;
@@ -128,6 +132,8 @@ function getSubject(
   const t = (key: string) => translations[key] ?? key;
 
   switch (data.type) {
+    case 'creator-report':
+      return 'Your design activity report';
     case 'saved-design':
       return `${appendDesignName(t('your_design_have_been_saved'), data.designName)} - ${data.recipientEmail}`;
     case 'order':
@@ -146,6 +152,7 @@ function getSubject(
 // ---------------------------------------------------------------------------
 
 function getBcc(data: EmailData, config: CountryEmailConfig): string[] {
+  if (data.type === 'creator-report') return [];
   const bcc: string[] = [config.bcc.always];
 
   switch (data.type) {

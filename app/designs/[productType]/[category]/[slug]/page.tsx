@@ -6,8 +6,10 @@ import { getProductFromId } from '#/lib/product-utils';
 import { isDesignIndexable } from '#/lib/design-publication';
 import { isHiddenDesign } from '#/lib/design-hidden';
 import { getDesignPresentation } from '#/lib/design-presentation';
+import DesignCreatorCredit from '#/components/designs/DesignCreatorCredit';
 import StartSavedDesignButton from './StartSavedDesignButton';
 import DesignPageClient from './DesignPageClient';
+import DesignViewTracker from '#/components/designs/DesignViewTracker';
 import DesignsIndexMobileNavToggle from '#/components/designs/DesignsIndexMobileNavToggle';
 import ServerDesignsTreeNav from '#/components/designs/ServerDesignsTreeNav';
 
@@ -476,6 +478,7 @@ export default async function SavedDesignPage({
 
   return (
     <>
+      <DesignViewTracker designId={designId} />
       {/* Preload hero image for LCP optimization */}
       <link
         rel="preload"
@@ -532,6 +535,7 @@ export default async function SavedDesignPage({
               {categoryTitle} · {simplifiedProduct} {productTypeDisplay}
             </p>
 
+            <p className="mb-3 text-sm text-slate-600"><DesignCreatorCredit /></p>
             <p className="mb-6 max-w-2xl text-slate-600">{description}</p>
           </div>
         </div>

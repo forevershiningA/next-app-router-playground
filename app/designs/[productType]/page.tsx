@@ -206,12 +206,14 @@ export default async function ProductTypePage({ params }: ProductPageProps) {
           </div>
 
           <header className="mb-12 max-w-4xl">
-            <span className="day:border-[#d0c2ad] day:bg-[#e8e0d1] day:text-[#74551d] inline-flex items-center gap-1.5 rounded-full border border-[#cfac6c]/40 bg-[#cfac6c]/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#e6cb8b] uppercase">
-              Browse by Memorial Theme
-            </span>
-            <h1 className="day:text-[#1d1a17] mt-4 font-serif text-3xl leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-5xl">
-              {productInfo.name} Designs
-            </h1>
+            <div className="flex flex-col items-start gap-6 md:gap-7">
+              <span className="day:border-[#d0c2ad] day:bg-[#e8e0d1] day:text-[#74551d] inline-flex items-center gap-1.5 rounded-full border border-[#cfac6c]/40 bg-[#cfac6c]/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#e6cb8b] uppercase">
+                Browse by Memorial Theme
+              </span>
+              <h1 className="day:text-[#1d1a17] font-serif text-3xl leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-5xl">
+                {productInfo.name} Designs
+              </h1>
+            </div>
             <p className="day:text-[#5c544a] mt-4 max-w-3xl text-base leading-relaxed text-[#c3bbb0] sm:text-lg">
               {productInfo.description} Browse by memorial theme, then
               personalize a design with names, dates, verses, motifs and photos.

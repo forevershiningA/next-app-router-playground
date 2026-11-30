@@ -23,6 +23,6 @@ Historyczne strony Headstone 2 – Butterflies (1650336552725) i Bronze Plaque �
 
 ## Kolejność dalszych prac
 
-1. Sprawdzić renderowanie inskrypcji tablicy na fizycznym telefonie i porównać z emulacją. Kryterium odbioru to czytelna, pełna treść po otwarciu projektu.
+1. Potwierdzić renderowanie inskrypcji tablicy na fizycznym telefonie na produkcji. W lokalnej próbie z 26 listopada, po zmianie `2a6df587d9`, otwarcie wzoru z jego strony w emulacji Pixel 7 pokazało pełną inskrypcję na tablicy 305 × 108 mm na etapie Select Size. Odczyt wykonano 15 sekund po pojawieniu się płótna 3D. Zmiana wyłącza zapis głębi dla niewidocznej płaszczyzny obsługującej kliknięcia.
 2. Ustalić wspólną wersję danych dla podglądu i edytora Duck Swan oraz poprawić eksport tablicy Rectangle Landscape – Music. Rozszerzyć porównanie PNG i edytora na próbkę tych dwóch typów produktów.
 3. Powiązać opis akcji na karcie kategorii ze statusem personalizacji. Wzór w trakcie weryfikacji powinien mieć dostępną akcję obejrzenia szczegółów.

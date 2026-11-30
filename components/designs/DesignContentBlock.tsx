@@ -1,21 +1,9 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
+import DesignContentSections from './DesignContentSections';
 import type { SavedDesignMetadata } from '#/lib/saved-designs-data';
-import { getRelatedDesigns, getDesignsByCategory, DESIGN_CATEGORIES } from '#/lib/saved-designs-data';
+import { getRelatedDesigns, getDesignsByCategory } from '#/lib/saved-designs-data';
 import { isHiddenDesign } from '#/lib/design-hidden';
-import {
-  BuildingOffice2Icon,
-  ClipboardDocumentCheckIcon,
-  CurrencyDollarIcon,
-  DocumentTextIcon,
-  PhotoIcon,
-  PencilSquareIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  SwatchIcon,
-} from '@heroicons/react/24/outline';
 import { 
   getRegionFromMlDir, 
   LOCALIZED_CONTENT, 
@@ -26,38 +14,11 @@ const BRONZE_PLAQUE_FINISH = 'Clear lacquer seal over natural aluminium';
 const BRONZE_PLAQUE_FINISH_DESCRIPTION =
   'To finish, the whole plaque is sealed with a high quality clear lacquer that helps preserve the bright natural color of the aluminum.';
 
-/**
- * Format shape name for display - convert snake_case or lowercase to Title Case
- */
-function formatShapeName(shapeName: string): string {
-  return shapeName
-    .replace(/_/g, ' ')
-    .split(' ')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-}
-
 function formatList(items: string[]): string {
   if (items.length === 0) return '';
   if (items.length === 1) return items[0];
   if (items.length === 2) return `${items[0]} and ${items[1]}`;
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
-
-function ResourceIcon({ icon: Icon }: { icon: React.ComponentType<React.SVGProps<SVGSVGElement>> }) {
-  return (
-    <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-[#d8c487]/60 bg-[#fbfaf5] text-[#9b7a24] transition-colors group-hover:border-[#b8942e] group-hover:bg-[#f6f0dc]">
-      <Icon className="h-5 w-5 stroke-[1.6]" aria-hidden="true" />
-    </div>
-  );
-}
-
-function SectionIcon({ icon: Icon }: { icon: React.ComponentType<React.SVGProps<SVGSVGElement>> }) {
-  return (
-    <span className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-[#d8c487]/60 bg-[#fbfaf5] text-[#9b7a24]">
-      <Icon className="h-4 w-4 stroke-[1.6]" aria-hidden="true" />
-    </span>
-  );
 }
 
 interface DesignContentBlockProps {
@@ -275,273 +236,21 @@ export default function DesignContentBlock({
   const sameCategoryDesigns = getDesignsByCategory(design.category).filter(d => d.id !== design.id && !isHiddenDesign(d.id)).slice(0, 4);
 
   return (
-    <div className="bg-white border-t border-slate-200 mt-12">
-      <div className="container mx-auto px-8 py-12 max-w-7xl">
-        {/* Intro Section */}
-        <div className="mb-12">
-          <p className="text-lg text-slate-700 leading-relaxed font-light">
-            {generateIntro()}
-          </p>
-        </div>
-
-        {/* Design Notes Section */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-serif font-light text-slate-900 mb-6">Why This Layout Works</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-blue-50/50 rounded-lg p-6 border border-blue-200/50">
-              <h3 className="font-medium text-slate-900 mb-3 flex items-center gap-3">
-                <SectionIcon icon={DocumentTextIcon} />
-                <span>Names, Dates & Verse Fit</span>
-              </h3>
-              <p className="text-slate-700 text-sm font-light mb-2">
-                This design works best with <strong>{designNotes.verseLength}</strong> inscriptions.
-              </p>
-              <p className="text-slate-600 text-sm font-light">
-                {designNotes.fontGuidance}
-              </p>
-            </div>
-
-            <div className="bg-purple-50/50 rounded-lg p-6 border border-purple-200/50">
-              <h3 className="font-medium text-slate-900 mb-3 flex items-center gap-3">
-                <SectionIcon icon={SwatchIcon} />
-                <span>Motif Placement</span>
-              </h3>
-              <p className="text-slate-700 text-sm font-light">
-                {designNotes.motifGuidance}
-              </p>
-            </div>
-
-            {designNotes.photoGuidance && (
-              <div className="bg-green-50/50 rounded-lg p-6 border border-green-200/50 md:col-span-2">
-                <h3 className="font-medium text-slate-900 mb-3 flex items-center gap-3">
-                  <SectionIcon icon={PhotoIcon} />
-                  <span>Photo Guidelines</span>
-                </h3>
-                <p className="text-slate-700 text-sm font-light">
-                  {designNotes.photoGuidance}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Specifications Table */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-serif font-light text-slate-900 mb-6">Sizes, Materials & Options</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse bg-white rounded-lg overflow-hidden shadow-sm">
-              <tbody>
-                {Object.entries(specs).map(([key, value], index) => (
-                  <tr key={key} className={index % 2 === 0 ? 'bg-slate-50' : 'bg-white'}>
-                    <td className="px-6 py-4 font-medium text-slate-900 border-b border-slate-200 w-1/3">
-                      {key}
-                    </td>
-                    <td className="px-6 py-4 text-slate-700 font-light border-b border-slate-200">
-                      {value}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Compliance Note */}
-        <div className="mb-12">
-          <div className="bg-amber-50/50 rounded-lg p-8 border border-amber-200/50">
-            <h2 className="text-2xl font-serif font-light text-slate-900 mb-4 flex items-center gap-3">
-              <SectionIcon icon={ShieldCheckIcon} />
-              <span>{compliance.title}</span>
-            </h2>
-            <p className="text-slate-700 leading-relaxed font-light">
-              {compliance.content}
-            </p>
-          </div>
-        </div>
-
-        {/* Care & Longevity */}
-        <div className="mb-12">
-          <div className="bg-slate-50 rounded-lg p-8 border border-slate-200">
-            <h2 className="text-2xl font-serif font-light text-slate-900 mb-4 flex items-center gap-3">
-              <SectionIcon icon={SparklesIcon} />
-              <span>{care.title}</span>
-            </h2>
-            <p className="text-slate-700 leading-relaxed font-light">
-              {care.content}
-            </p>
-          </div>
-        </div>
-
-        {/* FAQ Section */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-serif font-light text-slate-900 mb-6">Frequently Asked Questions</h2>
-          <div className="space-y-4">
-            {faq.map((item, index) => (
-              <details 
-                key={index} 
-                className="bg-white rounded-lg border border-slate-200 overflow-hidden group"
-              >
-                <summary className="px-6 py-4 cursor-pointer font-medium text-slate-900 hover:bg-slate-50 transition-colors flex justify-between items-center">
-                  <span className="font-light">{item.question}</span>
-                  <svg 
-                    className="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180" 
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </summary>
-                <div className="px-6 pb-4 pt-2">
-                  <p className="text-slate-700 font-light leading-relaxed">
-                    {item.answer}
-                  </p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-
-        {/* Related Designs */}
-        {relatedDesigns.length > 0 && (
-          <div className="mb-12">
-            <h2 className="text-2xl font-serif font-light text-slate-900 mb-6">Similar Designs To Compare</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {relatedDesigns.slice(0, 6).map((relatedDesign) => (
-                <Link
-                  key={relatedDesign.id}
-                  href={`/designs/${relatedDesign.productSlug}/${relatedDesign.category}/${relatedDesign.slug}`}
-                  className="group block bg-white rounded-lg border border-slate-200 overflow-hidden hover:shadow-lg transition-all"
-                >
-                  <div className="aspect-[4/3] bg-slate-100 overflow-hidden">
-                      <img
-                        src={`/screenshots/v2026-3d/${relatedDesign.id}_small.png`}
-                        alt={relatedDesign.title}
-                        className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    </div>
-                  <div className="p-3">
-                    <h3 className="font-light text-sm text-slate-900 group-hover:text-slate-600 transition-colors">
-                      {relatedDesign.shapeName 
-                        ? `${formatShapeName(relatedDesign.shapeName)} - ${relatedDesign.title}`
-                        : relatedDesign.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {DESIGN_CATEGORIES[relatedDesign.category]?.name || relatedDesign.category}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Category Exploration */}
-        {sameCategoryDesigns.length > 0 && (
-          <div className="mb-12">
-            <h2 className="text-2xl font-serif font-light text-slate-900 mb-4">
-              More {categoryTitle} Designs
-            </h2>
-            <p className="text-slate-600 font-light mb-6">
-              Explore our collection of {categoryTitle.toLowerCase()} designs in various styles and materials.
-            </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {sameCategoryDesigns.map((catDesign) => (
-                <Link
-                  key={catDesign.id}
-                  href={`/designs/${catDesign.productSlug}/${catDesign.category}/${catDesign.slug}`}
-                  className="group block bg-white rounded-lg border border-slate-200 overflow-hidden hover:shadow-lg transition-all"
-                >
-                  <div className="aspect-square bg-slate-100 overflow-hidden">
-                      <img
-                        src={`/screenshots/v2026-3d/${catDesign.id}_small.png`}
-                        alt={catDesign.title}
-                        className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    </div>
-                  <div className="p-2">
-                    <p className="text-xs text-slate-600 font-light group-hover:text-slate-900 transition-colors line-clamp-2">
-                      {catDesign.shapeName 
-                        ? `${formatShapeName(catDesign.shapeName)} - ${catDesign.title}`
-                        : catDesign.title}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-6 text-center">
-              <Link
-                href={`/designs/${productSlug}/${design.category}`}
-                className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 font-light transition-colors"
-              >
-                View all {categoryTitle} designs
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Helpful Resources */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-serif font-light text-slate-900 mb-6">Helpful Resources</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link
-              href="/designs/guide/design-your-own"
-              className="flex items-start gap-4 p-4 bg-white rounded-lg border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all group"
-            >
-              <ResourceIcon icon={PencilSquareIcon} />
-              <div className="flex-1">
-                <h3 className="font-medium text-slate-900 group-hover:text-[#8a6b1f] transition-colors">Design Guide</h3>
-                <p className="text-sm text-slate-600 font-light mt-1">Learn how to customize your memorial design online</p>
-              </div>
-            </Link>
-
-            <Link
-              href="/designs/guide/pricing"
-              className="flex items-start gap-4 p-4 bg-white rounded-lg border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all group"
-            >
-              <ResourceIcon icon={CurrencyDollarIcon} />
-              <div className="flex-1">
-                <h3 className="font-medium text-slate-900 group-hover:text-[#8a6b1f] transition-colors">Pricing Guide</h3>
-                <p className="text-sm text-slate-600 font-light mt-1">Understand memorial pricing and what's included</p>
-              </div>
-            </Link>
-
-            <Link
-              href="/designs/guide/cemetery-regulations"
-              className="flex items-start gap-4 p-4 bg-white rounded-lg border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all group"
-            >
-              <ResourceIcon icon={BuildingOffice2Icon} />
-              <div className="flex-1">
-                <h3 className="font-medium text-slate-900 group-hover:text-[#8a6b1f] transition-colors">Cemetery Regulations</h3>
-                <p className="text-sm text-slate-600 font-light mt-1">Important information about cemetery compliance</p>
-              </div>
-            </Link>
-
-            <Link
-              href="/designs/guide/buying-guide"
-              className="flex items-start gap-4 p-4 bg-white rounded-lg border border-slate-200 hover:border-slate-300 hover:shadow-md transition-all group"
-            >
-              <ResourceIcon icon={ClipboardDocumentCheckIcon} />
-              <div className="flex-1">
-                <h3 className="font-medium text-slate-900 group-hover:text-[#8a6b1f] transition-colors">Buying Guide</h3>
-                <p className="text-sm text-slate-600 font-light mt-1">Step-by-step guide to ordering your memorial</p>
-              </div>
-            </Link>
-          </div>
-        </div>
-
-        {/* Free proofing tagline */}
-        <div className="text-center py-8">
-          <p className="text-slate-600 text-sm font-light">
-            Free proofing • Fast delivery • 10-year warranty
-          </p>
-        </div>
-      </div>
-    </div>
+    <DesignContentSections
+      intro={generateIntro()}
+      designNotes={{
+        ...designNotes,
+        inscriptionGuidance: <>This design works best with <strong>{designNotes.verseLength}</strong> inscriptions.</>,
+      }}
+      specs={specs}
+      compliance={compliance}
+      care={care}
+      faq={faq}
+      relatedDesigns={relatedDesigns}
+      sameCategoryDesigns={sameCategoryDesigns}
+      categoryTitle={categoryTitle}
+      categoryHref={`/designs/${productSlug}/${design.category}`}
+      showCatalogTagline
+    />
   );
 }

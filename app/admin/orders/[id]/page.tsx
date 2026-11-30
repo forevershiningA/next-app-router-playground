@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Order Detail' };
@@ -54,7 +54,12 @@ async function updateOrderStatus(formData: FormData) {
 
   await db
     .update(orders)
-    .set({ status: nextStatus, updatedAt: new Date() })
+    .set({
+      status: nextStatus,
+      paidAt:
+        nextStatus === 'paid' ? sql`coalesce(${orders.paidAt}, now())` : undefined,
+      updatedAt: new Date(),
+    })
     .where(eq(orders.id, orderId));
 
   await db

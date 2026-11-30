@@ -42,6 +42,13 @@ const statusMeta: Record<DesignStatus, { primaryAction: string }> = {
 const commentInstructions =
   'Add engraving notes or approval comments before submitting your order.';
 
+const designMenuItem =
+  'block w-full px-4 py-2.5 text-left text-xs font-medium transition-colors focus-visible:inset-ring-2 focus-visible:inset-ring-[#b1883d]';
+const designMenuAction =
+  'hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:text-white day:hover:bg-[#f5f1e8] day:hover:text-[#1a1714] day:focus-visible:bg-[#f5f1e8] day:focus-visible:text-[#1a1714]';
+const designMenuPrimary = `${designMenuItem} ${designMenuAction} text-white/80 day:text-[#1a1714]`;
+const designMenuSecondary = `${designMenuItem} ${designMenuAction} text-white/60 day:text-[#786e61]`;
+
 const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -62,6 +69,7 @@ type AccountDesignCard = {
   primaryActionLabel: string;
   destinationUrl: string;
   htmlQuotePath?: string;
+  hasCreatorPublication?: boolean;
 };
 
 // ─── Login / Register gate ────────────────────────────────────────────────────
@@ -594,6 +602,10 @@ function MyAccountContent() {
         }}
         onLogin={(email) => {
           const params = new URLSearchParams(window.location.search);
+          if (params.get('creator') === '1') {
+            router.push('/my-account/creator');
+            return;
+          }
           const returnTo = params.get('returnTo');
           if (returnTo) {
             router.push(returnTo);
@@ -628,7 +640,10 @@ function MyAccountContent() {
                 <span>Review your proofs, resume editing, or submit your memorial for fabrication.</span>
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-3 pt-1 sm:pt-0">
+            <div className="flex flex-wrap items-center gap-3 pt-1 sm:shrink-0 sm:pt-0">
+              <Link href="/my-account/creator" className="inline-flex min-h-10 items-center rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold hover:underline day:border-[#d4c8b8]">
+                Creator profile
+              </Link>
               <button
                 type="button"
                 onClick={handleNewDesign}
@@ -809,14 +824,23 @@ function MyAccountContent() {
                           <div className="absolute right-0 bottom-full z-50 mb-2 w-48 overflow-hidden rounded-xl border border-white/15 bg-[#161412] shadow-2xl day:border-[#dfd7ca] day:bg-white day:shadow-lg">
                             <Link
                               href={`/my-account/designs/${card.id}`}
-                              className="block w-full px-4 py-2.5 text-left text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white day:text-[#1a1714] day:hover:bg-[#f5f1e8]"
+                              className={designMenuPrimary}
                               onClick={() => setOpenMenuId(null)}
                             >
                               View details
                             </Link>
+                            <Link
+                              href={`/my-account/designs/${card.id}/publish${card.hasCreatorPublication ? '#unpublish' : ''}`}
+                              className={designMenuPrimary}
+                              onClick={() => setOpenMenuId(null)}
+                            >
+                              {card.hasCreatorPublication
+                                ? 'Unpublish from Creator profile'
+                                : 'Publish to Creator profile'}
+                            </Link>
                             <button
                               type="button"
-                              className="block w-full px-4 py-2.5 text-left text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white day:text-[#1a1714] day:hover:bg-[#f5f1e8]"
+                              className={designMenuPrimary}
                               onClick={async () => {
                                 setOpenMenuId(null);
                                 try {
@@ -834,7 +858,7 @@ function MyAccountContent() {
                             </button>
                             <button
                               type="button"
-                              className="block w-full px-4 py-2.5 text-left text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white day:text-[#1a1714] day:hover:bg-[#f5f1e8]"
+                              className={designMenuPrimary}
                               onClick={() => {
                                 setOpenMenuId(null);
                                 setShareProjectId(card.id);
@@ -847,7 +871,7 @@ function MyAccountContent() {
                             </button>
                             <button
                               type="button"
-                              className="block w-full px-4 py-2.5 text-left text-xs font-medium text-white/60 transition hover:bg-white/10 hover:text-white day:text-[#786e61] day:hover:bg-[#f5f1e8]"
+                              className={designMenuSecondary}
                               onClick={() => {
                                 setOpenMenuId(null);
                                 const u =
@@ -869,7 +893,7 @@ function MyAccountContent() {
                                 href={card.htmlQuotePath}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="block w-full px-4 py-2.5 text-left text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white day:text-[#1a1714] day:hover:bg-[#f5f1e8]"
+                                className={designMenuPrimary}
                                 onClick={() => setOpenMenuId(null)}
                               >
                                 📄 HTML Quote
@@ -877,7 +901,7 @@ function MyAccountContent() {
                             )}
                             <button
                               type="button"
-                              className="block w-full px-4 py-2.5 text-left text-xs font-medium text-white/60 transition hover:bg-white/10 hover:text-white day:text-[#786e61] day:hover:bg-[#f5f1e8]"
+                              className={designMenuSecondary}
                               onClick={() => {
                                 setOpenMenuId(null);
                                 const u =
@@ -894,7 +918,7 @@ function MyAccountContent() {
                             </button>
                             <button
                               type="button"
-                              className="block w-full px-4 py-2.5 text-left text-xs font-medium text-white/60 transition hover:bg-white/10 hover:text-white day:text-[#786e61] day:hover:bg-[#f5f1e8]"
+                              className={designMenuSecondary}
                               onClick={() => {
                                 setOpenMenuId(null);
                                 const u =
@@ -911,7 +935,7 @@ function MyAccountContent() {
                             </button>
                             <button
                               type="button"
-                              className="block w-full px-4 py-2.5 text-left text-xs font-medium text-white/60 transition hover:bg-white/10 hover:text-white day:text-[#786e61] day:hover:bg-[#f5f1e8]"
+                              className={designMenuSecondary}
                               onClick={() => {
                                 setOpenMenuId(null);
                                 const u =
@@ -929,7 +953,7 @@ function MyAccountContent() {
                             <div className="border-t border-white/10 day:border-[#dfd7ca]" />
                             <button
                               type="button"
-                              className="block w-full px-4 py-2.5 text-left text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white day:text-[#1a1714] day:hover:bg-[#f5f1e8]"
+                              className={designMenuPrimary}
                               onClick={async () => {
                                 setOpenMenuId(null);
                                 try {
@@ -970,7 +994,7 @@ function MyAccountContent() {
                             <div className="border-t border-white/10 day:border-[#dfd7ca]" />
                             <button
                               type="button"
-                              className="block w-full px-4 py-2.5 text-left text-xs font-medium text-red-400 transition hover:bg-red-500/10 day:text-red-600 day:hover:bg-red-50"
+                              className={`${designMenuItem} text-red-400 hover:bg-red-500/10 focus-visible:bg-red-500/10 day:text-red-600 day:hover:bg-red-50 day:focus-visible:bg-red-50`}
                               onClick={() => handleDeleteCard(card.id)}
                             >
                               🗑️ Delete Design
@@ -1049,6 +1073,7 @@ function buildProjectCard(project: any): AccountDesignCard {
   return {
     id: project.id,
     title: project.title || 'Untitled Design',
+    hasCreatorPublication: project.hasCreatorPublication === true,
     productName: productName,
     priceLabel: project.totalPriceCents
       ? `Estimated ${currencyFormatter.format(project.totalPriceCents / 100)}`

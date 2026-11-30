@@ -794,6 +794,7 @@ export async function loadSavedDesignIntoEditor(
 
   // Clear existing content first to avoid shape-remap against stale layout.
   if (clearExisting) {
+    useHeadstoneStore.setState({ sourceDesignId: null });
     const currentInscriptions = [...store.inscriptions];
     currentInscriptions.forEach((insc) => {
       store.deleteInscription(insc.id);
@@ -1140,6 +1141,7 @@ export async function loadCanonicalDesignIntoEditor(
   let canonicalOutOfBounds = () => null as string | null;
 
   if (clearExisting) {
+    useHeadstoneStore.setState({ sourceDesignId: null });
     store.setInscriptions([]);
     if (store.selectedMotifs.length) {
       [...store.selectedMotifs].forEach((motif) => store.removeMotif(motif.id));

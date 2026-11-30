@@ -83,6 +83,7 @@ export type SavedInscription = {
 
 export type DesignerSnapshot = {
   version: number;
+  sourceDesignId?: string | null;
   productId: string | null;
   shapeUrl: string | null;
   borderName: string | null;
@@ -154,6 +155,7 @@ export type ProjectSummary = {
   screenshotPath: string | null;
   thumbnailPath: string | null;
   jsonPath: string | null;
+  hasCreatorPublication?: boolean;
   updatedAt: string;
   createdAt: string;
 };

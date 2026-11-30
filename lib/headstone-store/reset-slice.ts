@@ -42,6 +42,7 @@ export const createResetSlice: StateCreator<
         baseLidFinish: 'black',
         showInscriptionColor: true,
         currentProjectId: null,
+        sourceDesignId: null,
         currentProjectTitle: null,
         // Preserve product-specific dimensions and base visibility when possible.
         ...defaultVisibility,
