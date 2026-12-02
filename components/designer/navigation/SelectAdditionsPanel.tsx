@@ -1,14 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Image from 'next/image';
-import { ChevronLeftIcon } from '@heroicons/react/24/outline';
+import { SquaresPlusIcon } from '@heroicons/react/24/outline';
 import DesignerRangeInput from '#/components/designer/ui/DesignerRangeInput';
+import { DesignerOptionButton } from '#/components/designer/ui/DesignerControl';
 import { data } from '#/app/_internal/_data';
 import AdditionSelector from '#/components/designer/selectors/AdditionSelector';
 import { formatDimensionTriplet } from '#/lib/unit-system';
 import { useUnitSystem } from '#/lib/use-unit-system';
 import { useHeadstoneStore } from '#/lib/headstone-store';
+import { normalizeAdditionBaseId } from '#/lib/addition-utils';
+
+function getAdditionDisplayName(name?: string) {
+  return name?.replace(/^Applicazione\s+Preghiera/i, 'Praying Hands Motif') ?? 'Addition';
+}
 
 type SelectAdditionsPanelProps = {
   forceAdditionCatalog: boolean;
@@ -21,6 +27,8 @@ export default function SelectAdditionsPanel({
   panelSource,
   isSelectAdditionsPage,
 }: SelectAdditionsPanelProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [isBrowsing, setIsBrowsing] = useState(false);
   const unitSystem = useUnitSystem();
   const selectedAdditionId = useHeadstoneStore((s) => s.selectedAdditionId);
   const selectedAdditions = useHeadstoneStore((s) => s.selectedAdditions);
@@ -49,13 +57,9 @@ export default function SelectAdditionsPanel({
 
   // Find the addition type to determine if rotation should be enabled
   // Extract base ID from instance ID (e.g., "K0096_177030562074Z" -> "K0096")
-  const baseAdditionId = selectedAdditionId?.split('_')[0];
+  const baseAdditionId = selectedAdditionId && normalizeAdditionBaseId(selectedAdditionId);
   const activeAddition = baseAdditionId
     ? additionsList.find((a) => a.id === baseAdditionId)
-    : null;
-  const dirName = activeAddition?.file?.split('/')?.[0] || '';
-  const imagePath = activeAddition
-    ? `/additions/${dirName}/${activeAddition.image}`
     : null;
   const additionSizes = activeAddition?.sizes ?? [];
   const maxSize = additionSizes.length;
@@ -65,18 +69,20 @@ export default function SelectAdditionsPanel({
   );
   const isStatueOrVase =
     activeAddition?.type === 'statue' || activeAddition?.type === 'vase';
-  const activeAdditionDisplayName =
-    activeAddition?.name.replace(
-      /^Applicazione\s+Preghiera/i,
-      'Praying Hands Motif',
-    ) ?? '';
+  const activeAdditionDisplayName = getAdditionDisplayName(activeAddition?.name);
 
   const additionRotation =
     ((activeAdditionOffset?.rotationZ ?? 0) * 180) / Math.PI;
   const showAdditionCatalog =
-    forceAdditionCatalog ||
+    isBrowsing || forceAdditionCatalog ||
     panelSource === 'menu' ||
     (panelSource === null && isSelectAdditionsPage);
+  const browseAdditions = () => {
+    setIsBrowsing(true);
+    setSelectedAdditionId(null);
+    setActivePanel(null);
+    requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: 'start' }));
+  };
 
   const nudgeSteps = [
     { label: '1 mm', value: 1 },
@@ -97,7 +103,8 @@ export default function SelectAdditionsPanel({
   };
 
   const sectionCardClass =
-    'rounded-xl border border-white/10 bg-[#161412] p-3.5 shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)]';
+    'rounded-xl border border-white/10 bg-[#161412] p-3 shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)] md:p-3.5';
+  const labelClass = 'font-serif text-sm font-normal text-white day:text-[#1a1714]';
   const controlButtonClass =
     'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-white transition-all hover:border-[#c49a45] hover:bg-[#c49a45]/15 hover:text-[#f0d89f] disabled:cursor-not-allowed disabled:opacity-30 day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:hover:border-[#9a742f] day:hover:bg-[#9a742f]/10 day:hover:text-[#9a742f] day:shadow-sm';
   const numberInputClass =
@@ -108,98 +115,214 @@ export default function SelectAdditionsPanel({
     'mt-1.5 flex w-full justify-between font-sans text-[11px] font-medium tabular-nums text-white/50 day:text-[#786e61]';
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
-      {hasActiveAddition ? (
-        <div className="custom-scrollbar flex min-h-[calc(44dvh-128px)] flex-1 flex-col gap-3 overflow-y-auto pr-1 md:min-h-0">
-          {/* Back to all additions bar */}
-          <div className="flex items-center justify-between px-1">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedAdditionId(null);
-                setActivePanel(null);
-              }}
-              className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/70 transition-colors hover:text-[#c49a45] day:text-[#6a6156] day:hover:text-[#9a742f]"
-            >
-              <ChevronLeftIcon className="h-3.5 w-3.5" />
-              All Additions ({selectedAdditions.length})
-            </button>
-            <span className="rounded-md border border-[#c49a45]/30 bg-[#c49a45]/10 px-2 py-0.5 font-sans text-xs font-medium text-[#f0d89f] day:border-[#9a742f]/30 day:bg-[#9a742f]/10 day:text-[#9a742f]">
-              Active Addition
-            </span>
+    <div ref={panelRef} data-testid="designer-additions-panel" className="flex min-h-0 flex-col gap-2 md:gap-3">
+      {hasActiveAddition && (
+        <>
+          <div className="flex items-center justify-between gap-2">
+            <p className="min-w-0 flex-1 font-serif text-base text-white day:text-[#1a1714] md:text-lg">
+              {activeAdditionDisplayName}
+            </p>
+            <DesignerOptionButton selected={false} aria-label="Browse additions" title="Browse additions" onClick={browseAdditions} className="grid size-11 place-items-center p-0">
+              <SquaresPlusIcon className="size-5" aria-hidden="true" />
+            </DesignerOptionButton>
           </div>
-
-          {/* Addition Info & Size Card */}
-          <div className={sectionCardClass}>
-            <div className="flex items-center gap-3">
-              {imagePath && (
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#0c0b0a] day:border-[#dfd7ca] day:bg-[#f4efe6]">
-                  <Image
-                    src={imagePath}
-                    alt={activeAdditionDisplayName}
-                    fill
-                    sizes="56px"
-                    className="object-contain p-1.5"
-                  />
+          {(maxSize > 0 || !isStatueOrVase) && (
+            <section className={sectionCardClass} aria-label={isStatueOrVase ? 'Size' : 'Size & Rotation'}>
+              {maxSize > 1 ? (
+                <div className="space-y-2">
+                  <p className={labelClass}>Size</p>
+                  <select
+                    aria-label="Addition size"
+                    value={selectedSizeVariant}
+                    onChange={(e) => {
+                      if (!selectedAdditionId || !activeAdditionOffset) return;
+                      setAdditionOffset(selectedAdditionId, {
+                        ...activeAdditionOffset,
+                        sizeVariant: Number(e.target.value),
+                        scale: 1,
+                      });
+                    }}
+                    className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 font-sans text-xs font-semibold text-white transition-colors outline-none focus:border-[#c49a45] focus:ring-2 focus:ring-[#c49a45]/20 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:text-[#1a1714] day:focus:border-[#9a742f] day:shadow-sm [&>option]:bg-white [&>option]:text-gray-900"
+                  >
+                    {additionSizes.map((size, index) => (
+                      <option
+                        key={`${size.width}-${size.height}-${size.depth}-${index}`}
+                        value={index + 1}
+                      >
+                        {formatDimensionTriplet(
+                          size.width,
+                          size.height,
+                          size.depth,
+                          unitSystem,
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : additionSizes[0] && (
+                <div className="flex items-center justify-between gap-2">
+                  <p className={labelClass}>Size</p>
+                  <span className="text-sm text-white/70 day:text-[#6a6156]">
+                    {formatDimensionTriplet(additionSizes[0].width, additionSizes[0].height, additionSizes[0].depth, unitSystem)}
+                  </span>
                 </div>
               )}
-              <div className="min-w-0 flex-1">
-                <h3 className="font-serif text-base font-medium text-white day:text-[#1a1714]">
-                  {activeAdditionDisplayName}
-                </h3>
-                {additionSizes[selectedSizeVariant - 1] && (
-                  <p className="font-sans text-xs text-white/60 day:text-[#6a6156]">
-                    {formatDimensionTriplet(
-                      additionSizes[selectedSizeVariant - 1].width,
-                      additionSizes[selectedSizeVariant - 1].height,
-                      additionSizes[selectedSizeVariant - 1].depth,
-                      unitSystem,
-                    )}
-                  </p>
-                )}
-              </div>
-            </div>
+              {!isStatueOrVase && (
+                <div className={maxSize > 0 ? 'mt-3 border-t border-white/10 pt-3 day:border-[#dfd7ca]' : undefined}>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className={labelClass}>Rotation</p>
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!selectedAdditionId || !activeAdditionOffset) return;
+                          const newVal = Math.max(-180, additionRotation - 1);
+                          setAdditionOffset(selectedAdditionId, {
+                            ...activeAdditionOffset,
+                            rotationZ: (newVal * Math.PI) / 180,
+                          });
+                        }}
+                        className={controlButtonClass}
+                        aria-label="Decrease rotation by 1 degree"
+                      >
+                        <svg
+                          className="h-4 w-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M20 12H4"
+                          />
+                        </svg>
+                      </button>
+                      <input
+                        type="number"
+                        min={-180}
+                        max={180}
+                        step={1}
+                        aria-label="Rotation in degrees"
+                        value={Math.round(additionRotation)}
+                        onChange={(e) => {
+                          if (!selectedAdditionId || !activeAdditionOffset) return;
+                          setAdditionOffset(selectedAdditionId, {
+                            ...activeAdditionOffset,
+                            rotationZ: (Number(e.target.value) * Math.PI) / 180,
+                          });
+                        }}
+                        onBlur={(e) => {
+                          if (!selectedAdditionId || !activeAdditionOffset) return;
+                          const val = Number(e.target.value);
+                          if (val < -180) {
+                            setAdditionOffset(selectedAdditionId, {
+                              ...activeAdditionOffset,
+                              rotationZ: (-180 * Math.PI) / 180,
+                            });
+                          } else if (val > 180) {
+                            setAdditionOffset(selectedAdditionId, {
+                              ...activeAdditionOffset,
+                              rotationZ: (180 * Math.PI) / 180,
+                            });
+                          }
+                        }}
+                        className={numberInputClass}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!selectedAdditionId || !activeAdditionOffset) return;
+                          const newVal = Math.min(180, additionRotation + 1);
+                          setAdditionOffset(selectedAdditionId, {
+                            ...activeAdditionOffset,
+                            rotationZ: (newVal * Math.PI) / 180,
+                          });
+                        }}
+                        className={controlButtonClass}
+                        aria-label="Increase rotation by 1 degree"
+                      >
+                        <svg
+                          className="h-4 w-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M12 4v16m8-8H4"
+                          />
+                        </svg>
+                      </button>
+                      <span className="font-sans text-xs text-white/70 day:text-[#6a6156]">
+                        °
+                      </span>
+                    </div>
 
-            {maxSize > 1 && (
-              <div className="mt-3 border-t border-white/10 pt-3 day:border-[#dfd7ca]">
-                <div className="mb-2 font-sans text-xs font-semibold tracking-wider text-[#c49a45] uppercase day:text-[#9a742f]">
-                  Size
-                </div>
-                <select
-                  value={selectedSizeVariant}
-                  onChange={(e) => {
-                    if (!selectedAdditionId || !activeAdditionOffset) return;
-                    setAdditionOffset(selectedAdditionId, {
-                      ...activeAdditionOffset,
-                      sizeVariant: Number(e.target.value),
-                      scale: 1,
-                    });
-                  }}
-                  className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 font-sans text-xs font-semibold text-white transition-colors outline-none focus:border-[#c49a45] focus:ring-2 focus:ring-[#c49a45]/20 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:text-[#1a1714] day:focus:border-[#9a742f] day:shadow-sm [&>option]:bg-white [&>option]:text-gray-900"
-                >
-                  {additionSizes.map((size, index) => (
-                    <option
-                      key={`${size.width}-${size.height}-${size.depth}-${index}`}
-                      value={index + 1}
-                    >
-                      {formatDimensionTriplet(
-                        size.width,
-                        size.height,
-                        size.depth,
-                        unitSystem,
+                  </div>
+                  <div className="relative mt-3">
+                    <DesignerRangeInput
+                      type="range"
+                      min={-180}
+                      max={180}
+                      step={1}
+                      value={additionRotation}
+                      onChange={(e) => {
+                        if (selectedAdditionId && activeAdditionOffset) {
+                          setAdditionOffset(selectedAdditionId, {
+                            ...activeAdditionOffset,
+                            rotationZ: (Number(e.target.value) * Math.PI) / 180,
+                          });
+                        }
+                      }}
+                      className={rangeInputClass}
+                    />
+                    <div className={rangeBoundsClass}>
+                      <span>-180°</span>
+                      {Math.round(additionRotation) !== 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!selectedAdditionId || !activeAdditionOffset) return;
+                            setAdditionOffset(selectedAdditionId, {
+                              ...activeAdditionOffset,
+                              rotationZ: 0,
+                            });
+                          }}
+                          className="rounded border border-[#c49a45]/50 px-2 py-0.5 text-xs font-semibold text-[#f0d89f] transition-colors hover:bg-[#c49a45]/15 day:border-[#9a742f]/40 day:text-[#9a742f] day:hover:bg-[#9a742f]/10"
+                        >
+                          Reset 0°
+                        </button>
+                      ) : (
+                        <span>0°</span>
                       )}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+                      <span>+180°</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="cursor-pointer rounded-lg border border-[#c49a45]/60 bg-[#161412] px-3 py-2 text-sm font-semibold text-[#f0d89f] transition-all enabled:hover:bg-[#c49a45]/15 disabled:cursor-not-allowed disabled:opacity-40 day:border-[#9a742f] day:bg-white day:text-[#78541c] day:enabled:hover:bg-[#9a742f]/10 day:shadow-sm" onClick={() => duplicateAddition(selectedAdditionId)}>
+              Duplicate
+            </button>
+            <button
+              type="button"
+              className="cursor-pointer rounded-lg border border-red-500/50 bg-[#161412] px-3 py-2 text-sm font-semibold text-red-300 transition-all enabled:hover:bg-red-500/15 disabled:cursor-not-allowed disabled:opacity-40 day:border-red-300 day:bg-white day:text-red-700 day:enabled:hover:bg-red-50 day:shadow-sm"
+              onClick={() => {
+                removeAddition(selectedAdditionId);
+                browseAdditions();
+              }}
+            >
+              Delete
+            </button>
           </div>
-
-          {/* Position Nudge Controls */}
-          <div className={sectionCardClass}>
-            <div className="mb-2 font-sans text-xs font-semibold tracking-wider text-[#c49a45] uppercase day:text-[#9a742f]">
-              Position
-            </div>
+          <div className={`${sectionCardClass} md:hidden`}>
+            <p className={`${labelClass} mb-2`}>Position</p>
             <button
               type="button"
               onClick={() =>
@@ -210,7 +333,7 @@ export default function SelectAdditionsPanel({
               <span aria-hidden="true">↔</span>
               Center Horizontally
             </button>
-            <div className="grid grid-cols-3 place-items-center gap-1">
+            <div className="mx-auto grid max-w-[140px] grid-cols-3 place-items-center gap-1.5">
               <span />
               <button
                 type="button"
@@ -326,212 +449,50 @@ export default function SelectAdditionsPanel({
               <span />
             </div>
           </div>
-
-          {/* Rotation Card - Only shown for applications */}
-          {!isStatueOrVase && (
-            <div className={sectionCardClass}>
-              <div className="flex items-center justify-between">
-                <div className="font-sans text-xs font-semibold tracking-wider text-[#c49a45] uppercase day:text-[#9a742f]">
-                  Rotation
-                </div>
-                <div className="flex items-center gap-2">
-                  {Math.round(additionRotation) !== 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!selectedAdditionId || !activeAdditionOffset) return;
-                        setAdditionOffset(selectedAdditionId, {
-                          ...activeAdditionOffset,
-                          rotationZ: 0,
-                        });
-                      }}
-                      className="rounded border border-[#c49a45]/50 px-2 py-0.5 text-xs font-semibold text-[#f0d89f] transition-colors hover:bg-[#c49a45]/15 day:border-[#9a742f]/40 day:text-[#9a742f] day:hover:bg-[#9a742f]/10"
-                    >
-                      Reset 0°
-                    </button>
-                  )}
-                  <span className="rounded-md border border-white/10 bg-white/[0.06] px-2 py-0.5 font-sans text-xs font-semibold tabular-nums text-white/70 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:text-[#6a6156]">
-                    {Math.round(additionRotation)}°
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-3 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!selectedAdditionId || !activeAdditionOffset) return;
-                    const newVal = Math.max(-180, additionRotation - 1);
-                    setAdditionOffset(selectedAdditionId, {
-                      ...activeAdditionOffset,
-                      rotationZ: (newVal * Math.PI) / 180,
-                    });
-                  }}
-                  className={controlButtonClass}
-                  aria-label="Decrease rotation by 1 degree"
-                >
-                  <svg
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M20 12H4"
-                    />
-                  </svg>
-                </button>
-                <input
-                  type="number"
-                  min={-180}
-                  max={180}
-                  step={1}
-                  value={Math.round(additionRotation)}
-                  onChange={(e) => {
-                    if (!selectedAdditionId || !activeAdditionOffset) return;
-                    setAdditionOffset(selectedAdditionId, {
-                      ...activeAdditionOffset,
-                      rotationZ: (Number(e.target.value) * Math.PI) / 180,
-                    });
-                  }}
-                  onBlur={(e) => {
-                    if (!selectedAdditionId || !activeAdditionOffset) return;
-                    const val = Number(e.target.value);
-                    if (val < -180) {
-                      setAdditionOffset(selectedAdditionId, {
-                        ...activeAdditionOffset,
-                        rotationZ: (-180 * Math.PI) / 180,
-                      });
-                    } else if (val > 180) {
-                      setAdditionOffset(selectedAdditionId, {
-                        ...activeAdditionOffset,
-                        rotationZ: (180 * Math.PI) / 180,
-                      });
-                    }
-                  }}
-                  className={numberInputClass}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!selectedAdditionId || !activeAdditionOffset) return;
-                    const newVal = Math.min(180, additionRotation + 1);
-                    setAdditionOffset(selectedAdditionId, {
-                      ...activeAdditionOffset,
-                      rotationZ: (newVal * Math.PI) / 180,
-                    });
-                  }}
-                  className={controlButtonClass}
-                  aria-label="Increase rotation by 1 degree"
-                >
-                  <svg
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 4v16m8-8H4"
-                    />
-                  </svg>
-                </button>
-                <span className="font-sans text-xs text-white/70 day:text-[#6a6156]">
-                  °
-                </span>
-              </div>
-
-              <div className="relative mt-3">
-                <DesignerRangeInput
-                  type="range"
-                  min={-180}
-                  max={180}
-                  step={1}
-                  value={additionRotation}
-                  onChange={(e) => {
-                    if (selectedAdditionId && activeAdditionOffset) {
-                      setAdditionOffset(selectedAdditionId, {
-                        ...activeAdditionOffset,
-                        rotationZ: (Number(e.target.value) * Math.PI) / 180,
-                      });
-                    }
-                  }}
-                  className={rangeInputClass}
-                />
-                <div className={rangeBoundsClass}>
-                  <span>-180°</span>
-                  <span>0°</span>
-                  <span>+180°</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Action Buttons Card */}
-          <div className={sectionCardClass}>
-            <div className="grid shrink-0 grid-cols-2 gap-2">
-              <button
-                type="button"
-                className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-all hover:bg-white/10 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:text-[#1a1714] day:hover:bg-[#ede7dc]"
-                onClick={() =>
-                  selectedAdditionId && duplicateAddition(selectedAdditionId)
-                }
-              >
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-                  />
-                </svg>
-                Duplicate
-              </button>
-              <button
-                type="button"
-                className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/30 bg-red-950/20 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-red-300 transition-all hover:bg-red-900/30 day:border-red-200 day:bg-red-50 day:text-red-700"
-                onClick={() => {
-                  if (selectedAdditionId) {
-                    removeAddition(selectedAdditionId);
-                    setSelectedAdditionId(null);
-                    setActivePanel(null);
-                  }
-                }}
-              >
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                  />
-                </svg>
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+        </>
+      )}
 
       {showAdditionCatalog && !hasActiveAddition && (
         <div className="min-h-0 flex-1">
           <AdditionSelector additions={additionsList} />
         </div>
+      )}
+      {selectedAdditions.length > 0 && (
+        <section className={sectionCardClass} aria-label="Additions on your design">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <p className={labelClass}>Additions on your design ({selectedAdditions.length})</p>
+            {hasActiveAddition && (
+              <DesignerOptionButton selected={false} onClick={browseAdditions} className="px-2.5 py-1.5 text-xs font-semibold">
+                <span aria-hidden="true">+ </span>New Addition
+              </DesignerOptionButton>
+            )}
+          </div>
+          <div role="group" aria-label="Select an addition" className="flex max-h-44 flex-col gap-1 overflow-y-auto">
+            {selectedAdditions.map((id, index) => {
+              const addition = additionsList.find((item) => item.id === normalizeAdditionBaseId(id));
+              const name = getAdditionDisplayName(addition?.name);
+              return (
+                <DesignerOptionButton
+                  key={id}
+                  selected={id === selectedAdditionId}
+                  aria-label={`Edit addition ${index + 1}: ${name}`}
+                  onClick={() => {
+                    setSelectedAdditionId(id);
+                    requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: 'start' }));
+                  }}
+                  className="flex min-w-0 items-center gap-2 px-2 py-1.5 text-left"
+                >
+                  {addition?.image && (
+                    <span className="relative size-8 shrink-0 overflow-hidden rounded-md bg-[#0c0b0a] day:bg-[#f4efe6]">
+                      <Image src={`/additions/${addition.file?.split('/')[0] ?? ''}/${addition.image}`} alt="" fill sizes="32px" className="object-contain p-1" />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1 truncate">{name}</span>
+                </DesignerOptionButton>
+              );
+            })}
+          </div>
+        </section>
       )}
     </div>
   );

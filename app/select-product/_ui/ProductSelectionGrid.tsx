@@ -12,6 +12,7 @@ import { useHeadstoneStore } from '#/lib/headstone-store';
 import { Product } from '#/lib/db';
 import type { ProductPriceSample } from '#/lib/types/pricing';
 import { getDesignerProductSlug } from '#/lib/designer-product-routes';
+import { clearLocalDesignDraft } from '#/lib/use-local-design-draft';
 import { orderProductsForDisplay } from '#/lib/product-display-order';
 import { formatDimensionPair } from '#/lib/unit-system';
 import { useUnitSystem } from '#/lib/use-unit-system';
@@ -257,6 +258,10 @@ export default function ProductSelectionGrid({
 
     setLoadingProductId(product.id);
     try {
+      useHeadstoneStore.getState().resetDesign();
+      await clearLocalDesignDraft().catch((error: unknown) =>
+        console.error('Unable to clear the local design draft', error),
+      );
       await setProductId(product.id);
       const productSlug = getDesignerProductSlug(product.id);
       router.push(

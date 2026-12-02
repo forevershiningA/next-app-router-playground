@@ -1,15 +1,14 @@
 import type { ComponentType, MouseEvent, SVGProps } from 'react';
 import Link from 'next/link';
 import DesignerMenuItemIndicators from '#/components/designer/navigation/DesignerMenuItemIndicators';
-import type { DesignerNavigationItemStatus } from '#/components/designer/navigation/useDesignerNavigationItemStatus';
 
 interface DesignerStandardMenuItemProps {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   slug: string;
+  href?: string;
   label: string;
   isActive: boolean;
   isDisabled: boolean;
-  status: DesignerNavigationItemStatus;
   count: number | null | undefined;
   isExpanded: boolean;
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void | Promise<void>;
@@ -18,10 +17,10 @@ interface DesignerStandardMenuItemProps {
 export default function DesignerStandardMenuItem({
   icon: Icon,
   slug,
+  href = `/${slug}`,
   label,
   isActive,
   isDisabled,
-  status,
   count,
   isExpanded,
   onClick,
@@ -43,7 +42,7 @@ export default function DesignerStandardMenuItem({
 
   return (
     <Link
-      href={`/${slug}`}
+      href={href}
       onClick={onClick}
       className={`flex cursor-pointer items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-sm font-normal transition-all duration-200 ${
         isActive
@@ -57,10 +56,8 @@ export default function DesignerStandardMenuItem({
       </div>
       <DesignerMenuItemIndicators
         slug={slug}
-        status={status}
         count={count}
         isExpanded={isExpanded}
-        isActive={isActive}
       />
     </Link>
   );

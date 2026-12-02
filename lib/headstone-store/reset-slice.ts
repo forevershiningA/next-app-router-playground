@@ -9,7 +9,7 @@ export const createResetSlice: StateCreator<
   [],
   ResetSlice
 > = (set) => ({
-  resetDesign: () => {
+  resetDesign: ({ preserveSetupAndProject } = {}) => {
     // Clear editable design data but preserve product-specific defaults when available.
     set((s) => {
       const catalog = s.catalog;
@@ -30,22 +30,35 @@ export const createResetSlice: StateCreator<
         selectedMotifs: [],
         selectedEmblems: [],
         selectedImages: [],
+        motifOffsets: {},
+        motifRefs: {},
+        additionOffsets: {},
+        emblemOffsets: {},
+        activeInscriptionText: '',
+        inscriptionCost: 0,
+        motifCost: 0,
+        imageCost: 0,
+        additionCost: 0,
+        emblemCost: 0,
+        selected: null,
         selectedInscriptionId: null,
         selectedAdditionId: null,
         selectedMotifId: null,
         selectedEmblemId: null,
         selectedImageId: null,
+        templatePhotoSlot: null,
         cropCanvasData: null,
         activePanel: null,
         editingObject: 'headstone',
-        baseOption: 'none',
-        baseLidFinish: 'black',
         showInscriptionColor: true,
-        currentProjectId: null,
-        sourceDesignId: null,
-        currentProjectTitle: null,
-        // Preserve product-specific dimensions and base visibility when possible.
-        ...defaultVisibility,
+        ...(!preserveSetupAndProject && {
+          baseOption: 'none',
+          baseLidFinish: 'black',
+          currentProjectId: null,
+          sourceDesignId: null,
+          currentProjectTitle: null,
+          ...defaultVisibility,
+        }),
       };
     });
   },

@@ -1,6 +1,7 @@
 'use client';
 
 import DesignerRangeInput from '#/components/designer/ui/DesignerRangeInput';
+import { DesignerOptionButton } from '#/components/designer/ui/DesignerControl';
 
 import React, {
   useState,
@@ -9,6 +10,7 @@ import React, {
   useEffect,
   useCallback,
 } from 'react';
+import { getAvailableTemplatePhotoSlots } from '#/lib/designer-templates';
 import { useHeadstoneStore } from '#/lib/headstone-store';
 import type { AdditionData } from '#/lib/xml-parser';
 import Image from 'next/image';
@@ -20,7 +22,7 @@ import {
 import { MASK_OPTIONS, getMaskAspectRatio, getMaskUrl } from '#/lib/image-mask';
 import { useImageCropState } from './useImageCropState';
 import { logger } from '#/lib/logger';
-import { CheckCircleIcon, ChevronLeftIcon } from '@heroicons/react/24/outline';
+import { ArrowUpTrayIcon, CheckCircleIcon, ChevronLeftIcon, SquaresPlusIcon } from '@heroicons/react/24/outline';
 import {
   formatImperialFractionFromMm,
   getLengthUnitLabel,
@@ -104,6 +106,19 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
   const selectedImageId = useHeadstoneStore((s) => s.selectedImageId);
   const setSelectedImageId = useHeadstoneStore((s) => s.setSelectedImageId);
   const selectedImages = useHeadstoneStore((s) => s.selectedImages);
+  const inscriptions = useHeadstoneStore((s) => s.inscriptions);
+  const templateCatalog = useHeadstoneStore((s) => s.catalog);
+  const availableSlots = getAvailableTemplatePhotoSlots(
+    inscriptions,
+    templateCatalog,
+    selectedImages,
+  );
+  const preferredSlot = useHeadstoneStore((s) => s.templatePhotoSlot);
+  const setPreferredSlot = useHeadstoneStore((s) => s.setTemplatePhotoSlot);
+  const photoSlot =
+    preferredSlot === null
+      ? undefined
+      : availableSlots.find(({ index }) => index === preferredSlot);
   const activePanel = useHeadstoneStore((s) => s.activePanel);
   const updateImagePosition = useHeadstoneStore((s) => s.updateImagePosition);
   const updateImageTarget = useHeadstoneStore((s) => s.updateImageTarget);
@@ -157,6 +172,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
   >(null);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const previewRef = useRef<HTMLDivElement>(null);
+  const imagePanelRef = useRef<HTMLDivElement>(null);
   const updateFileInputRef = useRef<HTMLInputElement>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [feedbackTone, setFeedbackTone] = useState<'error' | 'info'>('error');
@@ -193,7 +209,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
   }, [cropRotation, setCropRotation]);
 
   const sectionCardClass =
-    'rounded-xl border border-white/10 bg-[#161412] p-3.5 shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)]';
+    'rounded-xl border border-white/10 bg-[#161412] p-3 shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)] md:p-3.5';
   const labelClass = 'font-serif text-sm font-normal text-white day:text-[#1a1714]';
   const controlButtonClass =
     'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-white transition-all hover:border-[#c49a45] hover:bg-[#c49a45]/15 hover:text-[#f0d89f] disabled:cursor-not-allowed disabled:opacity-30 day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:hover:border-[#9a742f] day:hover:bg-[#9a742f]/10 day:hover:text-[#9a742f] day:shadow-sm';
@@ -631,15 +647,19 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
         );
         setUpdatingImageId(null);
       } else {
+        const { widthMm, heightMm } = useHeadstoneStore.getState();
         addImage({
-          id: `img-${Date.now()}`,
+          id: photoSlot
+            ? `template-photo-${photoSlot.index}-${crypto.randomUUID()}`
+            : `img-${Date.now()}`,
           typeId: parseInt(selectedType.id),
           typeName: selectedType.name,
           imageUrl: processedImageUrl,
           widthMm: targetWidthMm,
           heightMm: targetHeightMm,
-          xPos: 0,
-          yPos: 0,
+          xPos: photoSlot ? photoSlot.point[0] * widthMm : 0,
+          yPos: photoSlot ? photoSlot.point[1] * heightMm : 0,
+          target: photoSlot ? 'headstone' : undefined,
           rotationZ: 0,
           sizeVariant: sizeVariantValue ?? 1,
           croppedAspectRatio: canonicalAspectRatio,
@@ -647,6 +667,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
           colorMode: cropColorMode,
           coordinateSpace: 'mm-center',
         });
+        setPreferredSlot(null);
       }
 
       // 12. Reset and close crop UI
@@ -772,6 +793,10 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
   const selectedImage = selectedImages.find(
     (img) => img.id === selectedImageId,
   );
+  const browseImages = () => {
+    handleBackToImageTypes();
+    requestAnimationFrame(() => imagePanelRef.current?.scrollIntoView({ block: 'start' }));
+  };
 
   // Show message if no image types available
   if (imageTypes.length === 0) {
@@ -790,6 +815,47 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
       </div>
     );
   }
+
+  const firstImageTarget = selectedImages[0]?.target ?? 'headstone';
+  const hasMultipleImageTargets = selectedImages.some(
+    ({ target }) => (target ?? 'headstone') !== firstImageTarget,
+  );
+  const imagesOnDesign = selectedImages.length > 0 && (
+    <section className={sectionCardClass} aria-label="Images on your design">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <p className={labelClass}>Images on your design ({selectedImages.length})</p>
+        {selectedImage && (
+          <DesignerOptionButton selected={false} onClick={browseImages} className="px-2.5 py-1.5 text-xs font-semibold">
+            <span aria-hidden="true">+ </span>New Image
+          </DesignerOptionButton>
+        )}
+      </div>
+      <div role="group" aria-label="Select an image" className="flex max-h-44 flex-col gap-1 overflow-y-auto">
+        {selectedImages.map((image, index) => (
+          <DesignerOptionButton
+            key={image.id}
+            selected={image.id === selectedImageId}
+            aria-label={`Edit image ${index + 1}: ${image.typeName}`}
+            onClick={() => {
+              setSelectedImageId(image.id);
+              requestAnimationFrame(() => imagePanelRef.current?.scrollIntoView({ block: 'start' }));
+            }}
+            className="flex min-w-0 items-center gap-2 px-2 py-1.5 text-left"
+          >
+            <span className="relative size-8 shrink-0 overflow-hidden rounded-md bg-[#0c0b0a] day:bg-[#f4efe6]">
+              <Image src={image.imageUrl} alt="" fill sizes="32px" className="object-cover" unoptimized />
+            </span>
+            <span className="min-w-0 flex-1 truncate">{image.typeName}</span>
+            {hasMultipleImageTargets && (
+              <span className="text-xs opacity-80">
+                {image.target === 'base' ? 'Base' : image.target === 'ledger' ? 'Ledger' : 'Headstone'}
+              </span>
+            )}
+          </DesignerOptionButton>
+        ))}
+      </div>
+    </section>
+  );
 
   // If an image is selected, show editing controls
   // Skip when in update-crop mode so the crop UI renders instead
@@ -867,7 +933,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
       );
     };
     return (
-      <div className="space-y-3">
+      <div ref={imagePanelRef} data-testid="designer-images-panel" className="flex min-h-0 flex-col gap-2 md:gap-3">
         {/* Hidden file input for image update flow */}
         <input
           ref={updateFileInputRef}
@@ -877,47 +943,36 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
           className="hidden"
         />
 
-        {/* Back to all images navigation bar */}
-        <div className="flex items-center justify-between px-1">
-          <button
-            type="button"
-            onClick={() => setSelectedImageId(null)}
-            className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white/70 transition-colors hover:text-[#c49a45] day:text-[#6a6156] day:hover:text-[#9a742f]"
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 flex-1 font-serif text-base text-white day:text-[#1a1714] md:text-lg">
+            {selectedImage.typeName}
+          </p>
+          <DesignerOptionButton
+            selected={false}
+            aria-label="Update image"
+            title="Update image"
+            onClick={() => {
+              setUpdatingImageId(selectedImageId);
+              updateFileInputRef.current?.click();
+            }}
+            className="grid size-11 place-items-center p-0"
           >
-            <ChevronLeftIcon className="h-3.5 w-3.5" />
-            All Images ({selectedImages.length})
-          </button>
-          <span className="rounded-md border border-[#c49a45]/30 bg-[#c49a45]/10 px-2 py-0.5 font-sans text-xs font-medium text-[#f0d89f] day:border-[#9a742f]/30 day:bg-[#9a742f]/10 day:text-[#9a742f]">
-            Selected
-          </span>
+            <ArrowUpTrayIcon className="size-5" aria-hidden="true" />
+          </DesignerOptionButton>
+          <DesignerOptionButton
+            selected={false}
+            aria-label="Browse images"
+            title="Browse images"
+            onClick={browseImages}
+            className="grid size-11 place-items-center p-0"
+          >
+            <SquaresPlusIcon className="size-5" aria-hidden="true" />
+          </DesignerOptionButton>
         </div>
 
-        {/* Image Info & Size Card */}
-        <div className={sectionCardClass}>
-          <div className="flex items-center gap-3">
-            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0c0b0a] day:border-[#dfd7ca] day:bg-[#ede7dc]">
-              <Image
-                src={selectedImage.imageUrl}
-                alt={selectedImage.typeName}
-                fill
-                className="object-cover"
-                unoptimized
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-serif text-base font-medium text-white day:text-[#1a1714]">
-                {selectedImage.typeName}
-              </h3>
-              <p className="font-sans text-xs text-white/60 day:text-[#6a6156]">
-                {formatImageSize(selectedImage.widthMm, selectedImage.heightMm)}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-3 border-t border-white/10 pt-3 day:border-[#dfd7ca]">
-            <div className="mb-2 font-sans text-xs font-semibold tracking-wider text-[#c49a45] uppercase day:text-[#9a742f]">
-              Size
-            </div>
+        <section className={sectionCardClass} aria-label="Size & Rotation">
+          <div className="mb-2">
+            <p className={labelClass}>Size</p>
             {hasFixedSizes ? (
               <select
                 value={currentSizeVariant}
@@ -1034,130 +1089,129 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
               </div>
             )}
           </div>
-        </div>
-
-        {/* Rotation Card */}
-        <div className={sectionCardClass}>
-          <div className="flex items-center justify-between">
-            <div className="font-sans text-xs font-semibold tracking-wider text-[#c49a45] uppercase day:text-[#9a742f]">
-              Rotation
-            </div>
-            <div className="flex items-center gap-2">
-              {imageRotationDeg !== 0 && (
+          <div className="mt-3 border-t border-white/10 pt-3 day:border-[#dfd7ca]">
+            <div className="flex items-center justify-between gap-2">
+              <p className={labelClass}>Rotation</p>
+              <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => updateImageRotationDegrees(0)}
-                  className="rounded border border-[#c49a45]/50 px-2 py-0.5 text-xs font-semibold text-[#f0d89f] transition-colors hover:bg-[#c49a45]/15 day:border-[#9a742f]/40 day:text-[#9a742f] day:hover:bg-[#9a742f]/10"
+                  onClick={() => {
+                    updateImageRotationDegrees(
+                      Math.max(-180, imageRotationDeg - 1),
+                    );
+                  }}
+                  className={controlButtonClass}
+                  aria-label="Decrease rotation by 1 degree"
                 >
-                  Reset 0°
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M20 12H4"
+                    />
+                  </svg>
                 </button>
-              )}
-              <span className="rounded-md border border-white/10 bg-white/[0.06] px-2 py-0.5 font-sans text-xs font-semibold tabular-nums text-white/70 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:text-[#6a6156]">
-                {Math.round(imageRotationDeg)}°
-              </span>
+                <input
+                  type="number"
+                  min={-180}
+                  max={180}
+                  step={1}
+                  aria-label="Rotation in degrees"
+                  value={Math.round(imageRotationDeg)}
+                  onChange={(e) => {
+                    updateImageRotationDegrees(
+                      snapImageRotation(Number(e.target.value)),
+                    );
+                  }}
+                  onBlur={(e) => {
+                    const val = Number(e.target.value);
+                    if (val < -180) {
+                      updateImageRotationDegrees(-180);
+                    } else if (val > 180) {
+                      updateImageRotationDegrees(180);
+                    }
+                  }}
+                  className={`${numberInputBaseClass} w-16 text-center`}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateImageRotationDegrees(
+                      Math.min(180, imageRotationDeg + 1),
+                    );
+                  }}
+                  className={controlButtonClass}
+                  aria-label="Increase rotation by 1 degree"
+                >
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                </button>
+                <span className="font-sans text-xs text-white/70 day:text-[#6a6156]">
+                  °
+                </span>
+              </div>
+            </div>
+            <div className="relative mt-3">
+              <DesignerRangeInput
+                type="range"
+                min={-180}
+                max={180}
+                step={1}
+                value={imageRotationDeg}
+                onChange={(e) => {
+                  updateImageRotationDegrees(
+                    snapImageRotation(Number(e.target.value)),
+                  );
+                }}
+                className={rangeInputClass}
+              />
+              <div className={rangeBoundsClass}>
+                <span>-180°</span>
+                {imageRotationDeg !== 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => updateImageRotationDegrees(0)}
+                    className="rounded border border-[#c49a45]/50 px-2 py-0.5 text-xs font-semibold text-[#f0d89f] transition-colors hover:bg-[#c49a45]/15 day:border-[#9a742f]/40 day:text-[#9a742f] day:hover:bg-[#9a742f]/10"
+                  >
+                    Reset 0°
+                  </button>
+                ) : (
+                  <span>0°</span>
+                )}
+                <span>+180°</span>
+              </div>
             </div>
           </div>
-          <div className="mt-3 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                updateImageRotationDegrees(
-                  Math.max(-180, imageRotationDeg - 1),
-                );
-              }}
-              className={controlButtonClass}
-              aria-label="Decrease rotation by 1 degree"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M20 12H4"
-                />
-              </svg>
-            </button>
-            <input
-              type="number"
-              min={-180}
-              max={180}
-              step={1}
-              value={Math.round(imageRotationDeg)}
-              onChange={(e) => {
-                updateImageRotationDegrees(
-                  snapImageRotation(Number(e.target.value)),
-                );
-              }}
-              onBlur={(e) => {
-                const val = Number(e.target.value);
-                if (val < -180) {
-                  updateImageRotationDegrees(-180);
-                } else if (val > 180) {
-                  updateImageRotationDegrees(180);
-                }
-              }}
-              className={`${numberInputBaseClass} w-16 text-center`}
-            />
-            <button
-              type="button"
-              onClick={() => {
-                updateImageRotationDegrees(
-                  Math.min(180, imageRotationDeg + 1),
-                );
-              }}
-              className={controlButtonClass}
-              aria-label="Increase rotation by 1 degree"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-            </button>
-            <span className="font-sans text-xs text-white/70 day:text-[#6a6156]">
-              °
-            </span>
-          </div>
-          <div className="relative mt-3">
-            <DesignerRangeInput
-              type="range"
-              min={-180}
-              max={180}
-              step={1}
-              value={imageRotationDeg}
-              onChange={(e) => {
-                updateImageRotationDegrees(
-                  snapImageRotation(Number(e.target.value)),
-                );
-              }}
-              className={rangeInputClass}
-            />
-            <div className={rangeBoundsClass}>
-              <span>-180°</span>
-              <span>0°</span>
-              <span>+180°</span>
-            </div>
-          </div>
-        </div>
+        </section>
 
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="cursor-pointer rounded-lg border border-[#c49a45]/60 bg-[#161412] px-3 py-2 text-sm font-semibold text-[#f0d89f] transition-all enabled:hover:bg-[#c49a45]/15 disabled:cursor-not-allowed disabled:opacity-40 day:border-[#9a742f] day:bg-white day:text-[#78541c] day:enabled:hover:bg-[#9a742f]/10 day:shadow-sm" onClick={() => duplicateImage(selectedImageId)}>
+            Duplicate
+          </button>
+          <button type="button" className="cursor-pointer rounded-lg border border-red-500/50 bg-[#161412] px-3 py-2 text-sm font-semibold text-red-300 transition-all enabled:hover:bg-red-500/15 disabled:cursor-not-allowed disabled:opacity-40 day:border-red-300 day:bg-white day:text-red-700 day:enabled:hover:bg-red-50 day:shadow-sm" onClick={() => removeImage(selectedImageId)}>
+            Delete
+          </button>
+        </div>
         {/* Position Nudge Controls (Available for fine tuning) */}
-        <div className={sectionCardClass}>
-          <div className="mb-2 font-sans text-xs font-semibold tracking-wider text-[#c49a45] uppercase day:text-[#9a742f]">
-            Position
-          </div>
+        <div className={`${sectionCardClass} md:hidden`}>
+          <p className={`${labelClass} mb-2`}>Position</p>
           <button
             type="button"
             onClick={() =>
@@ -1168,7 +1222,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
             <span aria-hidden="true">↔</span>
             Center Horizontally
           </button>
-          <div className="grid grid-cols-3 place-items-center gap-1">
+          <div className="mx-auto grid max-w-[140px] grid-cols-3 place-items-center gap-1.5">
             <span />
             <button
               type="button"
@@ -1285,44 +1339,14 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
           </div>
         </div>
 
-        {/* Action Buttons Card */}
-        <div className={sectionCardClass}>
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#c49a45]/60 bg-[#c49a45]/15 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#f0d89f] transition-all hover:bg-[#c49a45]/25 day:border-[#9a742f]/40 day:bg-[#9a742f]/10 day:text-[#9a742f] day:hover:bg-[#9a742f]/20"
-              onClick={() => {
-                setUpdatingImageId(selectedImageId);
-                updateFileInputRef.current?.click();
-              }}
-            >
-              Update
-            </button>
-            <button
-              type="button"
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-all hover:bg-white/10 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:text-[#1a1714] day:hover:bg-[#ede7dc]"
-              onClick={() => duplicateImage(selectedImageId)}
-            >
-              Duplicate
-            </button>
-            <button
-              type="button"
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-red-500/30 bg-red-950/20 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-red-300 transition-all hover:bg-red-900/30 day:border-red-200 day:bg-red-50 day:text-red-700"
-              onClick={() => {
-                removeImage(selectedImageId);
-                setSelectedImageId(null);
-              }}
-            >
-              Delete
-            </button>
-          </div>
-        </div>
+        {imagesOnDesign}
       </div>
     );
   }
 
   return (
     <div
+      ref={imagePanelRef}
       data-testid="designer-images-panel"
       className="flex h-full flex-col gap-3"
     >
@@ -1344,6 +1368,23 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
         >
           {feedbackMessage}
         </div>
+      )}
+      {!selectedType && availableSlots.length > 0 && (
+        <label className="flex items-center justify-between gap-2 text-sm text-white day:text-[#1a1714]">
+          Photo placement
+          <select
+            value={photoSlot?.index ?? ''}
+            onChange={(event) =>
+              setPreferredSlot(event.target.value === '' ? null : Number(event.target.value))
+            }
+            className="rounded border border-white/20 bg-[#282522] px-2 py-1 text-white"
+          >
+            <option value="">Free placement</option>
+            {availableSlots.map(({ index }) => (
+              <option key={index} value={index}>Photo {index + 1}</option>
+            ))}
+          </select>
+        </label>
       )}
       {!selectedType ? (
         <>
@@ -1854,45 +1895,11 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
                   </div>
                 </div>
               )}
-
-              {/* Currently Added Images */}
-              {selectedImages.length > 0 && (
-                <div className={sectionCardClass}>
-                  <h4 className="day:text-[#1a1714] mb-3 text-sm font-medium uppercase tracking-wider text-white/80">
-                    Added Images ({selectedImages.length})
-                  </h4>
-                  <div className="space-y-2">
-                    {selectedImages.map((img) => (
-                      <div
-                        key={img.id}
-                        className="day:border-[#dfd7ca] day:bg-white/80 flex items-center gap-3 rounded-xl border border-white/10 bg-[#161412] p-3 shadow-xs"
-                      >
-                        <div className="day:bg-[#ede7dc] day:border-[#dfd7ca] relative h-12 w-12 overflow-hidden rounded-lg border border-white/10 bg-[#0c0b0a]">
-                          <Image
-                            src={img.imageUrl}
-                            alt={img.typeName}
-                            fill
-                            className="object-cover"
-                            unoptimized
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="day:text-[#1a1714] text-sm font-serif font-medium text-white">
-                            {img.typeName}
-                          </div>
-                          <div className="day:text-[#6a6156] text-xs text-white/50">
-                            {formatImageSize(img.widthMm, img.heightMm)}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </>
       )}
+      {!showCropSection && imagesOnDesign}
     </div>
   );
 }

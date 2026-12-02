@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import SelectTemplatePage from '#/app/select-template/page';
 import ShapeSelectionPage from '#/app/select-shape/page';
 import MaterialSelectionPage from '#/app/select-material/page';
 import SelectBorderPage from '#/app/select-border/page';
@@ -53,6 +54,8 @@ export default async function ProductDesignerStepPage({
   switch (designerStep satisfies DesignerStepSlug) {
     case 'select-shape':
       return <ShapeSelectionPage />;
+    case 'select-template':
+      return <SelectTemplatePage />;
     case 'select-border':
       return <SelectBorderPage />;
     case 'select-fastening':

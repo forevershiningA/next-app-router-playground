@@ -206,7 +206,7 @@ export default function InscriptionEditPanel() {
               type="button"
               onClick={() => setAlign(opt.value)}
               aria-pressed={isActive}
-              className={`w-full rounded-lg px-3 py-1.5 text-center font-sans text-xs font-semibold tracking-wide transition-all ${
+              className={`w-full rounded-lg px-1 py-1.5 text-center font-sans text-xs font-semibold tracking-wide transition-all sm:px-3 ${
                 isActive
                   ? 'border border-[#c49a45] bg-[#c49a45] text-[#121110] shadow-sm day:border-[#9a742f] day:bg-[#9a742f] day:text-white'
                   : 'text-white/70 hover:bg-white/10 hover:text-white day:text-[#6a6156] day:hover:bg-white day:hover:text-[#1a1714]'
@@ -222,7 +222,7 @@ export default function InscriptionEditPanel() {
           type="button"
           onMouseDown={(event) => event.preventDefault()}
           onClick={finishTextEditing}
-          className="shrink-0 rounded-lg bg-[#c49a45] px-3 py-1.5 text-xs font-semibold text-[#121110] day:bg-[#9a742f] day:text-white md:hidden"
+          className="shrink-0 rounded-lg bg-[#c49a45] px-2 py-1.5 text-xs font-semibold text-[#121110] day:bg-[#9a742f] day:text-white md:hidden"
         >
           Done
         </button>
@@ -250,6 +250,8 @@ export default function InscriptionEditPanel() {
   );
   const draftInscriptionText = activeInscriptionText.trim();
   const canAddInscription = !active && draftInscriptionText.length > 0;
+  const firstTarget = lines[0]?.target ?? 'headstone';
+  const hasMultipleTargets = lines.some((line) => (line.target ?? 'headstone') !== firstTarget);
   const handleAddInscription = () => {
     if (active) {
       setSelectedInscriptionId(null);
@@ -270,47 +272,27 @@ export default function InscriptionEditPanel() {
       data-testid="designer-inscriptions-panel"
       className="flex flex-col gap-2 md:gap-3"
     >
-      <div className="hidden px-1 pt-1 font-serif text-lg font-normal text-white day:text-[#1a1714] md:block">
-        {inscriptionPriceModel?.name ?? 'Inscription'}
+      <div className="flex items-center justify-between gap-2 px-1">
+        <p className="font-serif text-base font-normal text-white day:text-[#1a1714] md:text-lg">
+          {inscriptionPriceModel?.name ?? 'Inscription'}
+        </p>
+        <EpitaphLibrary
+          value={activeInscriptionText}
+          onInsert={(text, mode) => {
+            if (active && mode === 'replace') {
+              updateLine(active.id, { text });
+            } else if (active) {
+              setSelectedInscriptionId(null);
+            }
+            setActiveInscriptionText(text);
+            requestAnimationFrame(() => {
+              textInputRef.current?.focus({ preventScroll: true });
+              textInputRef.current?.setSelectionRange(text.length, text.length);
+            });
+          }}
+        />
       </div>
       <div className={`${sectionCardClass} order-1`}>
-        {lines.length > 0 && (
-          <div className="mb-3">
-            <p className="mb-2 font-serif text-sm font-normal text-white day:text-[#1a1714]">
-              Inscriptions on your design ({lines.length})
-            </p>
-            <div
-              role="group"
-              aria-label="Select an inscription"
-              className="flex max-h-44 flex-col gap-1 overflow-y-auto"
-            >
-              {lines.map((line, index) => (
-                <DesignerOptionButton
-                  key={line.id}
-                  selected={line.id === selectedInscriptionId}
-                  aria-label={`Edit inscription ${index + 1}: ${line.text || 'Empty inscription'}`}
-                  className="w-full whitespace-pre-wrap break-words px-3 py-2 text-left"
-                  onClick={() => {
-                    finishTextEditing();
-                    setSelectedInscriptionId(line.id);
-                  }}
-                >
-                  <span className="block text-xs opacity-80">
-                    {index + 1}.{' '}
-                    {line.target === 'base'
-                      ? 'Base'
-                      : line.target === 'ledger'
-                        ? 'Ledger'
-                        : 'Headstone'}
-                    {line.id === selectedInscriptionId ? ' · Editing' : ''}
-                  </span>
-                  <span className="block">{line.text || 'Empty inscription'}</span>
-                </DesignerOptionButton>
-              ))}
-            </div>
-          </div>
-        )}
-        <div className="mb-2">{AlignControls}</div>
         <textarea
           id="inscriptionTextInput"
           aria-label="Inscription text"
@@ -328,6 +310,7 @@ export default function InscriptionEditPanel() {
           spellCheck={false}
           autoCorrect="off"
         />
+        <div className="mt-2">{AlignControls}</div>
         <div className="mt-2 flex flex-col gap-2 md:mt-3 md:gap-3">
           {/* Tabs for font and color (only show tabs if color is available) */}
           {showInscriptionColor && (
@@ -509,35 +492,23 @@ export default function InscriptionEditPanel() {
             </div>
           )}
         </div>
-        <EpitaphLibrary
-          value={activeInscriptionText}
-          onInsert={(text) => {
-            // Library choices start an editable draft, preserving any selected
-            // inscription until the user explicitly adds the new text.
-            if (active) setSelectedInscriptionId(null);
-            setActiveInscriptionText(text);
-            requestAnimationFrame(() => {
-              textInputRef.current?.focus({ preventScroll: true });
-              textInputRef.current?.setSelectionRange(text.length, text.length);
-            });
-          }}
-        />
-        <button
-          type="button"
-          onClick={handleAddInscription}
-          disabled={!active && !canAddInscription}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#c49a45] bg-[#c49a45] px-4 py-2.5 font-sans text-sm font-semibold text-[#121110] shadow-sm transition-all hover:bg-[#d5ad55] day:border-[#9a742f] day:bg-[#9a742f] day:text-white day:hover:bg-[#856325] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <span aria-hidden="true">+</span>
-          {active ? 'New Inscription' : 'Add Inscription'}
-        </button>
+        {!active && (
+          <button
+            type="button"
+            onClick={handleAddInscription}
+            disabled={!canAddInscription}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#c49a45] bg-[#c49a45] px-4 py-2.5 font-sans text-sm font-semibold text-[#121110] shadow-sm transition-all hover:bg-[#d5ad55] day:border-[#9a742f] day:bg-[#9a742f] day:text-white day:hover:bg-[#856325] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <span aria-hidden="true">+</span>
+            Add Inscription
+          </button>
+        )}
       </div>
 
       {/* Size, position and rotation are independent of the style tab. */}
       {active && (
-        <>
-          {/* Size Slider */}
-          <div className="order-5 px-1 pt-1">
+        <section className={`${sectionCardClass} order-5`} aria-label="Size & Rotation">
+          <div className="px-1">
             <div className="flex items-center justify-between gap-2">
               <label className="font-serif text-sm font-normal text-white day:text-[#1a1714]">
                 Size
@@ -624,6 +595,8 @@ export default function InscriptionEditPanel() {
                 </span>
               </div>
             </div>
+          </div>
+          <div className="mt-2 border-t border-white/10 pt-2 day:border-[#dfd7ca]">
             <div className="hidden">
               {sizeSteps.map((step, index) => (
                 <button
@@ -663,277 +636,321 @@ export default function InscriptionEditPanel() {
                 </span>
               </div>
             </div>
-          </div>
-
-          {/* Position controls — touch-friendly alternative to dragging text. */}
-          <div className={`${sectionCardClass} order-6 md:hidden`}>
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <label className="day:text-gray-800 text-sm font-semibold text-slate-100">
-                Position
-              </label>
-            </div>
-            <div className="mb-3 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => updateLine(active.id, { xPos: 0 })}
-                className="flex items-center justify-center gap-2 rounded-lg border border-[#D7B356]/70 bg-transparent px-3 py-2 text-sm font-semibold text-[#F2D58B] transition-colors hover:bg-[#D7B356]/15"
-              >
-                <span aria-hidden="true">↔</span>
-                Center horizontally
-              </button>
-              <button
-                type="button"
-                onClick={() => updateLine(active.id, { yPos: 0 })}
-                className="flex items-center justify-center gap-2 rounded-lg border border-[#D7B356]/70 bg-transparent px-3 py-2 text-sm font-semibold text-[#F2D58B] transition-colors hover:bg-[#D7B356]/15"
-              >
-                <span aria-hidden="true">↕</span>
-                Center vertically
-              </button>
-            </div>
-            <div className="grid grid-cols-3 place-items-center gap-1">
-              <span />
-              <button
-                type="button"
-                aria-label={`Move inscription up ${nudgeStep.label}`}
-                onClick={() =>
-                  updateLine(active.id, {
-                    yPos: (active.yPos ?? 0) + nudgeStep.mm,
-                  })
-                }
-                className={`${controlButtonClass} active:scale-90 active:bg-[#D7B356]/20`}
-              >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  aria-hidden="true"
-                >
-                  <path
-                    d="m18 15-6-6-6 6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <span />
-              <button
-                type="button"
-                aria-label={`Move inscription left ${nudgeStep.label}`}
-                onClick={() =>
-                  updateLine(active.id, {
-                    xPos: (active.xPos ?? 0) - nudgeStep.mm,
-                  })
-                }
-                className={`${controlButtonClass} active:scale-90 active:bg-[#D7B356]/20`}
-              >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  aria-hidden="true"
-                >
-                  <path
-                    d="m15 18-6-6 6-6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setNudgeStepIndex((index) => (index + 1) % nudgeSteps.length)
-                }
-                className="rounded px-1.5 py-1 text-xs font-semibold text-[#F2D58B] transition-colors hover:bg-[#D7B356]/15"
-                aria-label={`Change movement step, currently ${nudgeStep.label}`}
-              >
-                {nudgeStep.label}
-              </button>
-              <button
-                type="button"
-                aria-label={`Move inscription right ${nudgeStep.label}`}
-                onClick={() =>
-                  updateLine(active.id, {
-                    xPos: (active.xPos ?? 0) + nudgeStep.mm,
-                  })
-                }
-                className={`${controlButtonClass} active:scale-90 active:bg-[#D7B356]/20`}
-              >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  aria-hidden="true"
-                >
-                  <path
-                    d="m9 18 6-6-6-6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <span />
-              <button
-                type="button"
-                aria-label={`Move inscription down ${nudgeStep.label}`}
-                onClick={() =>
-                  updateLine(active.id, {
-                    yPos: (active.yPos ?? 0) - nudgeStep.mm,
-                  })
-                }
-                className={`${controlButtonClass} active:scale-90 active:bg-[#D7B356]/20`}
-              >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  aria-hidden="true"
-                >
-                  <path
-                    d="m6 9 6 6 6-6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <span />
-            </div>
-          </div>
-
-          {/* Rotation Slider */}
-          <div className="order-7 hidden px-1 pt-1 md:block">
-            <div className="flex items-center justify-between gap-2">
-              <label className="font-serif text-sm font-normal text-white day:text-[#1a1714]">
-                Rotation
-              </label>
-              <div className="flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const newVal = Math.max(
-                      -180,
-                      (active.rotationDeg ?? 0) - 1,
-                    );
-                    updateLine(active.id, { rotationDeg: newVal });
-                  }}
-                  className={controlButtonClass}
-                  aria-label="Decrease rotation by 1 degree"
-                >
-                  <svg
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+            {/* Rotation Slider */}
+            <div className="mt-3 px-1">
+              <div className="flex items-center justify-between gap-2">
+                <label className="font-serif text-sm font-normal text-white day:text-[#1a1714]">
+                  Rotation
+                </label>
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newVal = Math.max(
+                        -180,
+                        (active.rotationDeg ?? 0) - 1,
+                      );
+                      updateLine(active.id, { rotationDeg: newVal });
+                    }}
+                    className={controlButtonClass}
+                    aria-label="Decrease rotation by 1 degree"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M20 12H4"
-                    />
-                  </svg>
-                </button>
-                <input
-                  type="number"
+                    <svg
+                      className="h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M20 12H4"
+                      />
+                    </svg>
+                  </button>
+                  <input
+                    type="number"
+                    min={-180}
+                    max={180}
+                    step={1}
+                    value={active.rotationDeg ?? 0}
+                    onChange={(e) =>
+                      updateLine(active.id, {
+                        rotationDeg: Number(e.target.value),
+                      })
+                    }
+                    onBlur={(e) => {
+                      const val = Number(e.target.value);
+                      if (val < -180) {
+                        updateLine(active.id, { rotationDeg: -180 });
+                      } else if (val > 180) {
+                        updateLine(active.id, { rotationDeg: 180 });
+                      }
+                    }}
+                    className={`${numberInputBaseClass} ${
+                      (active.rotationDeg ?? 0) < -180 ||
+                      (active.rotationDeg ?? 0) > 180
+                        ? 'border-red-500 focus:border-red-500 focus:ring-red-500/50'
+                        : 'border-white/10 day:border-[#dfd7ca] focus:border-[#c49a45] day:focus:border-[#9a742f] focus:ring-[#c49a45]/20 day:focus:ring-[#9a742f]/20'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newVal = Math.min(180, (active.rotationDeg ?? 0) + 1);
+                      updateLine(active.id, { rotationDeg: newVal });
+                    }}
+                    className={controlButtonClass}
+                    aria-label="Increase rotation by 1 degree"
+                  >
+                    <svg
+                      className="h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 4v16m8-8H4"
+                      />
+                    </svg>
+                  </button>
+                  <span className="font-sans text-xs font-semibold text-white/60 day:text-[#6a6156]">
+                    °
+                  </span>
+                </div>
+              </div>
+              <div className="relative mt-3">
+                <DesignerRangeInput
+                  type="range"
                   min={-180}
                   max={180}
                   step={1}
                   value={active.rotationDeg ?? 0}
                   onChange={(e) =>
-                    updateLine(active.id, {
-                      rotationDeg: Number(e.target.value),
-                    })
+                    updateLine(active.id, { rotationDeg: Number(e.target.value) })
                   }
-                  onBlur={(e) => {
-                    const val = Number(e.target.value);
-                    if (val < -180) {
-                      updateLine(active.id, { rotationDeg: -180 });
-                    } else if (val > 180) {
-                      updateLine(active.id, { rotationDeg: 180 });
-                    }
-                  }}
-                  className={`${numberInputBaseClass} ${
-                    (active.rotationDeg ?? 0) < -180 ||
-                    (active.rotationDeg ?? 0) > 180
-                      ? 'border-red-500 focus:border-red-500 focus:ring-red-500/50'
-                      : 'border-white/10 day:border-[#dfd7ca] focus:border-[#c49a45] day:focus:border-[#9a742f] focus:ring-[#c49a45]/20 day:focus:ring-[#9a742f]/20'
-                  }`}
+                  className={rangeInputClass}
                 />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const newVal = Math.min(180, (active.rotationDeg ?? 0) + 1);
-                    updateLine(active.id, { rotationDeg: newVal });
-                  }}
-                  className={controlButtonClass}
-                  aria-label="Increase rotation by 1 degree"
-                >
-                  <svg
-                    className="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 4v16m8-8H4"
-                    />
-                  </svg>
-                </button>
-                <span className="font-sans text-xs font-semibold text-white/60 day:text-[#6a6156]">
-                  °
-                </span>
-              </div>
-            </div>
-            <div className="relative mt-3">
-              <DesignerRangeInput
-                type="range"
-                min={-180}
-                max={180}
-                step={1}
-                value={active.rotationDeg ?? 0}
-                onChange={(e) =>
-                  updateLine(active.id, { rotationDeg: Number(e.target.value) })
-                }
-                className={rangeInputClass}
-              />
-              <div className={rangeBoundsClass}>
-                <span>-180°</span>
-                <span>180°</span>
+                <div className={rangeBoundsClass}>
+                  <span>-180°</span>
+                  <span>180°</span>
+                </div>
               </div>
             </div>
           </div>
-        </>
+        </section>
       )}
 
       {/* Actions for the selected inscription */}
+      {lines.length > 0 && (
+        <div className="order-8 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className="cursor-pointer rounded-lg border border-[#c49a45]/60 bg-[#161412] px-3 py-2 text-sm font-semibold text-[#f0d89f] transition-all enabled:hover:bg-[#c49a45]/15 disabled:cursor-not-allowed disabled:opacity-40 day:border-[#9a742f] day:bg-white day:text-[#78541c] day:enabled:hover:bg-[#9a742f]/10 day:shadow-sm"
+            disabled={!active}
+            onClick={() => active && duplicateInscription(active.id)}
+          >
+            Duplicate
+          </button>
+          <button
+            type="button"
+            className="cursor-pointer rounded-lg border border-red-500/50 bg-[#161412] px-3 py-2 text-sm font-semibold text-red-300 transition-all enabled:hover:bg-red-500/15 disabled:cursor-not-allowed disabled:opacity-40 day:border-red-300 day:bg-white day:text-red-700 day:enabled:hover:bg-red-50 day:shadow-sm"
+            disabled={!active}
+            onClick={() => active && deleteInscription(active.id)}
+          >
+            Delete
+          </button>
+        </div>
+      )}
+      {/* Position controls — touch-friendly alternative to dragging text. */}
       {active && (
-        <div className="order-8 border-t border-white/10 pt-3 day:border-[#dfd7ca]">
-          <div className="grid grid-cols-2 gap-2">
+        <div className={`${sectionCardClass} order-9 md:hidden`}>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <label className="day:text-gray-800 text-sm font-semibold text-slate-100">
+              Position
+            </label>
+          </div>
+          <div className="mb-3 grid grid-cols-2 gap-2">
             <button
               type="button"
-              className="cursor-pointer rounded-lg border border-[#c49a45]/60 bg-[#161412] px-3 py-2 text-sm font-semibold text-[#f0d89f] transition-all hover:bg-[#c49a45]/15 day:border-[#9a742f] day:bg-white day:text-[#78541c] day:hover:bg-[#9a742f]/10 day:shadow-sm"
-              onClick={() => duplicateInscription(active.id)}
+              onClick={() => updateLine(active.id, { xPos: 0 })}
+              className="flex items-center justify-center gap-2 rounded-lg border border-[#D7B356]/70 bg-transparent px-3 py-2 text-sm font-semibold text-[#F2D58B] transition-colors hover:bg-[#D7B356]/15"
             >
-              Duplicate
+              <span aria-hidden="true">↔</span>
+              Center horizontally
             </button>
             <button
               type="button"
-              className="cursor-pointer rounded-lg border border-red-500/50 bg-[#161412] px-3 py-2 text-sm font-semibold text-red-300 transition-all hover:bg-red-500/15 day:border-red-300 day:bg-white day:text-red-700 day:hover:bg-red-50 day:shadow-sm"
-              onClick={() => deleteInscription(active.id)}
+              onClick={() => updateLine(active.id, { yPos: 0 })}
+              className="flex items-center justify-center gap-2 rounded-lg border border-[#D7B356]/70 bg-transparent px-3 py-2 text-sm font-semibold text-[#F2D58B] transition-colors hover:bg-[#D7B356]/15"
             >
-              Delete
+              <span aria-hidden="true">↕</span>
+              Center vertically
             </button>
+          </div>
+          <div className="grid grid-cols-3 place-items-center gap-1">
+            <span />
+            <button
+              type="button"
+              aria-label={`Move inscription up ${nudgeStep.label}`}
+              onClick={() =>
+                updateLine(active.id, {
+                  yPos: (active.yPos ?? 0) + nudgeStep.mm,
+                })
+              }
+              className={`${controlButtonClass} active:scale-90 active:bg-[#D7B356]/20`}
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                aria-hidden="true"
+              >
+                <path
+                  d="m18 15-6-6-6 6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <span />
+            <button
+              type="button"
+              aria-label={`Move inscription left ${nudgeStep.label}`}
+              onClick={() =>
+                updateLine(active.id, {
+                  xPos: (active.xPos ?? 0) - nudgeStep.mm,
+                })
+              }
+              className={`${controlButtonClass} active:scale-90 active:bg-[#D7B356]/20`}
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                aria-hidden="true"
+              >
+                <path
+                  d="m15 18-6-6 6-6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setNudgeStepIndex((index) => (index + 1) % nudgeSteps.length)
+              }
+              className="rounded px-1.5 py-1 text-xs font-semibold text-[#F2D58B] transition-colors hover:bg-[#D7B356]/15"
+              aria-label={`Change movement step, currently ${nudgeStep.label}`}
+            >
+              {nudgeStep.label}
+            </button>
+            <button
+              type="button"
+              aria-label={`Move inscription right ${nudgeStep.label}`}
+              onClick={() =>
+                updateLine(active.id, {
+                  xPos: (active.xPos ?? 0) + nudgeStep.mm,
+                })
+              }
+              className={`${controlButtonClass} active:scale-90 active:bg-[#D7B356]/20`}
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                aria-hidden="true"
+              >
+                <path
+                  d="m9 18 6-6-6-6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <span />
+            <button
+              type="button"
+              aria-label={`Move inscription down ${nudgeStep.label}`}
+              onClick={() =>
+                updateLine(active.id, {
+                  yPos: (active.yPos ?? 0) - nudgeStep.mm,
+                })
+              }
+              className={`${controlButtonClass} active:scale-90 active:bg-[#D7B356]/20`}
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                aria-hidden="true"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <span />
+          </div>
+        </div>
+      )}
+
+      {lines.length > 0 && (
+        <div className={`${sectionCardClass} order-10`}>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <p className="font-serif text-sm font-normal text-white day:text-[#1a1714]">
+              Inscriptions on your design ({lines.length})
+            </p>
+            {active && (
+              <DesignerOptionButton selected={false} onClick={handleAddInscription} className="px-2.5 py-1.5 text-xs font-semibold">
+                <span aria-hidden="true">+ </span>New Inscription
+              </DesignerOptionButton>
+            )}
+          </div>
+          <div
+            role="group"
+            aria-label="Select an inscription"
+            className="flex max-h-44 flex-col gap-1 overflow-y-auto"
+          >
+            {lines.map((line, index) => (
+              <DesignerOptionButton
+                key={line.id}
+                selected={line.id === selectedInscriptionId}
+                aria-label={`Edit inscription ${index + 1}: ${line.text || 'Empty inscription'}`}
+                className="w-full min-w-0 px-3 py-2 text-left"
+                onClick={() => {
+                  finishTextEditing();
+                  setSelectedInscriptionId(line.id);
+                }}
+              >
+                {hasMultipleTargets && (
+                  <span className="block text-xs opacity-80">
+                    {line.target === 'base'
+                      ? 'Base'
+                      : line.target === 'ledger'
+                        ? 'Ledger'
+                        : 'Headstone'}
+                  </span>
+                )}
+                <span className="block truncate">{line.text || 'Empty inscription'}</span>
+              </DesignerOptionButton>
+            ))}
           </div>
         </div>
       )}

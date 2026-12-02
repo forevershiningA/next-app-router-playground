@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useHeadstoneStore, type ShapeOption } from '#/lib/headstone-store';
 import { isContourSupported } from '#/components/three/InsetContourLine';
 import { putSerpentineFirst } from '#/lib/shape-ordering';
-import { getDesignerProductStepHref } from '#/lib/designer-product-routes';
+import { getDesignerTemplateHref } from '#/lib/designer-product-routes';
 import { DesignerOptionButton } from '#/components/designer/ui/DesignerControl';
 
 type ShapeSelectorProps = {
@@ -62,9 +62,6 @@ export default function ShapeSelector({
   const setWidthMm = useHeadstoneStore((s) => s.setWidthMm);
   const setHeightMm = useHeadstoneStore((s) => s.setHeightMm);
   const currentShapeUrl = useHeadstoneStore((s) => s.shapeUrl);
-  const hasBorder = useHeadstoneStore(
-    (s) => s.catalog?.product?.border === '1',
-  );
   const isPlaque = useHeadstoneStore(
     (s) => s.catalog?.product?.type === 'plaque',
   );
@@ -72,20 +69,12 @@ export default function ShapeSelector({
   const isFullColourPlaque = useHeadstoneStore(
     (s) => s.catalog?.product?.id === '32',
   );
-  const catalogProductId = useHeadstoneStore((s) => s.catalog?.product?.id);
-  const catalogShapes = useHeadstoneStore(
-    (s) => s.catalog?.product.shapes ?? [],
-  );
+  const catalogShapes =
+    useHeadstoneStore((s) => s.catalog?.product.shapes) ?? [];
   const showInsetContour = useHeadstoneStore((s) => s.showInsetContour);
   const setShowInsetContour = useHeadstoneStore((s) => s.setShowInsetContour);
   const productId = useHeadstoneStore((s) => s.productId);
   const isPetRock = productId === '135';
-  const isTraditionalEngravedHeadstone =
-    productId === '124' || catalogProductId === '124';
-  const designerHref = (
-    stepSlug: Parameters<typeof getDesignerProductStepHref>[0],
-  ) => getDesignerProductStepHref(stepSlug, productId);
-
   // Filter shapes based on product type
   const filteredShapes = React.useMemo(() => {
     const rectangleShapes = ['landscape.svg', 'portrait.svg'];
@@ -135,21 +124,7 @@ export default function ShapeSelector({
                   setWidthMm(catalogShape.table.initWidth);
                   setHeightMm(catalogShape.table.initHeight);
                   if (navigateAfterSelect) {
-                    // Navigate to select-material so the canvas is visible when the
-                    // background panel opens. Without this, arriving from /select-shape
-                    // (which is NOT in canvasVisiblePages) causes the panel to be
-                    // immediately closed by the isCanvasVisible guard in DesignerNav.
-                    const nextStep = isPetRock
-                      ? 'select-size'
-                      : 'select-material';
-                    router.push(designerHref(nextStep));
-                    if (!isPetRock && typeof window !== 'undefined') {
-                      window.dispatchEvent(
-                        new CustomEvent('openFullscreenPanel', {
-                          detail: { panel: nextStep },
-                        }),
-                      );
-                    }
+                    router.push(getDesignerTemplateHref(productId));
                   }
                 }}
                 className="group relative cursor-pointer"
@@ -166,7 +141,7 @@ export default function ShapeSelector({
                     src={previewPath}
                     alt={catalogShape.name}
                     fill
-                    className="object-contain"
+                    className="object-contain day:brightness-0"
                     sizes="100px"
                   />
                   {isSelected && (
@@ -217,28 +192,7 @@ export default function ShapeSelector({
       return;
     }
     setShapeUrl(shapeUrl);
-    if (
-      navigateAfterSelect &&
-      (isFullColourPlaque || isTraditionalEngravedHeadstone)
-    ) {
-      router.push(designerHref('select-material'));
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(
-          new CustomEvent('openFullscreenPanel', {
-            detail: { panel: 'select-material' },
-          }),
-        );
-      }
-    } else if (navigateAfterSelect && hasBorder) {
-      router.push(designerHref('select-border'));
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(
-          new CustomEvent('openFullscreenPanel', {
-            detail: { panel: 'select-border' },
-          }),
-        );
-      }
-    }
+    if (navigateAfterSelect) router.push(getDesignerTemplateHref(productId));
   };
 
   return (
@@ -317,7 +271,7 @@ export default function ShapeSelector({
                   src={coverSrc}
                   alt={shape.name}
                   fill
-                  className="object-contain"
+                  className="object-contain day:brightness-0"
                   sizes="100px"
                 />
                 {isSelected && (

@@ -8,7 +8,6 @@ import { useHeadstoneStore } from '#/lib/headstone-store';
 import SelectSizePanel from '#/components/designer/navigation/SelectSizePanel';
 import DesignerBaseOptionMenuItem from '#/components/designer/navigation/DesignerBaseOptionMenuItem';
 import DesignerAdvancedMenuActions from '#/components/designer/navigation/DesignerAdvancedMenuActions';
-import LoadDesignButton from '#/components/designer/actions/LoadDesignButton';
 import DesignerMobilePurchaseAction from '#/components/designer/navigation/DesignerMobilePurchaseAction';
 import DesignerNewDesignAction from '#/components/designer/navigation/DesignerNewDesignAction';
 import DesignerCheckPriceMenuItem from '#/components/designer/navigation/DesignerCheckPriceMenuItem';
@@ -72,15 +71,10 @@ export default function DesignerMenuGroups({
   } = useDesignerProductCapabilities({ productId });
   const { activeGroupIndex, openGroup, toggleGroup, expandedSections } =
     useMenuAccordionState(designerStepSlug, pathname);
-  const { getItemStatus, getItemCount } = useDesignerNavigationItemStatus();
+  const { getItemCount } = useDesignerNavigationItemStatus();
   const hasCustomizations = useHasDesignerCustomizations();
   return (
     <div className="flex flex-col gap-3">
-      <DesignerNewDesignAction
-        isVisible={hasCustomizations}
-        onNewDesign={handleNewDesign}
-      />
-      <LoadDesignButton label="Load Design" variant="menu" />
       {menuGroups.map((group, groupIndex) => {
         const isCurrentGroup = groupIndex === activeGroupIndex;
         const isPastGroup = activeGroupIndex > groupIndex;
@@ -123,7 +117,6 @@ export default function DesignerMenuGroups({
                     Boolean(item.slug && pathname?.startsWith(`/${item.slug}`));
                   const isPanelActive = activeFullscreenPanel === item.slug;
                   const isActive = isRouteActive || isPanelActive;
-                  const itemStatus = getItemStatus(item.slug);
                   const itemCount = getItemCount(item.slug);
 
                   if (
@@ -303,18 +296,25 @@ export default function DesignerMenuGroups({
                   const isDisabled = needsProduct && !catalog;
 
                   return (
-                    <DesignerStandardMenuItem
-                      key={item.slug}
-                      icon={Icon}
-                      slug={item.slug}
-                      label={displayName}
-                      isActive={isActive}
-                      isDisabled={isDisabled}
-                      status={itemStatus}
-                      count={itemCount}
-                      isExpanded={Boolean(expandedSections[item.slug])}
-                      onClick={(event) => handleMenuClick(item.slug, event)}
-                    />
+                    <React.Fragment key={item.slug}>
+                      <DesignerStandardMenuItem
+                        icon={Icon}
+                        slug={item.slug}
+                        href={item.slug === 'select-template' ? designerHref(item.slug) : undefined}
+                        label={displayName}
+                        isActive={isActive}
+                        isDisabled={isDisabled}
+                        count={itemCount}
+                        isExpanded={Boolean(expandedSections[item.slug])}
+                        onClick={(event) => handleMenuClick(item.slug, event)}
+                      />
+                      {item.slug === 'select-product' && (
+                        <DesignerNewDesignAction
+                          isVisible={hasCustomizations}
+                          onNewDesign={handleNewDesign}
+                        />
+                      )}
+                    </React.Fragment>
                   );
                 })}
                 {group.label === 'Setup' && (

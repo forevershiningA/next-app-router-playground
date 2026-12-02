@@ -24,6 +24,7 @@ export function useDesignerBackToMenu({
 
   return useCallback(() => {
     setCropCanvasData(null);
+    useHeadstoneStore.getState().setTemplatePhotoSlot(null);
     closeFullscreenPanel();
     if (designerStepSlug && designerStepSlug !== 'design-menu' && pathname) {
       sessionStorage.setItem('designer:return-from-menu', pathname);

@@ -396,6 +396,8 @@ export type HeadstoneState = {
 
   inscriptions: Line[];
   selectedInscriptionId: string | null;
+  templatePhotoSlot: number | null;
+  setTemplatePhotoSlot: (slot: number | null) => void;
   activeInscriptionText: string;
   inscriptionMinHeight: number;
   inscriptionMaxHeight: number;
@@ -560,5 +562,5 @@ export type HeadstoneState = {
   } | null;
   setCropCanvasData: (data: HeadstoneState['cropCanvasData']) => void;
 
-  resetDesign: () => void;
+  resetDesign: (options?: { preserveSetupAndProject?: boolean }) => void;
 };

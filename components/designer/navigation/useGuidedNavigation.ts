@@ -3,57 +3,40 @@
 import { useCallback, useMemo } from 'react';
 import { useHeadstoneStore } from '#/lib/headstone-store';
 import {
-  getGuidedQuickNavSlugs,
-  getNavigablePanelSlugs,
+  getGuidedStepSlugs,
   menuItems,
 } from '#/components/designer/navigation/designer-navigation-config';
 
 interface UseGuidedNavigationOptions {
   productId: string | null;
-  isPlaque: boolean;
   isUrn: boolean;
-  isStainlessSteelHeadstone: boolean;
-  hasBorder: boolean;
   shouldHideMaterialStep: boolean;
-  productLaser: string | undefined;
   activeFullscreenPanel: string | null;
   designerStepSlug: string | null;
 }
 
 export function useGuidedNavigation({
   productId,
-  isPlaque,
   isUrn,
-  isStainlessSteelHeadstone,
-  hasBorder,
   shouldHideMaterialStep,
-  productLaser,
   activeFullscreenPanel,
   designerStepSlug,
 }: UseGuidedNavigationOptions) {
   const cropCanvasData = useHeadstoneStore((state) => state.cropCanvasData);
   const navigablePanelSlugs = useMemo(
-    () =>
-      getNavigablePanelSlugs({
-        productId,
-        isPlaque,
-        isStainlessSteelHeadstone,
-        hasBorder,
-        shouldHideMaterialStep,
-        productLaser,
-      }),
-    [
-      hasBorder,
-      isPlaque,
-      isStainlessSteelHeadstone,
-      productId,
-      productLaser,
-      shouldHideMaterialStep,
-    ],
+    () => getGuidedStepSlugs(shouldHideMaterialStep),
+    [shouldHideMaterialStep],
   );
-
   const guidedQuickNavSlugs = useMemo(
-    () => getGuidedQuickNavSlugs(navigablePanelSlugs),
+    () => [
+      ...navigablePanelSlugs,
+      'select-size',
+      'inscriptions',
+      'select-motifs',
+      'select-images',
+      'check-price',
+      'save-design',
+    ],
     [navigablePanelSlugs],
   );
 

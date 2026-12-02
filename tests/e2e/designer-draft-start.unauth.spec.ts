@@ -102,3 +102,39 @@ test('returning to save after login still restores the working design', async ({
   await page.goto(`${route}?action=save-design`);
   await expect.poll(() => currentTexts(page)).toEqual([dedication]);
 });
+
+test('choosing a product through Select Product starts without the previous photo', async ({ page }) => {
+  await page.goto(route, { waitUntil: 'domcontentloaded' });
+  await expect(page.getByTestId('designer-inscriptions-panel')).toBeVisible();
+  await page.evaluate(() => {
+    const { __headstoneStore: store } = window as unknown as {
+      __headstoneStore: { getState: () => HeadstoneState };
+    };
+    const state = store.getState();
+    state.addImage({
+      id: 'previous-photo',
+      typeId: 7,
+      typeName: 'Ceramic Photo',
+      imageUrl: '/jpg/photos/product-ceramic-image.jpg',
+      widthMm: 60,
+      heightMm: 80,
+      xPos: 0,
+      yPos: 0,
+      rotationZ: 0,
+    });
+    state.setSelectedImageId(null);
+  });
+  const imageIds = () => page.evaluate(() => (
+    window as unknown as { __headstoneStore: { getState: () => HeadstoneState } }
+  ).__headstoneStore.getState().selectedImages.map(({ id }) => id));
+  expect(await imageIds()).toEqual(['previous-photo']);
+
+  await page.getByTitle('Go to Product', { exact: true }).click();
+  await page.getByRole('button', { name: 'Select Traditional Engraved', exact: true }).click();
+  await expect(page).toHaveURL(/\/traditional-engraved-headstone\/select-shape$/, { timeout: 15_000 });
+  await page.getByRole('button', { name: /Serpentine/ }).first().click();
+  await page.getByRole('button', { name: 'One Person', exact: true }).click();
+  await expect(page).toHaveURL(/\/design-menu$/, { timeout: 15_000 });
+  expect(await imageIds()).toEqual([]);
+  await expect.poll(() => currentTexts(page)).toContain('Alex Morgan');
+});

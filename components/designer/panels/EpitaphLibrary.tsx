@@ -1,7 +1,7 @@
 'use client';
 
-import { useId, useState } from 'react';
-import { BookOpenIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import { useId, useRef, useState } from 'react';
+import { BookOpenIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { EPITAPH_CATEGORIES } from '#/lib/epitaphs';
 import { DesignerOptionButton } from '#/components/designer/ui/DesignerControl';
 
@@ -12,49 +12,66 @@ export default function EpitaphLibrary({
   onInsert,
 }: {
   value: string;
-  onInsert: (text: string) => void;
+  onInsert: (text: string, mode: 'draft' | 'replace') => void;
 }) {
   const contentId = useId();
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [categoryId, setCategoryId] = useState<CategoryId>('short');
   const [pendingText, setPendingText] = useState<string | null>(null);
   const category = EPITAPH_CATEGORIES.find((item) => item.id === categoryId)!;
   const optionClass = 'rounded-md px-3 py-1.5 text-xs font-semibold';
 
-  const insert = (text: string) => {
-    onInsert(text);
-    setPendingText(null);
-    setIsOpen(false);
+  const insert = (text: string, mode: 'draft' | 'replace' = 'draft') => {
+    dialogRef.current?.close();
+    onInsert(text, mode);
   };
 
   return (
-    <div className="mt-3">
+    <div className="shrink-0">
       <DesignerOptionButton
         selected={isOpen}
         aria-expanded={isOpen}
         aria-controls={contentId}
+        aria-haspopup="dialog"
+        aria-label="Browse epitaphs"
+        title="Browse epitaphs"
         onClick={() => {
-          setIsOpen(!isOpen);
-          setPendingText(null);
+          dialogRef.current?.showModal();
+          setIsOpen(true);
         }}
-        className="flex w-full items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-xs font-semibold"
+        className="grid size-11 place-items-center rounded-lg p-0"
       >
-        <span className="flex items-center gap-2">
-          <BookOpenIcon className="h-4 w-4" aria-hidden="true" />
-          Browse epitaphs
-        </span>
-        <ChevronDownIcon
-          className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          aria-hidden="true"
-        />
+        <BookOpenIcon className="size-5" aria-hidden="true" />
       </DesignerOptionButton>
 
-      {isOpen && (
-        <div id={contentId} className="mt-3 space-y-3">
+      <dialog
+        ref={dialogRef}
+        id={contentId}
+        aria-labelledby={titleId}
+        onClose={() => {
+          setIsOpen(false);
+          setPendingText(null);
+        }}
+        className="m-auto w-[calc(100%_-_2rem)] max-w-lg overflow-hidden rounded-xl border border-white/15 bg-[#161412] p-0 text-white shadow-xl backdrop:bg-black/60 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:text-[#1a1714]"
+      >
+        <div className="flex max-h-[85dvh] flex-col gap-3 p-4 sm:p-5">
+          <div className="flex shrink-0 items-center justify-between gap-3">
+            <h2 id={titleId} className="font-serif text-lg">Browse epitaphs</h2>
+            <DesignerOptionButton
+              selected={false}
+              aria-label="Close epitaph library"
+              onClick={() => dialogRef.current?.close()}
+              className="grid size-10 place-items-center rounded-lg p-0"
+            >
+              <XMarkIcon className="size-5" aria-hidden="true" />
+            </DesignerOptionButton>
+          </div>
           <div
             role="group"
             aria-label="Epitaph categories"
-            className="flex flex-wrap gap-2"
+            className="flex shrink-0 flex-wrap gap-2"
           >
             {EPITAPH_CATEGORIES.map((item) => (
               <DesignerOptionButton
@@ -73,7 +90,7 @@ export default function EpitaphLibrary({
           </div>
           <ul
             aria-label={`${category.label} epitaphs`}
-            className="max-h-72 space-y-2.5 overflow-y-auto overscroll-contain pr-1 custom-scrollbar"
+            className="custom-scrollbar min-h-0 space-y-2.5 overflow-y-auto overscroll-contain pr-1"
           >
             {category.texts.map((text) => (
               <li
@@ -97,7 +114,7 @@ export default function EpitaphLibrary({
                         selected={false}
                         variant="solid"
                         className={optionClass}
-                        onClick={() => insert(text)}
+                        onClick={() => insert(text, 'replace')}
                       >
                         Replace
                       </DesignerOptionButton>
@@ -138,7 +155,7 @@ export default function EpitaphLibrary({
             ))}
           </ul>
         </div>
-      )}
+      </dialog>
     </div>
   );
 }

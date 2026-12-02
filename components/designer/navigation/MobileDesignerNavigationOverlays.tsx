@@ -295,7 +295,7 @@ export default function MobileDesignerNavigationOverlays({
           )}
           {isQuickNavOpen && (
             <div
-              className="day:border-[#ddd2c2] mt-2 grid grid-cols-5 gap-1.5 border-t border-white/10 pt-2"
+              className="day:border-[#ddd2c2] mt-2 grid grid-cols-4 gap-1.5 border-t border-white/10 pt-2"
               aria-label="Design sections"
             >
               <GuidedQuickNavItems
@@ -313,6 +313,7 @@ export default function MobileDesignerNavigationOverlays({
       )}
       {!isSizeAdjustmentCompact &&
         !isBottomSheetCollapsed &&
+        (prevPanelSlug || nextPanelSlug) &&
         createPortal(
           <div className="day:border-[#ddd2c2] day:bg-[#f4f1eb]/95 fixed inset-x-0 bottom-0 z-[46] flex gap-2 border-t border-[#3a2a1c] bg-[#120c08]/95 px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-10px_24px_rgba(0,0,0,0.3)] backdrop-blur-md md:hidden">
             <button

@@ -92,7 +92,9 @@ test('headstone presets keep the model centred and framed after resizing', async
   await expect(panel).toBeVisible();
   await page.getByRole('button', { name: 'Shape', exact: true }).click();
   await page.getByTitle('Half Round', { exact: true }).click();
-  await page.getByRole('button', { name: 'Size', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(page).toHaveURL(/\/design-menu$/);
+  await page.getByRole('button', { name: 'Select Size & Base' }).click();
   const presets = panel.getByRole('group', {
     name: 'Standard headstone sizes',
   });

@@ -16,8 +16,8 @@ import { installDesignerAgentBridge } from '#/lib/designer-agent-bridge';
 const CanvasLoadingFallback = (
   <div className="flex min-h-[400px] items-center justify-center">
     <div className="flex flex-col items-center gap-4">
-      <div className="h-12 w-12 animate-spin rounded-full border-4 border-gray-700 border-t-white" />
-      <p className="text-sm text-gray-400">Loading scene...</p>
+      <div className="h-12 w-12 animate-spin rounded-full border-4 border-white/30 border-t-white day:border-black/30 day:border-t-black" />
+      <p className="text-sm text-white day:text-black">Loading scene...</p>
     </div>
   </div>
 );
@@ -69,8 +69,9 @@ export default function ConditionalCanvas() {
   // Hide canvas on select-product page
   const isSelectProductPage = designerStepSlug === 'select-product';
 
-  // Hide canvas on select-shape page (full-page shape selector)
-  const isSelectShapePage = designerStepSlug === 'select-shape';
+  // Hide canvas on full-page selection galleries.
+  const isSelectionGallery =
+    designerStepSlug === 'select-shape' || designerStepSlug === 'select-template';
 
   // Show canvas on select-material page (used in sidebar flow)
   const isSelectMaterialPage = designerStepSlug === 'select-material';
@@ -142,7 +143,7 @@ export default function ConditionalCanvas() {
         isMemorialsPage ||
         isProductsPage ||
         isSelectProductPage ||
-        isSelectShapePage ||
+        isSelectionGallery ||
         isCheckPricePage ||
         isMyAccountPage ||
         isAdminPage ||
@@ -168,7 +169,7 @@ export default function ConditionalCanvas() {
     isMemorialsPage,
     isProductsPage,
     isSelectProductPage,
-    isSelectShapePage,
+    isSelectionGallery,
     isSelectMaterialPage,
     isSelectAdditionsPage,
     isSelectMotifsPage,
@@ -196,7 +197,7 @@ export default function ConditionalCanvas() {
         isMemorialsPage ||
         isProductsPage ||
         isSelectProductPage ||
-        isSelectShapePage ||
+        isSelectionGallery ||
         isCheckPricePage ||
         isMyAccountPage ||
         isAdminPage ||

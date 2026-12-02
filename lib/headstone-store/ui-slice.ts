@@ -9,6 +9,8 @@ export type UISlice = Pick<
   | 'setSelected'
   | 'activePanel'
   | 'setActivePanel'
+  | 'templatePhotoSlot'
+  | 'setTemplatePhotoSlot'
   | 'loading'
   | 'setLoading'
   | 'isMaterialChange'
@@ -52,6 +54,8 @@ export const createUISlice: StateCreator<HeadstoneState, [], [], UISlice> = (
     }
   },
 
+  templatePhotoSlot: null,
+  setTemplatePhotoSlot: (templatePhotoSlot) => set({ templatePhotoSlot }),
   activePanel: null,
   setActivePanel: (activePanel) => set({ activePanel }),
 

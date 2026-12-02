@@ -22,6 +22,7 @@ export const menuGroups = [
     items: [
       { slug: 'select-product', name: 'Select Product', icon: CubeIcon },
       { slug: 'select-shape', name: 'Select Shape', icon: Squares2X2Icon },
+      { slug: 'select-template', name: 'Select Template', icon: RectangleStackIcon },
       {
         slug: 'select-border',
         name: 'Select Border',
@@ -91,18 +92,16 @@ export const expandableMenuSectionSlugs = new Set([
 ]);
 
 export const guidedQuickNavLabels: Record<string, string> = {
+  'select-product': 'Product',
   'select-shape': 'Shape',
-  'select-border': 'Border',
+  'select-template': 'Template',
   'select-material': 'Material',
   'select-size': 'Size',
-  'select-fastening': 'Fastening',
-  inscriptions: 'Inscription',
-  'select-images': 'Photo',
-  'select-additions': 'Additions',
-  'select-emblems': 'Emblem',
-  'select-motifs': 'Motif',
-  'check-price': 'Price',
-  'save-design': 'Save',
+  inscriptions: 'Inscriptions',
+  'select-motifs': 'Motifs',
+  'select-images': 'Images',
+  'check-price': 'Check Price',
+  'save-design': 'Save Design',
 };
 
 export const fullscreenPanelSlugs = new Set([
@@ -187,50 +186,8 @@ export function getMaterialMenuLabel({
   return defaultLabel;
 }
 
-interface GuidedNavigationProductOptions {
-  productId: string | null;
-  isPlaque: boolean;
-  isStainlessSteelHeadstone: boolean;
-  hasBorder: boolean;
-  shouldHideMaterialStep: boolean;
-  productLaser: string | undefined;
-}
-
-export function getNavigablePanelSlugs({
-  productId,
-  isPlaque,
-  isStainlessSteelHeadstone,
-  hasBorder,
-  shouldHideMaterialStep,
-  productLaser,
-}: GuidedNavigationProductOptions) {
-  return menuItems
-    .filter((item) => {
-      if (item.slug === 'save-design') return true;
-      if (!fullscreenPanelSlugs.has(item.slug)) return false;
-      if (item.slug === 'select-material' && shouldHideMaterialStep)
-        return false;
-      if (item.slug === 'select-border' && (!isPlaque || !hasBorder))
-        return false;
-      if (item.slug === 'select-fastening' && productId !== '5') return false;
-      if (
-        item.slug === 'select-additions' &&
-        (productLaser === '1' || isPlaque || isStainlessSteelHeadstone)
-      )
-        return false;
-      if (
-        (item as { requiresBronzePlaque?: boolean }).requiresBronzePlaque &&
-        productId !== '5'
-      )
-        return false;
-      return true;
-    })
-    .map((item) => item.slug);
-}
-
-export function getGuidedQuickNavSlugs(navigablePanelSlugs: string[]) {
-  const slugs = [...navigablePanelSlugs];
-  const saveIndex = slugs.indexOf('save-design');
-  slugs.splice(saveIndex >= 0 ? saveIndex : slugs.length, 0, 'check-price');
-  return slugs;
+export function getGuidedStepSlugs(shouldHideMaterialStep: boolean) {
+  const steps = ['select-product', 'select-shape', 'select-template'];
+  if (!shouldHideMaterialStep) steps.push('select-material');
+  return steps;
 }

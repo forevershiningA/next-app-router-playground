@@ -22,58 +22,10 @@ import {
 } from '#/lib/headstone-constants';
 import {
   getDesignerProductBySlug,
-  getDesignerProductStepHref,
+  getDesignerTemplateHref,
 } from '#/lib/designer-product-routes';
-import { useMobileNavStore } from '#/lib/mobile-nav-store';
-import UnitCurrencySelects from '#/components/designer/navigation/UnitCurrencySelects';
+import DesignerGalleryHeader from '#/components/designer/DesignerGalleryHeader';
 import { selectCatalogShape } from '#/lib/select-catalog-shape';
-import ProductGalleryThumbnail from '#/components/designer/ProductGalleryThumbnail';
-
-function ShapeStudioHeader({
-  productName,
-  fallbackProduct,
-  description,
-}: {
-  productName?: string;
-  fallbackProduct?: { name: string; image: string; category: string };
-  description: React.ReactNode;
-}) {
-  return (
-    <div className="relative overflow-hidden border-b border-white/10 bg-[#161412] day:border-[#dfd7ca] day:bg-[#f5f1e8]">
-      <div className="relative mx-auto w-full max-w-7xl px-4 py-6 md:px-6 md:py-8 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="text-left">
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#c49a45]/35 bg-[#c49a45]/10 px-3 py-1 text-[11px] font-semibold tracking-widest text-[#c49a45] uppercase day:border-[#9a742f]/30 day:bg-[#9a742f]/10 day:text-[#78541c]">
-              <span className="inline-block size-1.5 rounded-full bg-[#c49a45] day:bg-[#9a742f]" />
-              Step 1 of 3 · Shape Selection
-            </div>
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h1 className="font-serif text-3xl font-normal tracking-tight text-white day:text-[#1a1714] sm:text-4xl lg:text-[40px] lg:leading-tight">
-                Select Your Shape
-              </h1>
-              {productName && (
-                <span className="font-sans text-xs font-semibold uppercase tracking-wider text-[#c49a45] day:text-[#9a742f] sm:text-sm">
-                  · {productName}
-                </span>
-              )}
-            </div>
-            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-stone-300 day:text-[#5a5248] md:text-sm">
-              {description}
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-4 pt-1 sm:pt-0">
-            {fallbackProduct?.image && (
-              <div className="hidden sm:block">
-                <ProductGalleryThumbnail product={fallbackProduct} />
-              </div>
-            )}
-            <UnitCurrencySelects className="justify-start sm:justify-end" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 type ShapeCategory = { id: string; name: string; description: string };
 
@@ -181,9 +133,6 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
   const isPetRock = productId === '135';
   const isPetMiniHeadstone = productId === '8';
   const isMiniHeadstone = productId === '22';
-  const designerHref = (
-    stepSlug: Parameters<typeof getDesignerProductStepHref>[0],
-  ) => getDesignerProductStepHref(stepSlug, productId);
   const isPlaque =
     catalog?.product.type === 'plaque' ||
     (catalog === null &&
@@ -193,8 +142,6 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
     (catalog === null && fallbackProduct?.category === 'urns');
   const isFullColourPlaque = catalog?.product?.id === '32';
   const isStainlessSteelPlaque = productId === '52';
-  const isTraditionalEngravedHeadstone =
-    productId === '124' || catalog?.product?.id === '124';
   const isBlackGraniteProduct = (
     catalog?.product?.name ??
     fallbackProduct?.name ??
@@ -215,8 +162,6 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
         catalog.product.type === 'full-monument')) ||
     fallbackProduct?.category === 'headstones' ||
     fallbackProduct?.category === 'monuments';
-  const hasBorder =
-    catalog?.product?.border === '1' || (catalog === null && productId === '5');
   const useBlackShapePreview =
     canUseShapeCategoryFilters || isBlackGraniteProduct;
 
@@ -229,7 +174,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
       : LASER_ETCHED_BLACK_GRANITE_TEXTURE;
     setHeadstoneMaterialUrl(textureUrl);
     setBaseMaterialUrl(textureUrl);
-    router.replace(getDesignerProductStepHref('select-material', presetProductId));
+    router.replace(getDesignerTemplateHref(presetProductId));
   }, [
     readyProductId,
     presetProductId,
@@ -273,29 +218,16 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
     );
   }
 
-  const openPanel = (panel: string) => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('designer:pending-fullscreen-panel', panel);
-      if (window.innerWidth < 768) {
-        useMobileNavStore.getState().setPendingPanel(panel);
-      }
-      window.dispatchEvent(
-        new CustomEvent('openFullscreenPanel', { detail: { panel } }),
-      );
-    }
-  };
-
   // Handle urn shape selection — applies fixed dimensions from catalog
   const handleUrnShapeSelect = (catalogShape: ShapeData) => {
     const svgPath = `/shapes/urns/${(catalogShape.code ?? catalogShape.name).toLowerCase()}.svg`;
     selectCatalogShape(catalogShape, svgPath);
-    router.push(designerHref('select-material'));
-    openPanel('select-material');
+    continueWithSelectedShape();
   };
 
   const handlePetRockShapeSelect = (catalogShape: ShapeData) => {
     selectCatalogShape(catalogShape, getPetRockShapeUrl(catalogShape));
-    router.push(designerHref('select-size'));
+    continueWithSelectedShape();
   };
 
   const handleShapeSelect = (shape: Shape) => {
@@ -321,20 +253,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
   };
 
   function continueWithSelectedShape() {
-    if (
-      isFullColourPlaque ||
-      isStainlessSteelPlaque ||
-      isTraditionalEngravedHeadstone
-    ) {
-      router.push(designerHref('select-material'));
-      openPanel('select-material');
-    } else if (isStainlessSteelHeadstone) {
-      router.push(designerHref('select-size'));
-    } else if (hasBorder) {
-      router.push(designerHref('select-border'));
-    } else {
-      router.push(designerHref('select-size'));
-    }
+    router.push(getDesignerTemplateHref(productId));
   }
 
   // Pet rock shapes come from catalog XML. They are fixed-size plaque shapes,
@@ -347,7 +266,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
 
     return (
       <div className="min-h-screen bg-[#0c0b0a] day:bg-[#f7f4ee]">
-        <ShapeStudioHeader
+        <DesignerGalleryHeader title="Select Your Shape"
           productName={productName}
           fallbackProduct={fallbackProduct}
           description="Choose from the fixed pet rock shapes available for this laser etched black granite plaque."
@@ -406,12 +325,12 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
                           src={previewSrc}
                           alt={catalogShape.name}
                           fill
-                          className={`object-contain p-4 transition-transform duration-500 ease-out will-change-transform group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:p-6 ${
+                          className={`object-contain p-4 transition-transform duration-500 ease-out will-change-transform group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 day:brightness-0 day:invert-0 md:p-6 ${
                             isBlackGraniteProduct
                               ? 'brightness-0'
                               : usesOriginalPreviewColors
                                 ? ''
-                                : 'day:brightness-100 day:invert-0 brightness-0 invert-[60%]'
+                                : 'brightness-0 invert-[60%]'
                           }`}
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                         />
@@ -453,20 +372,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
       reader.onload = (e) => {
         const svgDataUrl = e.target?.result as string;
         setShapeUrl(svgDataUrl);
-        if (
-          isFullColourPlaque ||
-          isStainlessSteelPlaque ||
-          isTraditionalEngravedHeadstone
-        ) {
-          router.push(designerHref('select-material'));
-          openPanel('select-material');
-        } else if (isStainlessSteelHeadstone) {
-          router.push(designerHref('select-size'));
-        } else if (hasBorder) {
-          router.push(designerHref('select-border'));
-        } else {
-          router.push(designerHref('select-size'));
-        }
+        continueWithSelectedShape();
       };
       reader.readAsDataURL(file);
     } else {
@@ -480,7 +386,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
     const isLoadingCatalog = catalog === null;
     return (
       <div className="min-h-screen bg-[#0c0b0a] day:bg-[#f7f4ee]">
-        <ShapeStudioHeader
+        <DesignerGalleryHeader title="Select Your Shape"
           productName={productName}
           fallbackProduct={fallbackProduct}
           description="Choose the shape for your urn. Each shape has its own dimensions and unique character."
@@ -537,7 +443,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
                           src={svgPath}
                           alt={catalogShape.name}
                           fill
-                          className="day:brightness-100 day:invert-0 object-contain p-4 brightness-0 invert-[60%] transition-transform duration-500 ease-out will-change-transform group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:p-6"
+                          className="day:brightness-0 day:invert-0 object-contain p-4 brightness-0 invert-[60%] transition-transform duration-500 ease-out will-change-transform group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:p-6"
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                         />
                       </div>
@@ -629,7 +535,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
   return (
     <div className="min-h-screen bg-[#0c0b0a] day:bg-[#f7f4ee]">
       {/* Studio Header Section */}
-      <ShapeStudioHeader
+      <DesignerGalleryHeader title="Select Your Shape"
         productName={productName}
         fallbackProduct={fallbackProduct}
         description={
@@ -867,7 +773,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
                           className={`object-contain p-4 brightness-0 transition-transform duration-500 ease-out will-change-transform group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:p-6 ${
                             useBlackShapePreview
                               ? 'opacity-100 drop-shadow-[0_7px_6px_rgba(42,33,24,0.24)]'
-                              : 'day:brightness-100 day:invert-0 day:opacity-75 day:drop-shadow-[0_4px_4px_rgba(42,33,24,0.14)] drop-shadow-[0_8px_6px_rgba(0,0,0,0.55)] invert-[68%]'
+                              : 'day:invert-0 day:drop-shadow-[0_4px_4px_rgba(42,33,24,0.14)] drop-shadow-[0_8px_6px_rgba(0,0,0,0.55)] invert-[68%]'
                           }`}
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                         />

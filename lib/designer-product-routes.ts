@@ -41,6 +41,11 @@ const DESIGNER_STEP_META: Partial<
     description: 'Choose the shape and profile for your custom memorial design.',
     keywords: ['memorial shape', 'headstone shape', 'plaque shape'],
   },
+  'select-template': {
+    title: 'Select Template',
+    description: 'Choose a layout for your custom memorial design.',
+    keywords: ['memorial template', 'headstone layout', 'plaque layout'],
+  },
   'select-border': {
     title: 'Border Designer',
     description: 'Choose a border style for your custom memorial plaque design.',
@@ -176,4 +181,9 @@ export function buildDesignerStepMetadata(
 
 export function buildSelectShapeMetadata(productId: string): Metadata {
   return buildDesignerStepMetadata(productId, 'select-shape');
+}
+
+export function getDesignerTemplateHref(productId: string | null, newDesign = false) {
+  const href = getDesignerProductStepHref('select-template', productId);
+  return newDesign ? `${href}?new=1` : href;
 }

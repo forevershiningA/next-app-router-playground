@@ -13,14 +13,13 @@ export default function DesignerNewDesignAction({
   if (!isVisible) return null;
 
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row">
-      <button
-        onClick={onNewDesign}
-        className="day:bg-[#1d1a17] day:text-white day:hover:bg-[#3a332c] inline-flex flex-1 items-center justify-center gap-3 rounded-sm border border-[#cfac6c]/70 bg-transparent px-4 py-3 text-sm font-semibold text-[#f0d89f] transition-colors hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfac6c]"
-      >
-        <ArrowPathIcon className="h-5 w-5" aria-hidden="true" />
-        <span>New Design</span>
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onNewDesign}
+      className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-left text-sm font-normal text-white/70 transition-all duration-200 hover:border-white/15 hover:bg-white/[0.06] hover:text-white day:border-transparent day:text-[#5a5248] day:hover:border-[#dfd7ca] day:hover:bg-[#f0ebe1] day:hover:text-[#1a1714]"
+    >
+      <ArrowPathIcon className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+      <span>New Design</span>
+    </button>
   );
 }

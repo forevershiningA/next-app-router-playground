@@ -14,6 +14,7 @@ import ImageModel from '../ImageModel';
 import EmblemModel from '../EmblemModel';
 import SvgHeadstone, { HeadstoneAPI } from './SvgHeadstone';
 import HeadstoneInscription from './HeadstoneInscription';
+import TemplatePhotoSlots from './TemplatePhotoSlots';
 import { BronzeBorder } from '../BronzeBorder';
 import InsetContourLine, { isContourSupported } from '../InsetContourLine';
 import UrnEnamelInlay from './UrnEnamelInlay';
@@ -779,6 +780,18 @@ export default function ShapeSwapper({
 
   const renderUnscaledDesign = (api: HeadstoneAPI) => (
     <>
+      {getDesignerStepSlug(pathname) === 'design-menu' && (
+        <TemplatePhotoSlots
+          headstone={api}
+          onSelect={(index) => {
+            const state = useHeadstoneStore.getState();
+            state.setTemplatePhotoSlot(index);
+            state.setSelectedImageId(null);
+            state.setActivePanel(null);
+            router.push(getDesignerProductStepHref('select-images', productId));
+          }}
+        />
+      )}
       {headstoneInscriptions.map((line: Line, i: number) => {
         const zBump = (headstoneInscriptions.length - 1 - i) * 0.00005;
         return (

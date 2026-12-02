@@ -3,15 +3,13 @@
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useHeadstoneStore } from '#/lib/headstone-store';
-import { clearLocalDesignDraft } from '#/lib/use-local-design-draft';
+import { getDesignerTemplateHref } from '#/lib/designer-product-routes';
 import { saveDesignerProject } from '#/lib/save-designer-project';
 
 export function useDesignerSaveWorkflow() {
-  const resetDesign = useHeadstoneStore((state) => state.resetDesign);
   const pathname = usePathname();
   const router = useRouter();
   const [showSaveDesignModal, setShowSaveDesignModal] = React.useState(false);
-  const [showNewDesignConfirm, setShowNewDesignConfirm] = React.useState(false);
   const [isSavingDesign, setIsSavingDesign] = React.useState(false);
   const [saveError, setSaveError] = React.useState('');
   const [showGuestCheckout, setShowGuestCheckout] = React.useState(false);
@@ -126,12 +124,7 @@ export function useDesignerSaveWorkflow() {
 
   const handleNewDesign = (event: React.MouseEvent) => {
     event.preventDefault();
-    setShowNewDesignConfirm(true);
-  };
-
-  const handleConfirmNewDesign = () => {
-    void clearLocalDesignDraft();
-    resetDesign();
+    router.push(getDesignerTemplateHref(useHeadstoneStore.getState().productId, true));
   };
 
   const handleGuestCheckoutSuccess = () => {
@@ -142,8 +135,6 @@ export function useDesignerSaveWorkflow() {
   return {
     showSaveDesignModal,
     setShowSaveDesignModal,
-    showNewDesignConfirm,
-    setShowNewDesignConfirm,
     isSavingDesign,
     saveError,
     showGuestCheckout,
@@ -152,7 +143,6 @@ export function useDesignerSaveWorkflow() {
     handleSaveDesign,
     handleProceedToPurchase,
     handleNewDesign,
-    handleConfirmNewDesign,
     handleGuestCheckoutSuccess,
   };
 }

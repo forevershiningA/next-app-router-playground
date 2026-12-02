@@ -34,7 +34,13 @@ test('epitaphs fill an editable draft and preserve an existing inscription', asy
   ).toHaveCount(0);
 
   await browse.click();
-  const categories = panel.getByRole('group', { name: 'Epitaph categories' });
+  const dialog = page.getByRole('dialog', { name: 'Browse epitaphs' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(browse).toBeFocused();
+  await browse.click();
+  const categories = dialog.getByRole('group', { name: 'Epitaph categories' });
   await expect(categories.getByRole('button')).toHaveCount(5);
   let list = panel.getByRole('list', { name: 'Short & Simple epitaphs' });
   await expect(list.getByRole('listitem')).toHaveCount(6);
@@ -43,7 +49,8 @@ test('epitaphs fill an editable draft and preserve an existing inscription', asy
     .first()
     .click();
   await expect(field).toHaveValue('Your love stays close, every day.');
-  await page.screenshot({ path: 'output/inscriptions-layout-day.png' });
+  await expect(dialog).toBeHidden();
+  await page.screenshot({ path: test.info().outputPath('inscriptions-layout-day.png') });
   expect(await inscriptions(page)).toEqual([]);
 
   const edited = 'Your love stays close, every day.\nA personal dedication';
@@ -85,6 +92,8 @@ test('epitaphs fill an editable draft and preserve an existing inscription', asy
     panel.getByRole('button', { name: 'Add Inscription', exact: true }),
   ).toBeEnabled();
 
+  await panel.getByRole('button', { name: /^Edit inscription 1:/ }).click();
+  await expect(field).toHaveValue(edited);
   await browse.click();
   await categories.getByRole('button', { name: 'Nature', exact: true }).click();
   const nature = panel
@@ -93,14 +102,11 @@ test('epitaphs fill an editable draft and preserve an existing inscription', asy
     .first();
   await nature.getByRole('button', { name: 'Use text', exact: true }).click();
   await nature.getByRole('button', { name: 'Replace', exact: true }).click();
-  await expect(field).toHaveValue(
-    'We find your memory in the gardens you loved.',
-  );
-  expect(await inscriptions(page)).toEqual(original);
-  await panel
-    .getByRole('button', { name: 'Add Inscription', exact: true })
-    .click();
-  expect(await inscriptions(page)).toHaveLength(2);
+  const replacement = 'We find your memory in the gardens you loved.';
+  await expect(field).toHaveValue(replacement);
+  await expect(panel.getByRole('button', { name: `Edit inscription 1: ${replacement}` }))
+    .toHaveAttribute('aria-pressed', 'true');
+  expect(await inscriptions(page)).toEqual([{ ...original[0], text: replacement }]);
 });
 
 test('epitaph library works in the mobile night theme', async ({ page }) => {
@@ -113,7 +119,11 @@ test('epitaph library works in the mobile night theme', async ({ page }) => {
     exact: true,
   });
   await browse.click();
-  await panel
+  const dialog = page.getByRole('dialog', { name: 'Browse epitaphs' });
+  await dialog.getByRole('button', { name: 'Close epitaph library' }).click();
+  await expect(dialog).toBeHidden();
+  await browse.click();
+  await dialog
     .getByRole('group', { name: 'Epitaph categories' })
     .getByRole('button', { name: 'Religious', exact: true })
     .click();
@@ -128,4 +138,21 @@ test('epitaph library works in the mobile night theme', async ({ page }) => {
   ).toHaveValue('May God hold you in peace, as we hold you in love.');
   await expect(browse).toHaveAttribute('aria-expanded', 'false');
   expect(await inscriptions(page)).toEqual([]);
+
+  await panel.getByRole('button', { name: 'Add Inscription', exact: true }).click();
+  const sizeAndRotation = panel.getByRole('region', { name: 'Size & Rotation' });
+  const rotation = sizeAndRotation.getByRole('button', { name: 'Increase rotation by 1 degree' });
+  await expect(rotation).toBeVisible();
+
+  const duplicate = panel.getByRole('button', { name: 'Duplicate', exact: true });
+  const inscriptionList = panel.getByRole('group', { name: 'Select an inscription' });
+  const sizeBox = await sizeAndRotation.boundingBox();
+  const duplicateBox = await duplicate.boundingBox();
+  const listBox = await inscriptionList.boundingBox();
+  expect(sizeBox!.y + sizeBox!.height).toBeLessThan(duplicateBox!.y);
+  expect(duplicateBox!.y).toBeLessThan(listBox!.y);
+  await duplicate.click();
+  await expect(inscriptionList.getByRole('button')).toHaveCount(2);
+  await panel.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(inscriptionList.getByRole('button')).toHaveCount(1);
 });

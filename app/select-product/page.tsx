@@ -77,7 +77,9 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const products = db.product.findMany({ limit: 100 });
+  const products = db.product
+    .findMany({ limit: 100 })
+    .filter(({ id }) => id !== '103'); // Polish Traditional Full Monument
   const [priceMap, descriptionMap] = await Promise.all([
     getProductPriceSamples(products.map((product) => product.id)),
     buildDescriptionMap(products.map((product) => product.id)),

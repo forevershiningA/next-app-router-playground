@@ -32,9 +32,7 @@ export default function DesignerNav() {
   const {
     isPlaque,
     isUrn,
-    hasBorder,
     isStainlessSteelHeadstone,
-    productLaser,
     canSelectStainlessGraniteBaseMaterial,
     shouldHideMaterialStep,
   } = useDesignerProductCapabilities({ productId });
@@ -65,8 +63,6 @@ export default function DesignerNav() {
   const {
     showSaveDesignModal,
     setShowSaveDesignModal,
-    showNewDesignConfirm,
-    setShowNewDesignConfirm,
     isSavingDesign,
     saveError,
     showGuestCheckout,
@@ -75,7 +71,6 @@ export default function DesignerNav() {
     handleSaveDesign,
     handleProceedToPurchase,
     handleNewDesign,
-    handleConfirmNewDesign,
     handleGuestCheckoutSuccess,
   } = useDesignerSaveWorkflow();
 
@@ -90,12 +85,8 @@ export default function DesignerNav() {
     activeFullscreenPanel !== 'holes';
   const guidedNavigation = useGuidedNavigation({
     productId,
-    isPlaque,
     isUrn,
-    isStainlessSteelHeadstone,
-    hasBorder,
     shouldHideMaterialStep,
-    productLaser,
     activeFullscreenPanel,
     designerStepSlug,
   });
@@ -103,7 +94,6 @@ export default function DesignerNav() {
   const handleNavigateToPanel = useDesignerCanvasStepNavigation({
     designerHref,
     designerStepSlug,
-    isCanvasVisible,
     isImageCropActive: guidedNavigation.isImageCropActive,
     canSelectStainlessGraniteBaseMaterial,
     openFullscreenPanel,
@@ -197,14 +187,11 @@ export default function DesignerNav() {
       <DesignerWorkflowModals
         showSaveDesignModal={showSaveDesignModal}
         setShowSaveDesignModal={setShowSaveDesignModal}
-        showNewDesignConfirm={showNewDesignConfirm}
-        setShowNewDesignConfirm={setShowNewDesignConfirm}
         isSavingDesign={isSavingDesign}
         saveError={saveError}
         showGuestCheckout={showGuestCheckout}
         setShowGuestCheckout={setShowGuestCheckout}
         handleSaveDesign={handleSaveDesign}
-        handleConfirmNewDesign={handleConfirmNewDesign}
         handleGuestCheckoutSuccess={handleGuestCheckoutSuccess}
       />
     </nav>

@@ -8,7 +8,6 @@ import { fullscreenPanelSlugs } from '#/components/designer/navigation/designer-
 type UseDesignerCanvasStepNavigationOptions = {
   designerHref: (slug: string) => string;
   designerStepSlug: string | null;
-  isCanvasVisible: boolean;
   isImageCropActive: boolean;
   canSelectStainlessGraniteBaseMaterial: boolean;
   openFullscreenPanel: (slug: string) => void;
@@ -19,7 +18,6 @@ type UseDesignerCanvasStepNavigationOptions = {
 export function useDesignerCanvasStepNavigation({
   designerHref,
   designerStepSlug,
-  isCanvasVisible,
   isImageCropActive,
   canSelectStainlessGraniteBaseMaterial,
   openFullscreenPanel,
@@ -34,6 +32,10 @@ export function useDesignerCanvasStepNavigation({
   const handleNavigateToPanel = useCallback(
     async (slug: string) => {
       if (isImageCropActive && slug !== 'select-images') return;
+      if (slug === 'select-product' || slug === 'select-shape') {
+        router.push(designerHref(slug));
+        return;
+      }
       if (fullscreenPanelSlugs.has(slug)) setIsLoadingPanel(true);
 
       if (slug === 'save-design') {
@@ -44,11 +46,6 @@ export function useDesignerCanvasStepNavigation({
         setActivePanel('checkprice');
         return;
       }
-      if (slug === 'select-shape' && isCanvasVisible) {
-        openFullscreenPanel(slug);
-        return;
-      }
-
       if (slug === 'select-material' && canSelectStainlessGraniteBaseMaterial) {
         setEditingObject('base');
         setSelected('base');
@@ -64,7 +61,6 @@ export function useDesignerCanvasStepNavigation({
       canSelectStainlessGraniteBaseMaterial,
       designerHref,
       designerStepSlug,
-      isCanvasVisible,
       isImageCropActive,
       openFullscreenPanel,
       openSaveDesign,

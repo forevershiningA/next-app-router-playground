@@ -27,6 +27,7 @@ export function GuidedQuickNavItems({
     if (!item) return null;
 
     const Icon = item.icon;
+    const iconColour = slug === 'select-shape' ? 'day:stroke-[#000000]' : '';
     const isCurrent = activeSlug === slug;
     const label =
       slug === 'select-material' && productId === '5'
@@ -53,7 +54,7 @@ export function GuidedQuickNavItems({
               : 'text-white/70 hover:bg-white/10 hover:text-white day:text-[#6a6156] day:hover:bg-white day:hover:text-[#1a1714]'
           }`}
         >
-          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <Icon className={`h-4 w-4 shrink-0 ${iconColour}`} aria-hidden="true" />
           <span className="w-full truncate text-[9px] leading-none font-semibold">
             {label}
           </span>
@@ -69,13 +70,13 @@ export function GuidedQuickNavItems({
         data-quick-nav-slug={slug}
         aria-current={isCurrent ? 'step' : undefined}
         title={`Go to ${label}`}
-        className={`group flex h-12 snap-start flex-col items-center justify-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-all ${
+        className={`group flex h-12 snap-start flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[10px] font-semibold transition-all ${
           isCurrent
             ? 'bg-[#c49a45] text-[#121110] shadow-sm day:bg-[#9a742f] day:text-white'
             : 'text-white/60 hover:bg-white/10 hover:text-white day:text-[#6a6156] day:hover:bg-white day:hover:text-[#1a1714]'
         }`}
       >
-        <Icon className="h-5 w-5" aria-hidden="true" />
+        <Icon className={`h-5 w-5 ${iconColour}`} aria-hidden="true" />
         <span className="truncate">{label}</span>
       </button>
     );

@@ -57,6 +57,10 @@ export default function DesignerFullscreenPanelView({
             ? 'Sizing & Base'
             : title;
 
+  const quickNavSlugs = navigation.isImageCropActive
+    ? navigation.guidedQuickNavSlugs.filter((slug) => slug !== 'select-template')
+    : navigation.guidedQuickNavSlugs;
+
   return (
     <div className="day:bg-[#f5f1e8] flex h-full min-h-0 flex-col bg-[#161412]">
       <GuidedDesktopHeader
@@ -65,7 +69,7 @@ export default function DesignerFullscreenPanelView({
         title={title}
         activeFullscreenPanel={activeFullscreenPanel}
         currentSlugFromPathname={navigation.currentSlugFromPathname}
-        guidedQuickNavSlugs={navigation.guidedQuickNavSlugs}
+        guidedQuickNavSlugs={quickNavSlugs}
         productId={productId}
         showBackToListButton={showBackToListButton}
         onBackToMenu={onBackToMenu}
@@ -77,7 +81,7 @@ export default function DesignerFullscreenPanelView({
         panelCount={navigation.navigablePanelSlugs.length}
         title={mobileTitle}
         activeFullscreenPanel={activeFullscreenPanel}
-        guidedQuickNavSlugs={navigation.guidedQuickNavSlugs}
+        guidedQuickNavSlugs={quickNavSlugs}
         productId={productId}
         handleBackToMenu={onBackToMenu}
         toggleTheme={toggleTheme}
