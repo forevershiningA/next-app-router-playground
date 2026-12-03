@@ -22,6 +22,26 @@ export default function ElegantSelection({
 }: ElegantSelectionProps) {
   const lineRef = React.useRef<THREE.LineSegments>(null);
   const groupRef = React.useRef<THREE.Group>(null);
+  const [isDayTheme, setIsDayTheme] = React.useState(
+    () =>
+      typeof document !== 'undefined' &&
+      document.documentElement.dataset.theme === 'day',
+  );
+
+  React.useEffect(() => {
+    const syncTheme = () =>
+      setIsDayTheme(document.documentElement.dataset.theme === 'day');
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const effectiveColor =
+    isDayTheme && color.toLowerCase() === '#ffffff' ? '#8c6927' : color;
 
   // Re-calculate the corner geometry every frame to handle animation/resizing
   useFrame(() => {
@@ -122,9 +142,9 @@ export default function ElegantSelection({
       <lineSegments ref={lineRef}>
         <bufferGeometry />
         <lineBasicMaterial 
-          color={color} 
+          color={effectiveColor} 
           depthTest={false} // Draw on top of everything
-          opacity={0.8} 
+          opacity={isDayTheme ? 0.85 : 0.8} 
           transparent 
           linewidth={1} // Note: WebGL limits line width to 1 on most browsers
         />

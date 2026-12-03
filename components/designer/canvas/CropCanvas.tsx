@@ -394,7 +394,7 @@ function CropCanvasContent({ cropCanvasData }: { cropCanvasData: CropCanvasData 
     <div className={`absolute inset-x-0 top-[112px] ${isBottomSheetCollapsed ? 'bottom-[52px]' : 'bottom-[75dvh]'} flex items-center justify-center bg-[#0c0b0a] day:bg-[#ece7de] md:top-0 md:bottom-0`}>
       <div className="h-full w-full max-w-6xl p-3 md:max-h-[90vh] md:p-8">
         {/* Interactive Crop Preview */}
-        <div className="relative w-full h-full bg-[#161412] day:bg-[#ded7ca] rounded-2xl border border-white/10 day:border-[#dfd7ca] shadow-2xl overflow-hidden" ref={previewRef}>
+        <div className="relative w-full h-full bg-[#161412] day:bg-[#1e1b18] rounded-2xl border border-white/10 day:border-[#dfd7ca] shadow-2xl overflow-hidden" ref={previewRef}>
           {/* Uploaded Image */}
           <Image
             src={uploadedImage}
@@ -410,7 +410,7 @@ function CropCanvasContent({ cropCanvasData }: { cropCanvasData: CropCanvasData 
             unoptimized
           />
           
-          {/* Semi-Transparent Mask Overlay */}
+          {/* Darkened outside scrim with clear true-color cutout inside mask */}
           {previewSize.width > 0 && previewSize.height > 0 && cropPx.width > 0 && cropPx.height > 0 && (
             <svg
               className="absolute inset-0 pointer-events-none"
@@ -420,29 +420,34 @@ function CropCanvasContent({ cropCanvasData }: { cropCanvasData: CropCanvasData 
               preserveAspectRatio="none"
             >
               <defs>
-                <mask id={`crop-mask-${selectedMask || 'default'}`}>
-                  <rect width={maskRectWidth} height={maskRectHeight} fill="black" />
-                  <image
-                    href={getMaskUrl(selectedMask || '') || ''}
-                    x="0"
-                    y="0"
-                    width={maskImageWidth}
-                    height={maskImageHeight}
-                    preserveAspectRatio="xMidYMid meet"
-                    style={{ filter: 'invert(1)' }}
+                <mask
+                  id={`crop-scrim-${selectedMask || 'default'}`}
+                  maskUnits="userSpaceOnUse"
+                >
+                  <rect
+                    width={Math.max(previewSize.width, 1)}
+                    height={Math.max(previewSize.height, 1)}
+                    fill="white"
                   />
+                  <g transform={`translate(${maskFit.drawX}, ${maskFit.drawY}) scale(${maskFit.scale})`}>
+                    <image
+                      href={getMaskUrl(selectedMask || '') || ''}
+                      x="0"
+                      y="0"
+                      width={maskImageWidth}
+                      height={maskImageHeight}
+                      preserveAspectRatio="xMidYMid meet"
+                    />
+                  </g>
                 </mask>
               </defs>
 
-              <g transform={`translate(${maskFit.drawX}, ${maskFit.drawY}) scale(${maskFit.scale})`}>
-                <rect
-                  width={maskRectWidth}
-                  height={maskRectHeight}
-                  fill="rgba(34, 197, 94, 0.38)"
-                  mask={`url(#crop-mask-${selectedMask || 'default'})`}
-                />
-              </g>
-
+              <rect
+                width={Math.max(previewSize.width, 1)}
+                height={Math.max(previewSize.height, 1)}
+                fill="rgba(14, 12, 10, 0.56)"
+                mask={`url(#crop-scrim-${selectedMask || 'default'})`}
+              />
             </svg>
           )}
 

@@ -103,6 +103,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
   const pathname = usePathname();
   const requestedShapeId = useSearchParams().get('shapeId');
   const setShapeUrl = useHeadstoneStore((s) => s.setShapeUrl);
+  const currentShapeUrl = useHeadstoneStore((s) => s.shapeUrl);
   const setHeadstoneMaterialUrl = useHeadstoneStore((s) => s.setHeadstoneMaterialUrl);
   const setBaseMaterialUrl = useHeadstoneStore((s) => s.setBaseMaterialUrl);
   const setBorderName = useHeadstoneStore((s) => s.setBorderName);
@@ -537,7 +538,6 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
       {/* Studio Header Section */}
       <DesignerGalleryHeader title="Select Your Shape"
         productName={productName}
-        fallbackProduct={fallbackProduct}
         description={
           isTraditionalShapesOnly
             ? `Choose from the first 11 traditional shapes available for this${
@@ -547,14 +547,14 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
                     ? ' mini'
                     : ' stainless steel'
               } headstone.`
-            : 'Choose the outline for your memorial. You can adjust its dimensions and select a base in the next step, or upload a custom SVG shape.'
+            : 'Choose the outline for your memorial. You can adjust its dimensions and base next, or upload a custom SVG.'
         }
       />
 
       {/* Category Filter Bar */}
       {canUseShapeCategoryFilters && (
         <div className="sticky top-0 z-20 border-b border-white/10 bg-[#121110]/95 backdrop-blur-md day:border-[#dfd7ca] day:bg-[#f7f4ee]/95">
-          <div className="relative mx-auto max-w-7xl px-4 py-2.5 md:px-6 md:py-3.5 lg:px-8">
+          <div className="relative mx-auto max-w-7xl px-4 py-2 md:px-6 md:py-2.5 lg:px-8">
             <div className="-mx-4 flex snap-x items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
               <button
                 onClick={() => setSelectedCategory('all')}
@@ -611,19 +611,13 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
       )}
 
       {/* Shapes Grid Section */}
-      <div className="mx-auto max-w-7xl px-4 pt-6 pb-20 md:px-6 md:pt-8 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-4 pb-20 md:px-6 md:pt-5 lg:px-8">
         {selectedCategory !== 'custom' && (
-          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between md:mb-8">
-            <div>
-              <h2 className="font-serif text-2xl font-normal tracking-tight text-white day:text-[#1a1714] md:text-3xl">
-                {resultsHeading}
-              </h2>
-              <p className="mt-1 text-xs text-white/65 day:text-[#6a6156] md:text-sm">
-                Choose the outline now. You can adjust its dimensions and select
-                a base in the next step.
-              </p>
-            </div>
-            <label className="relative block w-full sm:max-w-xs md:max-w-sm">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between md:mb-5">
+            <h2 className="font-serif text-xl font-normal tracking-tight text-white day:text-[#1a1714] md:text-2xl">
+              {resultsHeading}
+            </h2>
+            <label className="relative block w-full sm:max-w-xs">
               <span className="sr-only">Search shapes by name</span>
               <MagnifyingGlassIcon
                 className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/45 day:text-[#756c62]"
@@ -634,7 +628,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
                 value={shapeQuery}
                 onChange={(event) => setShapeQuery(event.target.value)}
                 placeholder="Search shapes…"
-                className="h-10 w-full rounded-full border border-white/15 bg-white/[0.04] pr-4 pl-10 text-xs text-white outline-none placeholder:text-white/45 focus:border-[#c49a45] focus:ring-2 focus:ring-[#c49a45]/20 day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:placeholder:text-[#8a8175] day:focus:border-[#9a742f] md:text-sm"
+                className="h-9 w-full rounded-full border border-white/15 bg-white/[0.04] pr-4 pl-10 text-xs text-white outline-none placeholder:text-white/45 focus:border-[#c49a45] focus:ring-2 focus:ring-[#c49a45]/20 day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:placeholder:text-[#8a8175] day:focus:border-[#9a742f] md:text-sm"
               />
             </label>
           </div>
@@ -720,9 +714,13 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 items-stretch gap-3.5 sm:grid-cols-3 md:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid grid-cols-2 items-stretch gap-3.5 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
               {filteredShapes.map((shape) => {
-                const isSelected = selectedShapeId === shape.id;
+                const isSelected =
+                  selectedShapeId === shape.id ||
+                  (!selectedShapeId &&
+                    Boolean(currentShapeUrl) &&
+                    currentShapeUrl.endsWith(`/${shape.image}`));
                 // Plaque shapes (ovals and circle) are in /shapes/masks/, others in /shapes/headstones/
                 const plaqueShapes = [
                   'oval_horizontal.svg',
@@ -736,10 +734,10 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
                 return (
                   <article
                     key={shape.id}
-                    className={`group relative flex h-full flex-col overflow-hidden rounded-xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transform-none ${
+                    className={`group relative flex h-full flex-col overflow-hidden rounded-xl border transition-all duration-250 hover:-translate-y-0.5 motion-reduce:transform-none ${
                       isSelected
-                        ? 'border-[#c49a45] bg-[#161412] shadow-[0_12px_28px_rgba(196,154,69,0.22)] ring-2 ring-[#c49a45] day:border-[#9a742f] day:bg-white day:shadow-[0_14px_34px_rgba(154,116,47,0.18)] day:ring-2 day:ring-[#9a742f]'
-                        : 'border-white/10 bg-[#161412] hover:border-[#c49a45]/70 day:border-[#dfd7ca] day:bg-white day:shadow-[0_8px_24px_rgba(40,30,20,0.06)] day:hover:border-[#9a742f] day:hover:shadow-[0_14px_34px_rgba(40,30,20,0.12)]'
+                        ? 'border-[#c49a45] bg-[#161412] ring-1 ring-[#c49a45] day:border-[#9a742f] day:bg-white day:shadow-[0_8px_20px_rgba(154,116,47,0.14)] day:ring-1 day:ring-[#9a742f]'
+                        : 'border-white/10 bg-[#161412] hover:border-[#c49a45]/70 hover:shadow-lg day:border-[#dfd7ca] day:bg-white day:hover:border-[#9a742f] day:hover:shadow-[0_10px_24px_rgba(40,30,20,0.09)]'
                     }`}
                   >
                     <button
@@ -749,19 +747,19 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
                       className="flex w-full flex-1 cursor-pointer flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9a742f]"
                     >
                       <div
-                        className={`relative aspect-[4/3] w-full overflow-hidden p-4 md:aspect-square md:p-6 ${
+                        className={`relative aspect-[4/3] w-full overflow-hidden ${
                           useBlackShapePreview
-                            ? 'border-b border-[#ded7ca] bg-gradient-to-b from-[#f5f1e8] to-[#e8e2d5] day:border-[#ebe4d8]'
-                            : 'border-b border-white/8 bg-gradient-to-b from-[#1c1a17] to-[#141210] day:border-[#ebe4d8] day:from-[#f8f5ee] day:to-[#ede6d8]'
+                            ? 'bg-gradient-to-b from-[#f6f2e9] to-[#ece5d7]'
+                            : 'bg-gradient-to-b from-[#1c1a17] to-[#141210] day:from-[#f7f4ec] day:to-[#eee7d8]'
                         }`}
                       >
                         {isSelected && (
                           <span
-                            className="absolute top-3 right-3 z-10 flex size-7 items-center justify-center rounded-full bg-[#c49a45] text-[#121110] shadow-sm day:bg-[#9a742f] day:text-white"
+                            className="absolute top-2.5 right-2.5 z-10 flex size-6 items-center justify-center rounded-full bg-[#c49a45] text-[#121110] shadow-sm day:bg-[#9a742f] day:text-white"
                             aria-label="Selected shape"
                           >
                             <CheckIcon
-                              className="size-4 stroke-[2.5]"
+                              className="size-3.5 stroke-[2.5]"
                               aria-hidden="true"
                             />
                           </span>
@@ -770,17 +768,17 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
                           src={shapeUrl}
                           alt={shape.name}
                           fill
-                          className={`object-contain p-4 brightness-0 transition-transform duration-500 ease-out will-change-transform group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:p-6 ${
+                          className={`object-contain p-5 brightness-0 transition-transform duration-500 ease-out will-change-transform group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 md:p-6 ${
                             useBlackShapePreview
-                              ? 'opacity-100 drop-shadow-[0_7px_6px_rgba(42,33,24,0.24)]'
-                              : 'day:invert-0 day:drop-shadow-[0_4px_4px_rgba(42,33,24,0.14)] drop-shadow-[0_8px_6px_rgba(0,0,0,0.55)] invert-[68%]'
+                              ? 'opacity-[0.86] drop-shadow-[0_8px_10px_rgba(30,24,18,0.18)]'
+                              : 'day:invert-0 day:opacity-[0.86] day:drop-shadow-[0_6px_8px_rgba(30,24,18,0.14)] drop-shadow-[0_8px_6px_rgba(0,0,0,0.55)] invert-[68%]'
                           }`}
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                         />
                       </div>
 
-                      <div className="flex flex-1 flex-col justify-center p-3.5 md:p-4">
-                        <h3 className="text-center font-serif text-base leading-snug font-normal text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f] md:text-lg">
+                      <div className="flex flex-1 flex-col justify-center px-3 py-2.5 md:py-3">
+                        <h3 className="text-center font-serif text-sm leading-snug font-normal text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f] md:text-base">
                           {shape.name}
                         </h3>
                       </div>

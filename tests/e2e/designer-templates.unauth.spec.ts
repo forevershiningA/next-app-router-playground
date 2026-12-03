@@ -7,11 +7,13 @@ test('shows three YAG steel plaque renders and applies the dedication template',
   const gallery = page.getByRole('main');
   await expect(gallery.getByRole('button')).toHaveText([
     /Blank/,
-    'Memorial Plaque',
-    'Dedication Plaque',
+    /Memorial Plaque/,
+    /Dedication Plaque/,
+    /Companion Plaque/,
+    /Dove & Floral/,
   ]);
   const previews = gallery.locator('img[src*="yag-plaque-"]');
-  await expect(previews).toHaveCount(3);
+  await expect(previews).toHaveCount(5);
   for (const preview of await previews.all()) {
     await preview.scrollIntoViewIfNeeded();
     await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
@@ -47,7 +49,7 @@ test('applies a template, opens its photo slot and starts a blank design', async
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(templates.getByRole('button').first()).toHaveAccessibleName('Blank');
   const previews = templates.locator('img');
-  await expect(previews).toHaveCount(4);
+  await expect(previews).toHaveCount(6);
   await expect
     .poll(() =>
       previews.evaluateAll(
@@ -60,7 +62,7 @@ test('applies a template, opens its photo slot and starts a blank design', async
           ).length,
       ),
     )
-    .toBe(4);
+    .toBe(6);
   await templates
     .getByRole('button', { name: 'Two People', exact: true })
     .click();
@@ -132,11 +134,14 @@ for (const [product, previewName] of [
 
     const gallery = page.getByRole('main');
     const cards = gallery.getByRole('button');
+    const isLaser = product.startsWith('laser-');
     await expect(cards).toHaveText([
       /Blank/,
       /One Person/,
       /Two People/,
       /Family Memorial/,
+      /Photo Tribute/,
+      isLaser ? /Dove & Botanical/ : /Dove & Roses/,
     ]);
     for (const card of await cards.all()) {
       const preview = card.locator('img');
@@ -177,11 +182,13 @@ for (const [product, previewPrefix] of [
     const gallery = page.getByRole('main');
     await expect(gallery.getByRole('button')).toHaveText([
       /Blank/,
-      'Memorial Plaque',
-      'Dedication Plaque',
-      'Photo Plaque',
+      /Memorial Plaque/,
+      /Dedication Plaque/,
+      /Photo Plaque/,
+      /Companion Plaque/,
+      /Dove & Floral/,
     ]);
-    await expect(gallery.locator(`img[src*="${previewPrefix}"]`)).toHaveCount(4);
+    await expect(gallery.locator(`img[src*="${previewPrefix}"]`)).toHaveCount(6);
     const photoPlaque = gallery.getByRole('button', { name: 'Photo Plaque', exact: true });
     await photoPlaque.scrollIntoViewIfNeeded();
     await expect.poll(() => photoPlaque.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);

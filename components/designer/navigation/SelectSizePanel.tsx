@@ -196,7 +196,7 @@ export default function SelectSizePanel({
   };
 
   const dimensionCardClass =
-    'rounded-xl border border-white/10 bg-white/[0.02] p-3 transition-colors day:border-[#dfd7ca] day:bg-white/70 day:shadow-[0_2px_8px_rgba(40,30,20,0.04)] md:min-h-0 md:p-3.5';
+    'p-2.5 transition-colors md:min-h-0 md:p-3';
   const dimensionHeaderClass =
     'flex min-h-8 items-center justify-between gap-2';
   const dimensionLabelClass =
@@ -206,10 +206,10 @@ export default function SelectSizePanel({
   const numberInputBaseClass =
     'h-8 w-18 rounded-lg border bg-white/[0.04] px-2 text-right font-sans text-sm font-semibold text-white transition-colors focus:ring-2 focus:ring-[#c49a45]/20 focus:outline-none day:bg-white day:text-[#1a1714] day:border-[#dfd7ca] day:focus:border-[#9a742f] day:focus:ring-[#9a742f]/20 day:shadow-sm';
   const rangeInputClass =
-    'fs-range h-1.5 w-full cursor-pointer appearance-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--designer-focus)] [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#161412] [&::-moz-range-thumb]:bg-[#c49a45] [&::-moz-range-thumb]:shadow-md [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#161412] [&::-webkit-slider-thumb]:bg-[#c49a45] [&::-webkit-slider-thumb]:shadow-md day:[&::-webkit-slider-thumb]:border-white day:[&::-webkit-slider-thumb]:bg-[#9a742f] day:[&::-moz-range-thumb]:border-white day:[&::-moz-range-thumb]:bg-[#9a742f]';
-  const rangeBlockClass = 'relative mt-2 h-[31px]';
+    'fs-range h-1.5 w-full cursor-pointer appearance-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--designer-focus)] [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#161412] [&::-moz-range-thumb]:bg-[#c49a45] [&::-moz-range-thumb]:shadow-md [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#161412] [&::-webkit-slider-thumb]:bg-[#c49a45] [&::-webkit-slider-thumb]:shadow-md day:[&::-webkit-slider-thumb]:border-white day:[&::-webkit-slider-thumb]:bg-[#9a742f] day:[&::-moz-range-thumb]:border-white day:[&::-moz-range-thumb]:bg-[#9a742f]';
+  const rangeBlockClass = 'relative mt-1.5 h-[28px]';
   const rangeBoundsClass =
-    'mt-1.5 flex h-4 w-full justify-between font-sans text-[11px] font-medium tabular-nums text-white/50 day:text-[#786e61]';
+    'mt-1 flex h-3.5 w-full justify-between font-sans text-[10px] font-medium tabular-nums text-white/50 day:text-[#786e61]';
   // Which dimension controls exist for the current editing target. Width and
   // Height always exist; the third (depth) is Thickness or Length depending on
   // the target.
@@ -242,7 +242,7 @@ export default function SelectSizePanel({
   return (
     <div
       data-testid="designer-size-panel"
-      className={`fs-size-panel flex flex-col rounded-lg p-3 shadow-xl backdrop-blur-sm md:gap-2 md:p-3 ${isSizeAdjustmentCompact ? 'gap-1.5' : 'gap-2'} ${extraClassName}`}
+      className={`fs-size-panel flex flex-col rounded-xl p-2.5 md:gap-2.5 md:p-2.5 ${isSizeAdjustmentCompact ? 'gap-1.5' : 'gap-2'} ${extraClassName}`}
     >
       <SizeTargetSelector
         isFullMonument={isFullMonument}
@@ -270,6 +270,7 @@ export default function SelectSizePanel({
       {catalog?.product?.id === '32' &&
       editingObject === 'headstone' &&
       fixedSizes.length > 0 ? (
+        <div className="rounded-xl border border-white/10 bg-[#161412] shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)]">
         <FixedPlaqueSizeControl
           sizes={fixedSizes}
           widthMm={widthMm}
@@ -287,8 +288,9 @@ export default function SelectSizePanel({
           rangeBoundsClass={rangeBoundsClass}
           compactSizeRangeProps={compactSizeRangeProps}
         />
+        </div>
       ) : (
-        <>
+        <div className="rounded-xl border border-white/10 bg-[#161412] shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)]">
           {/* Mobile: pick a single dimension to edit (keeps the sheet short so
                 the product stays visible). Desktop shows all cards at once. */}
           {!isSizeAdjustmentCompact && (
@@ -318,6 +320,7 @@ export default function SelectSizePanel({
               </div>
             </div>
           )}
+          <div className="divide-y divide-white/10 day:divide-[#eee7da]">
           <DimensionRangeCard
             label="Width"
             valueMm={currentWidthMm}
@@ -360,8 +363,6 @@ export default function SelectSizePanel({
             compactSizeRangeProps={compactSizeRangeProps}
             disabled={editingObject === 'base' && !showBase}
           />
-        </>
-      )}
 
       {editingObject === 'headstone' && !isPlaque && (
         <DimensionRangeCard
@@ -450,6 +451,9 @@ export default function SelectSizePanel({
             showInvalidState={false}
           />
         )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

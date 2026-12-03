@@ -160,26 +160,33 @@ export default function SelectMotifsPanel({
   };
 
   const sectionCardClass =
-    'rounded-xl border border-white/10 bg-[#161412] p-3 shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)] md:p-3.5';
+    'rounded-xl border border-white/10 bg-[#161412] p-2.5 shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)] md:p-3';
   const controlButtonClass =
     'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-white transition-all hover:border-[#c49a45] hover:bg-[#c49a45]/15 hover:text-[#f0d89f] disabled:cursor-not-allowed disabled:opacity-30 day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:hover:border-[#9a742f] day:hover:bg-[#9a742f]/10 day:hover:text-[#9a742f] day:shadow-sm';
   const numberInputClass =
     'h-8 w-16 rounded-lg border border-white/10 bg-white/[0.04] px-2 text-center font-sans text-sm font-semibold tabular-nums text-white transition-colors focus:border-[#c49a45] focus:ring-2 focus:ring-[#c49a45]/20 focus:outline-none day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:focus:border-[#9a742f] day:shadow-sm';
   const rangeInputClass =
-    'fs-range h-1.5 w-full cursor-pointer appearance-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--designer-focus)] [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#161412] [&::-moz-range-thumb]:bg-[#c49a45] [&::-moz-range-thumb]:shadow-md [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#161412] [&::-webkit-slider-thumb]:bg-[#c49a45] [&::-webkit-slider-thumb]:shadow-md day:[&::-webkit-slider-thumb]:border-white day:[&::-webkit-slider-thumb]:bg-[#9a742f] day:[&::-moz-range-thumb]:border-white day:[&::-moz-range-thumb]:bg-[#9a742f]';
+    'fs-range h-1.5 w-full cursor-pointer appearance-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--designer-focus)] [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#161412] [&::-moz-range-thumb]:bg-[#c49a45] [&::-moz-range-thumb]:shadow-md [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#161412] [&::-webkit-slider-thumb]:bg-[#c49a45] [&::-webkit-slider-thumb]:shadow-md day:[&::-webkit-slider-thumb]:border-white day:[&::-webkit-slider-thumb]:bg-[#9a742f] day:[&::-moz-range-thumb]:border-white day:[&::-moz-range-thumb]:bg-[#9a742f]';
   const rangeBoundsClass =
-    'mt-1.5 flex w-full justify-between font-sans text-[11px] font-medium tabular-nums text-white/50 day:text-[#786e61]';
+    'mt-1 flex w-full justify-between font-sans text-[10px] font-medium tabular-nums text-white/50 day:text-[#786e61]';
 
   return (
-    <div ref={panelRef} data-testid="designer-motifs-panel" className="flex min-h-0 flex-col gap-2 md:gap-3">
+    <div ref={panelRef} data-testid="designer-motifs-panel" className="flex min-h-0 flex-col gap-2 md:gap-2.5">
       {hasActiveMotif && (
         <>
-          <div className="flex items-center justify-between gap-2">
-            <p className="min-w-0 font-serif text-base text-white day:text-[#1a1714] md:text-lg">
-              {motifPriceModel?.priceModel.name ?? motifPriceModel?.name ?? 'Motif'}
+          <div className="flex items-center justify-between gap-2 px-1">
+            <p className="min-w-0 font-serif text-base text-white day:text-[#1a1714]">
+              Motif
             </p>
-            <DesignerOptionButton selected={false} aria-label="Browse motifs" title="Browse motifs" onClick={() => selectMotif(null)} className="grid size-11 place-items-center p-0">
-              <SquaresPlusIcon className="size-5" aria-hidden="true" />
+            <DesignerOptionButton
+              selected={false}
+              aria-label="Browse motifs"
+              title="Browse motifs"
+              onClick={() => selectMotif(null)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold"
+            >
+              <SquaresPlusIcon className="size-4 shrink-0" aria-hidden="true" />
+              <span>Catalog</span>
             </DesignerOptionButton>
           </div>
           {showMotifColorControls && (
@@ -197,14 +204,14 @@ export default function SelectMotifsPanel({
                 </span>
               </div>
               {isEngraved && (
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
                     onClick={() =>
                       selectedMotifId &&
                       setMotifColor(selectedMotifId, '#c99d44')
                     }
-                    className={`flex items-center gap-2.5 rounded-lg border p-2 text-left transition-all ${
+                    className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition-all ${
                       activeMotif?.color?.toLowerCase() === '#c99d44'
                         ? 'border-[#c49a45] bg-[#c49a45]/15 shadow-xs day:border-[#9a742f] day:bg-[#9a742f]/10'
                         : 'border-white/10 bg-white/[0.04] hover:border-white/20 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:hover:border-[#c5b9a8]'
@@ -240,7 +247,7 @@ export default function SelectMotifsPanel({
                       selectedMotifId &&
                       setMotifColor(selectedMotifId, '#eeeeee')
                     }
-                    className={`flex items-center gap-2.5 rounded-lg border p-2 text-left transition-all ${
+                    className={`flex items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition-all ${
                       activeMotif?.color?.toLowerCase() === '#eeeeee'
                         ? 'border-[#c49a45] bg-[#c49a45]/15 shadow-xs day:border-[#9a742f] day:bg-[#9a742f]/10'
                         : 'border-white/10 bg-white/[0.04] hover:border-white/20 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:hover:border-[#c5b9a8]'
@@ -272,7 +279,7 @@ export default function SelectMotifsPanel({
                   </button>
                 </div>
               )}
-              <div className="mt-2.5 grid grid-cols-7 gap-2 place-items-center">
+              <div className="mt-2 grid grid-cols-8 gap-1.5 place-items-center">
                 {data.colors.map((color) => {
                   const isSelected =
                     activeMotif?.color?.toLowerCase() ===
@@ -281,7 +288,7 @@ export default function SelectMotifsPanel({
                     <button
                       key={color.id}
                       type="button"
-                      className={`relative flex h-7 w-7 items-center justify-center rounded-full border transition-all hover:scale-105 ${
+                      className={`relative flex h-6 w-6 items-center justify-center rounded-full border transition-all hover:scale-105 ${
                         isSelected
                           ? 'border-[#c49a45] shadow-sm ring-2 ring-[#c49a45]/70 day:border-[#9a742f] day:ring-[#9a742f]/70'
                           : 'border-white/20 day:border-[#cfc6b8]'
@@ -422,7 +429,7 @@ export default function SelectMotifsPanel({
                 </span>
               </div>
             </div>
-            <div className="relative mt-3">
+            <div className="relative mt-1.5">
               <DesignerRangeInput
                 type="range"
                 min={minHeight}
@@ -448,7 +455,7 @@ export default function SelectMotifsPanel({
                 </span>
               </div>
             </div>
-            <div className="mt-3 border-t border-white/10 pt-3 day:border-[#dfd7ca]">
+            <div className="mt-2 border-t border-white/10 pt-2 day:border-[#eee7da]">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-serif text-sm font-normal text-white day:text-[#1a1714]">
                   Rotation
@@ -563,7 +570,7 @@ export default function SelectMotifsPanel({
                 </div>
               </div>
 
-              <div className="relative mt-3">
+              <div className="relative mt-1.5">
                 <DesignerRangeInput
                   type="range"
                   min={-180}
@@ -586,7 +593,7 @@ export default function SelectMotifsPanel({
                 </div>
               </div>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
               <DesignerOptionButton
                 selected={Boolean(activeOffset.flipX)}
                 onClick={() => setMotifOffset(activeMotif.id, { flipX: !activeOffset.flipX })}

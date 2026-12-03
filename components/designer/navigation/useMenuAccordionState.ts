@@ -35,6 +35,19 @@ export function useMenuAccordionState(
   }, [activeGroupIndex]);
 
   useEffect(() => {
+    const onOpenGroup = (event: Event) => {
+      const groupIndex = (event as CustomEvent<number>).detail;
+      if (typeof groupIndex === 'number' && groupIndex >= 0 && groupIndex < menuGroups.length) {
+        setOpenGroup(groupIndex);
+      }
+    };
+    window.addEventListener('designer:open-menu-group', onOpenGroup);
+    return () => {
+      window.removeEventListener('designer:open-menu-group', onOpenGroup);
+    };
+  }, []);
+
+  useEffect(() => {
     const activeSection = designerStepSlug ?? '';
     if (activeSection) {
       setExpandedSections((previous) => {

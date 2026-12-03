@@ -126,10 +126,13 @@ test('mobile motif editor groups size and rotation above the actions and motif l
   expect(dimensionsBox!.y + dimensionsBox!.height).toBeLessThan(duplicateBox!.y);
   expect(duplicateBox!.y).toBeLessThan(motifsBox!.y);
 
+  const initialMotifCount = await motifs.getByRole('button').count();
   await duplicate.click();
-  await expect(motifs.getByRole('button', { name: 'Edit motif 2' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    motifs.getByRole('button', { name: `Edit motif ${initialMotifCount + 1}` }),
+  ).toHaveAttribute('aria-pressed', 'true');
   await panel.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(motifs.getByRole('button')).toHaveCount(1);
+  await expect(motifs.getByRole('button')).toHaveCount(initialMotifCount);
   await motifs.getByRole('button', { name: 'Edit motif 1' }).click();
   await panel.getByRole('button', { name: 'Browse motifs' }).click();
   await expect(dimensions).toBeHidden();

@@ -27,17 +27,23 @@ export function useGuidedNavigation({
     () => getGuidedStepSlugs(shouldHideMaterialStep),
     [shouldHideMaterialStep],
   );
+  const supportsAdditionsShortcut =
+    productId === '124' ||
+    productId === '100' ||
+    productId === '101' ||
+    productId === '103';
   const guidedQuickNavSlugs = useMemo(
     () => [
       ...navigablePanelSlugs,
       'select-size',
       'inscriptions',
       'select-motifs',
+      ...(supportsAdditionsShortcut ? ['select-additions'] : []),
       'select-images',
       'check-price',
       'save-design',
     ],
-    [navigablePanelSlugs],
+    [navigablePanelSlugs, supportsAdditionsShortcut],
   );
 
   const currentSlugFromPathname = designerStepSlug ?? '';

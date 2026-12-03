@@ -943,8 +943,8 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
           className="hidden"
         />
 
-        <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 flex-1 font-serif text-base text-white day:text-[#1a1714] md:text-lg">
+        <div className="flex items-center justify-between gap-1.5 px-1">
+          <p className="min-w-0 flex-1 truncate font-serif text-base text-white day:text-[#1a1714]">
             {selectedImage.typeName}
           </p>
           <DesignerOptionButton
@@ -955,18 +955,20 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
               setUpdatingImageId(selectedImageId);
               updateFileInputRef.current?.click();
             }}
-            className="grid size-11 place-items-center p-0"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold"
           >
-            <ArrowUpTrayIcon className="size-5" aria-hidden="true" />
+            <ArrowUpTrayIcon className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>Replace</span>
           </DesignerOptionButton>
           <DesignerOptionButton
             selected={false}
             aria-label="Browse images"
             title="Browse images"
             onClick={browseImages}
-            className="grid size-11 place-items-center p-0"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold"
           >
-            <SquaresPlusIcon className="size-5" aria-hidden="true" />
+            <SquaresPlusIcon className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>Types</span>
           </DesignerOptionButton>
         </div>
 
@@ -1527,7 +1529,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
                       <div className="mb-2 font-sans text-xs font-semibold tracking-wider text-[#c49a45] uppercase day:text-[#9a742f]">
                         Step 1 · Mask
                       </div>
-                      <div className="grid grid-cols-5 gap-1.5">
+                      <div className={`grid gap-1.5 ${isGraniteImage ? 'grid-cols-5' : 'grid-cols-4'}`}>
                         {MASK_OPTIONS.filter((mask) =>
                           isGraniteImage
                             ? true
@@ -1607,7 +1609,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
                     </div>
 
                     {/* Size Slider - controls mask height */}
-                    <div className="rounded-lg border border-white/10 bg-white/[0.04] p-3 day:border-[#dfd7ca] day:bg-[#f7f4ee]">
+                    <div className="pt-0.5">
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-serif text-sm font-normal text-white day:text-[#1a1714]">
                           Size
@@ -1761,7 +1763,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
                     </div>
 
                     {/* Rotation (always available) */}
-                    <div className="mt-2.5 rounded-lg border border-white/10 bg-white/[0.04] p-3 day:border-[#dfd7ca] day:bg-[#f7f4ee]">
+                    <div className="mt-3 border-t border-white/10 pt-3 day:border-[#eee7da]">
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-serif text-sm font-normal text-white day:text-[#1a1714]">
                           Rotation
@@ -1823,7 +1825,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
                     <button
                       onClick={handleCropImage}
                       disabled={isCropping}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c49a45] px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wider text-[#121110] shadow-md transition-all hover:bg-[#d5ad55] day:bg-[#9a742f] day:text-white day:hover:bg-[#856325] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c49a45] px-4 py-2.5 font-sans text-sm font-semibold text-[#121110] shadow-sm transition-all hover:bg-[#d5ad55] day:bg-[#9a742f] day:text-white day:hover:bg-[#856325] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isCropping ? (
                         <>
@@ -1875,7 +1877,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
                         resetCropState();
                         setUpdatingImageId(null);
                       }}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-950/20 px-3 py-2.5 font-sans text-xs font-medium uppercase tracking-wider text-red-300 transition-colors hover:bg-red-900/30 day:border-red-200 day:bg-red-50 day:text-red-700"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-950/20 px-3 py-2 font-sans text-sm font-medium text-red-300 transition-colors hover:bg-red-900/30 day:border-red-200 day:bg-red-50 day:text-red-700"
                     >
                       <svg
                         className="h-4 w-4"

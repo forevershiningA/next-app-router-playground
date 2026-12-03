@@ -99,6 +99,7 @@ export const guidedQuickNavLabels: Record<string, string> = {
   'select-size': 'Size',
   inscriptions: 'Inscriptions',
   'select-motifs': 'Motifs',
+  'select-additions': 'Additions',
   'select-images': 'Images',
   'check-price': 'Check Price',
   'save-design': 'Save Design',

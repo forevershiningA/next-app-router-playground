@@ -104,7 +104,7 @@ export default function AdditionSelector({ additions }: Props) {
       </div>
 
       <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto pr-1">
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5 pt-1 pb-24">
           {filteredAdditions.map((addition) => {
             const instanceId = findInstanceId(addition.id);
             const isSelected = Boolean(instanceId);
@@ -134,7 +134,7 @@ export default function AdditionSelector({ additions }: Props) {
                     : 'border-white/10 bg-[#161412] hover:-translate-y-0.5 hover:border-[#c49a45]/50 hover:bg-white/[0.03] day:border-[#dfd7ca] day:bg-white day:shadow-xs day:hover:border-[#9a742f]'
                 }`}
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-white/10 bg-[#0c0b0a] day:border-[#dfd7ca] day:bg-[#f4efe6]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-white/10 bg-[#0c0b0a] day:border-[#eee7da] day:bg-white">
                   <Image
                     src={imagePath}
                     alt={displayName}
@@ -159,7 +159,7 @@ export default function AdditionSelector({ additions }: Props) {
                       </span>
                     )}
                   </div>
-                  <span className="block border-t border-white/5 pt-1.5 font-sans text-[11px] font-semibold uppercase tracking-wider text-[#c49a45] day:border-[#dfd7ca]/50 day:text-[#9a742f]">
+                  <span className="block border-t border-white/5 pt-1.5 font-sans text-xs font-semibold text-[#c49a45] day:border-[#eee7da] day:text-[#9a742f]">
                     {isSelected ? '✓ Added · Remove' : 'Add →'}
                   </span>
                 </div>

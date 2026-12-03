@@ -33,7 +33,8 @@ const laserPreviewPrefixes = {
   '100': 'laser-monument',
 } as const;
 type LaserPreviewPrefix = (typeof laserPreviewPrefixes)[keyof typeof laserPreviewPrefixes];
-type PlaquePreview = 'memorial' | 'dedication' | 'photo';
+type HeadstonePreview = 'one-person' | 'two-people' | 'family' | 'photo' | 'floral';
+type PlaquePreview = 'memorial' | 'dedication' | 'photo' | 'companion' | 'floral';
 const plaquePreviewPrefixes = {
   '5': 'bronze',
   '30': 'granite-plaque',
@@ -49,7 +50,14 @@ type DesignTemplate = {
   lines: Placement[];
   photos: Point[];
   motif: Point;
-  artwork?: { path: string; point: Point; size: number; color: string }[];
+  artwork?: {
+    path: string;
+    point: Point;
+    size: number;
+    color: string;
+    flipX?: boolean;
+    rotationZ?: number;
+  }[];
   lettering?: {
     font: string;
     color: string;
@@ -57,10 +65,7 @@ type DesignTemplate = {
   };
   sampleText?: Partial<Record<Field, string>>;
   preview?:
-    | 'traditional-one-person'
-    | 'traditional-two-people'
-    | 'traditional-family'
-    | `${LaserPreviewPrefix | StainlessPreviewPrefix | 'traditional-monument'}-${'one-person' | 'two-people' | 'family'}`
+    | `${'traditional' | 'traditional-monument' | LaserPreviewPrefix | StainlessPreviewPrefix}-${HeadstonePreview}`
     | `${Exclude<PlaquePreviewPrefix, 'yag-plaque'>}-${PlaquePreview}`
     | `yag-plaque-${Exclude<PlaquePreview, 'photo'>}`;
   detail?: string;
@@ -239,48 +244,514 @@ const plaqueTemplates: DesignTemplate[] = [
   { id: 'photo-plaque', name: 'Photo Plaque', ...portrait },
 ];
 
-const headstonePreviewNames: Record<string, 'one-person' | 'two-people' | 'family' | undefined> = {
+const headstonePreviewNames: Record<string, HeadstonePreview | undefined> = {
   'one-person': 'one-person',
   'two-people': 'two-people',
   family: 'family',
+  'photo-tribute': 'photo',
+  'floral-tribute': 'floral',
 };
-
-const traditionalMonumentTemplates: DesignTemplate[] = traditionalTemplates.map((template) => {
-  const preview = headstonePreviewNames[template.id];
-  return { ...template, preview: preview ? `traditional-monument-${preview}` : undefined };
-});
 
 const stainlessTemplateColour = '#25394b';
 
-function getStainlessTemplates(prefix: StainlessPreviewPrefix): DesignTemplate[] {
-  return memorialTemplates.map((template) => {
+function getTraditionalMonumentTemplates(): DesignTemplate[] {
+  return traditionalHeadstoneTemplates.map((template) => {
     const preview = headstonePreviewNames[template.id];
     return {
       ...template,
-      preview: preview ? `${prefix}-${preview}` : undefined,
-      lettering: { font: STAINLESS_DEFAULT_INSCRIPTION_FONT, color: stainlessTemplateColour },
-      artwork: [{ path: motifPath, point: template.motif, size: 0.14, color: stainlessTemplateColour }],
-      sampleText: { name: 'Alex Morgan', secondName: 'Jamie Morgan', family: 'MORGAN' },
+      preview: preview ? `traditional-monument-${preview}` : undefined,
     };
   });
 }
 
+function getStainlessTemplates(prefix: StainlessPreviewPrefix): DesignTemplate[] {
+  return traditionalHeadstoneTemplates.map((template) => {
+    const preview = headstonePreviewNames[template.id];
+    return {
+      ...template,
+      detail: template.detail
+        ?.replace(/Gilded classic/i, 'Brushed steel')
+        .replace(/gold filigree/i, 'cutout filigree')
+        .replace(/carved floral/i, 'cutout floral')
+        .replace(/gold roses/i, 'cutout roses'),
+      preview: preview ? `${prefix}-${preview}` : undefined,
+      lettering: {
+        font: 'Garamond Stencil',
+        color: stainlessTemplateColour,
+        fieldFonts: {
+          tribute: 'Lucida Calligraphy Stencil',
+          epitaph: 'Lucida Calligraphy Stencil',
+        },
+      },
+      artwork: template.artwork?.map((motif) => ({
+        ...motif,
+        color: stainlessTemplateColour,
+      })),
+    };
+  });
+}
+
+const traditionalHeadstoneTemplates: DesignTemplate[] = [
+  {
+    id: 'one-person',
+    name: 'One Person',
+    detail: 'Gilded classic tribute with ornate cross',
+    preview: 'traditional-one-person',
+    lines: [
+      ['tribute', 0, 0.115, 0.062],
+      ['name', 0, 0.005, 0.104],
+      ['dates', 0, -0.105, 0.058],
+      ['epitaph', 0, -0.225, 0.056],
+    ],
+    photos: [],
+    motif: [0, 0.275],
+    artwork: [
+      {
+        path: '/shapes/motifs/cross_001.svg',
+        point: [0, 0.275],
+        size: 0.175,
+        color: '#d8b058',
+      },
+      {
+        path: '/shapes/motifs/1_011_01.svg',
+        point: [0, -0.335],
+        size: 0.058,
+        color: '#d8b058',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#d8b058',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      dates: '1941 – 2024',
+      epitaph: 'Forever in our hearts',
+    },
+  },
+  {
+    id: 'two-people',
+    name: 'Two People',
+    detail: 'Companion layout with gold filigree & rose',
+    preview: 'traditional-two-people',
+    lines: [
+      ['name', -0.245, 0.015, 0.068],
+      ['secondName', 0.245, 0.015, 0.068],
+      ['dates', -0.245, -0.095, 0.05],
+      ['secondDates', 0.245, -0.095, 0.05],
+      ['tribute', 0, 0.275, 0.064],
+      ['epitaph', 0, -0.275, 0.058],
+    ],
+    photos: [
+      [-0.24, 0.15],
+      [0.24, 0.15],
+    ],
+    motif: [0, -0.04],
+    artwork: [
+      {
+        path: '/shapes/motifs/1_011_01.svg',
+        point: [0, 0.175],
+        size: 0.06,
+        color: '#d8b058',
+      },
+      {
+        path: '/shapes/motifs/rose_002.svg',
+        point: [0, -0.04],
+        size: 0.1,
+        color: '#d8b058',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#d8b058',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      secondName: 'Jamie Morgan',
+      dates: '1941 – 2024',
+      secondDates: '1943 – 2025',
+      epitaph: 'Together Forever',
+    },
+  },
+  {
+    id: 'family',
+    name: 'Family Memorial',
+    detail: 'Shared surname with carved floral emblem',
+    preview: 'traditional-family',
+    lines: [
+      ['family', 0, 0.215, 0.124],
+      ['name', 0, 0.055, 0.074],
+      ['dates', 0, -0.025, 0.05],
+      ['secondName', 0, -0.13, 0.074],
+      ['secondDates', 0, -0.21, 0.05],
+    ],
+    photos: [],
+    motif: [0, -0.325],
+    artwork: [
+      {
+        path: '/shapes/motifs/1_011_01.svg',
+        point: [0, 0.34],
+        size: 0.058,
+        color: '#f2f2f2',
+      },
+      {
+        path: '/shapes/motifs/flower_001.svg',
+        point: [0, -0.325],
+        size: 0.14,
+        color: '#f2f2f2',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#f2f2f2',
+    },
+    sampleText: {
+      family: 'MORGAN',
+      name: 'Alex Morgan',
+      secondName: 'Jamie Morgan',
+      dates: '1941 – 2024',
+      secondDates: '1943 – 2025',
+    },
+  },
+  {
+    id: 'photo-tribute',
+    name: 'Photo Tribute',
+    detail: 'Ceramic photo space framed with gold roses',
+    preview: 'traditional-photo',
+    lines: [
+      ['tribute', 0, 0.325, 0.058],
+      ['name', 0, -0.105, 0.096],
+      ['dates', 0, -0.21, 0.058],
+      ['epitaph', 0, -0.315, 0.055],
+    ],
+    photos: [[0, 0.12]],
+    motif: [-0.29, 0.11],
+    artwork: [
+      {
+        path: '/shapes/motifs/flowerrose_02.svg',
+        point: [-0.29, 0.11],
+        size: 0.16,
+        color: '#d8b058',
+        flipX: false,
+      },
+      {
+        path: '/shapes/motifs/flowerrose_02.svg',
+        point: [0.29, 0.11],
+        size: 0.16,
+        color: '#d8b058',
+        flipX: true,
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#d8b058',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      dates: '1941 – 2024',
+      epitaph: 'Always in our hearts',
+    },
+  },
+  {
+    id: 'floral-tribute',
+    name: 'Dove & Roses',
+    detail: 'Peaceful dove framed by long-stem roses',
+    preview: 'traditional-floral',
+    lines: [
+      ['tribute', 0, 0.075, 0.051],
+      ['name', 0, -0.045, 0.088],
+      ['dates', 0, -0.155, 0.052],
+      ['epitaph', 0, -0.275, 0.05],
+    ],
+    photos: [],
+    motif: [0, 0.255],
+    artwork: [
+      {
+        path: '/shapes/motifs/dove_004.svg',
+        point: [0, 0.255],
+        size: 0.165,
+        color: '#f2f2f2',
+      },
+      {
+        path: '/shapes/motifs/flowerrose_01.svg',
+        point: [-0.385, -0.02],
+        size: 0.29,
+        color: '#f2f2f2',
+        flipX: false,
+      },
+      {
+        path: '/shapes/motifs/flowerrose_01.svg',
+        point: [0.385, -0.02],
+        size: 0.29,
+        color: '#f2f2f2',
+        flipX: true,
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#f2f2f2',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      dates: '1941 – 2024',
+      epitaph: 'Forever in our hearts',
+    },
+  },
+];
+
+const laserHeadstoneTemplates: DesignTemplate[] = [
+  {
+    id: 'one-person',
+    name: 'One Person',
+    detail: 'Classic tribute with etched cross & filigree',
+    preview: 'laser-one-person',
+    lines: [
+      ['tribute', 0, 0.115, 0.062],
+      ['name', 0, 0.005, 0.102],
+      ['dates', 0, -0.105, 0.056],
+      ['epitaph', 0, -0.225, 0.056],
+    ],
+    photos: [],
+    motif: [0, 0.275],
+    artwork: [
+      {
+        path: '/shapes/motifs/cross_001.svg',
+        point: [0, 0.275],
+        size: 0.165,
+        color: '#eeeeee',
+      },
+      {
+        path: '/shapes/motifs/1_011_01.svg',
+        point: [0, -0.335],
+        size: 0.055,
+        color: '#dcdcdc',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#eeeeee',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      dates: '1941 – 2024',
+      epitaph: 'Forever in our hearts',
+    },
+  },
+  {
+    id: 'two-people',
+    name: 'Two People',
+    detail: 'Companion layout with shared surname',
+    preview: 'laser-two-people',
+    lines: [
+      ['family', 0, 0.265, 0.102],
+      ['name', -0.23, 0.005, 0.082],
+      ['secondName', 0.23, 0.005, 0.082],
+      ['dates', -0.23, -0.105, 0.052],
+      ['secondDates', 0.23, -0.105, 0.052],
+      ['epitaph', 0, -0.275, 0.06],
+    ],
+    photos: [
+      [-0.23, 0.14],
+      [0.23, 0.14],
+    ],
+    motif: [0, -0.05],
+    artwork: [
+      {
+        path: '/shapes/motifs/1_011_01.svg',
+        point: [0, 0.15],
+        size: 0.06,
+        color: '#e5e5e5',
+      },
+      {
+        path: '/shapes/motifs/hero-botanical-outline.svg',
+        point: [0, -0.05],
+        size: 0.22,
+        color: '#e5e5e5',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#eeeeee',
+      fieldFonts: {
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      family: 'MORGAN',
+      name: 'Alex',
+      secondName: 'Jamie',
+      dates: '1941 – 2024',
+      secondDates: '1943 – 2025',
+      epitaph: 'Together Forever',
+    },
+  },
+  {
+    id: 'family',
+    name: 'Family Memorial',
+    detail: 'Shared surname with floral etching',
+    preview: 'laser-family',
+    lines: [
+      ['family', 0, 0.215, 0.122],
+      ['name', 0, 0.055, 0.072],
+      ['dates', 0, -0.025, 0.048],
+      ['secondName', 0, -0.13, 0.072],
+      ['secondDates', 0, -0.21, 0.048],
+    ],
+    photos: [],
+    motif: [0, -0.32],
+    artwork: [
+      {
+        path: '/shapes/motifs/1_011_01.svg',
+        point: [0, 0.34],
+        size: 0.055,
+        color: '#e5e5e5',
+      },
+      {
+        path: '/shapes/motifs/flower_001.svg',
+        point: [0, -0.325],
+        size: 0.135,
+        color: '#e8e8e8',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#eeeeee',
+    },
+    sampleText: {
+      family: 'MORGAN',
+      name: 'Alex Morgan',
+      secondName: 'Jamie Morgan',
+      dates: '1941 – 2024',
+      secondDates: '1943 – 2025',
+    },
+  },
+  {
+    id: 'photo-tribute',
+    name: 'Photo Tribute',
+    detail: 'Portrait space framed with etched roses',
+    preview: 'laser-photo',
+    lines: [
+      ['tribute', 0, 0.325, 0.056],
+      ['name', 0, -0.105, 0.094],
+      ['dates', 0, -0.21, 0.056],
+      ['epitaph', 0, -0.315, 0.054],
+    ],
+    photos: [[0, 0.12]],
+    motif: [-0.29, 0.12],
+    artwork: [
+      {
+        path: '/shapes/motifs/rose_001.svg',
+        point: [-0.29, 0.12],
+        size: 0.145,
+        color: '#e8e8e8',
+        flipX: false,
+      },
+      {
+        path: '/shapes/motifs/rose_001.svg',
+        point: [0.29, 0.12],
+        size: 0.145,
+        color: '#e8e8e8',
+        flipX: true,
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#eeeeee',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      dates: '1941 – 2024',
+      epitaph: 'Always in our hearts',
+    },
+  },
+  {
+    id: 'floral-tribute',
+    name: 'Dove & Botanical',
+    detail: 'Peaceful dove framed by fine-line foliage',
+    preview: 'laser-floral',
+    lines: [
+      ['tribute', 0, 0.075, 0.056],
+      ['name', 0, -0.045, 0.092],
+      ['dates', 0, -0.155, 0.054],
+      ['epitaph', 0, -0.275, 0.051],
+    ],
+    photos: [],
+    motif: [0, 0.25],
+    artwork: [
+      {
+        path: '/shapes/motifs/hero-dove-outline.svg',
+        point: [0, 0.26],
+        size: 0.17,
+        color: '#eeeeee',
+      },
+      {
+        path: '/shapes/motifs/hero-botanical-outline.svg',
+        point: [-0.375, -0.02],
+        size: 0.40,
+        color: '#e2e2e2',
+        flipX: false,
+      },
+      {
+        path: '/shapes/motifs/hero-botanical-outline.svg',
+        point: [0.375, -0.02],
+        size: 0.40,
+        color: '#e2e2e2',
+        flipX: true,
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#eeeeee',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      dates: '1941 – 2024',
+      epitaph: 'Forever in our hearts',
+    },
+  },
+];
+
 function getLaserTemplates(prefix: LaserPreviewPrefix): DesignTemplate[] {
-  return traditionalTemplates.map((template) => {
+  return laserHeadstoneTemplates.map((template) => {
     const preview = headstonePreviewNames[template.id];
     return {
       ...template,
       preview: preview ? `${prefix}-${preview}` : undefined,
-      lines: template.lines.map(([field, x, y, size]) => [
-        field,
-        x,
-        y,
-        template.id === 'two-people' && (field === 'name' || field === 'secondName')
-          ? 0.073
-          : size,
-      ]),
-      lettering: { font: 'Garamond', ...template.lettering, color: '#eeeeee' },
-      artwork: template.artwork?.map((motif) => ({ ...motif, color: '#eeeeee' })),
     };
   });
 }
@@ -289,25 +760,272 @@ const plaquePreviews: Record<string, PlaquePreview | undefined> = {
   'memorial-plaque': 'memorial',
   dedication: 'dedication',
   'photo-plaque': 'photo',
+  'companion-plaque': 'companion',
+  'floral-plaque': 'floral',
 };
 
+const bronzePlaqueTemplates: DesignTemplate[] = [
+  {
+    id: 'memorial-plaque',
+    name: 'Memorial Plaque',
+    detail: 'Classic bronze tribute with ornate cross',
+    preview: 'bronze-memorial',
+    lines: [
+      ['tribute', 0, 0.105, 0.068],
+      ['name', 0, -0.015, 0.115],
+      ['dates', 0, -0.125, 0.064],
+      ['epitaph', 0, -0.22, 0.058],
+    ],
+    photos: [],
+    motif: [0, 0.27],
+    artwork: [
+      {
+        path: '/shapes/motifs/cross_001.svg',
+        point: [0, 0.27],
+        size: 0.16,
+        color: '#d8b56c',
+      },
+      {
+        path: '/shapes/motifs/1_011_01.svg',
+        point: [0, -0.31],
+        size: 0.06,
+        color: '#d8b56c',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#d8b56c',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      dates: '1941 – 2024',
+      epitaph: 'Forever in our hearts',
+    },
+  },
+  {
+    id: 'dedication',
+    name: 'Dedication Plaque',
+    detail: 'Formal commemorative & bench plaque',
+    preview: 'bronze-dedication',
+    lines: [
+      ['dedication', 0, 0.22, 0.052],
+      ['name', 0, 0.045, 0.12],
+      ['message', 0, -0.135, 0.06],
+    ],
+    photos: [],
+    motif: [0, -0.295],
+    artwork: [
+      {
+        path: '/shapes/motifs/1_208_05.svg',
+        point: [-0.34, 0.27],
+        size: 0.125,
+        color: '#d8b56c',
+        flipX: false,
+      },
+      {
+        path: '/shapes/motifs/1_208_05.svg',
+        point: [0.34, 0.27],
+        size: 0.125,
+        color: '#d8b56c',
+        flipX: true,
+      },
+      {
+        path: '/shapes/motifs/1_011_01.svg',
+        point: [0, -0.295],
+        size: 0.065,
+        color: '#d8b56c',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#d8b56c',
+      fieldFonts: {
+        message: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      dedication: 'IN GRATEFUL DEDICATION TO',
+      name: 'Alex Morgan',
+      message: 'For a lifetime of kindness and service',
+    },
+  },
+  {
+    id: 'photo-plaque',
+    name: 'Photo Plaque',
+    detail: 'Ceramic portrait framed with cast roses',
+    preview: 'bronze-photo',
+    lines: [
+      ['tribute', 0, 0.29, 0.064],
+      ['name', 0, -0.145, 0.105],
+      ['dates', 0, -0.265, 0.062],
+    ],
+    photos: [[0, 0.08]],
+    motif: [-0.3, 0.08],
+    artwork: [
+      {
+        path: '/shapes/motifs/flowerrose_02.svg',
+        point: [-0.3, 0.08],
+        size: 0.18,
+        color: '#d8b56c',
+        flipX: false,
+      },
+      {
+        path: '/shapes/motifs/flowerrose_02.svg',
+        point: [0.3, 0.08],
+        size: 0.18,
+        color: '#d8b56c',
+        flipX: true,
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#d8b56c',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      dates: '1941 – 2024',
+    },
+  },
+  {
+    id: 'companion-plaque',
+    name: 'Companion Plaque',
+    detail: 'Paired inscriptions for two loved ones',
+    preview: 'bronze-companion',
+    lines: [
+      ['family', 0, 0.27, 0.11],
+      ['name', -0.24, 0.015, 0.09],
+      ['secondName', 0.24, 0.015, 0.09],
+      ['dates', -0.24, -0.105, 0.058],
+      ['secondDates', 0.24, -0.105, 0.058],
+      ['epitaph', 0, -0.275, 0.062],
+    ],
+    photos: [
+      [-0.24, 0.16],
+      [0.24, 0.16],
+    ],
+    motif: [0, -0.04],
+    artwork: [
+      {
+        path: '/shapes/motifs/1_011_01.svg',
+        point: [0, 0.15],
+        size: 0.062,
+        color: '#d8b56c',
+      },
+      {
+        path: '/shapes/motifs/rose_002.svg',
+        point: [0, -0.04],
+        size: 0.11,
+        color: '#d8b56c',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#d8b56c',
+      fieldFonts: {
+        epitaph: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      family: 'MORGAN',
+      name: 'Alex',
+      secondName: 'Jamie',
+      dates: '1941 – 2024',
+      secondDates: '1943 – 2025',
+      epitaph: 'Together Forever',
+    },
+  },
+  {
+    id: 'floral-plaque',
+    name: 'Dove & Floral',
+    detail: 'Peaceful dove with bronze floral spray',
+    preview: 'bronze-floral',
+    lines: [
+      ['tribute', 0, 0.09, 0.064],
+      ['name', 0, -0.03, 0.11],
+      ['dates', 0, -0.145, 0.06],
+    ],
+    photos: [],
+    motif: [0, 0.26],
+    artwork: [
+      {
+        path: '/shapes/motifs/dove_004.svg',
+        point: [0, 0.26],
+        size: 0.17,
+        color: '#d8b56c',
+      },
+      {
+        path: '/shapes/motifs/flower_001.svg',
+        point: [0, -0.285],
+        size: 0.14,
+        color: '#d8b56c',
+      },
+    ],
+    lettering: {
+      font: 'Garamond',
+      color: '#d8b56c',
+      fieldFonts: {
+        tribute: 'Lucida Calligraphy',
+      },
+    },
+    sampleText: {
+      tribute: 'In Loving Memory',
+      name: 'Alex Morgan',
+      dates: '1941 – 2024',
+    },
+  },
+];
+
 function getPlaqueTemplates(productId?: string | null): DesignTemplate[] {
+  if (productId === '5') return bronzePlaqueTemplates;
   const prefix = plaquePreviewPrefixes[productId as keyof typeof plaquePreviewPrefixes];
   if (!prefix) return plaqueTemplates;
 
-  return plaqueTemplates.map((template) => {
+  return bronzePlaqueTemplates.map((template) => {
     const preview = plaquePreviews[template.id];
     if (!preview) return template;
-    if (prefix === 'yag-plaque') {
-      return preview === 'photo' ? template : { ...template, preview: `${prefix}-${preview}` };
-    }
-    return {
+
+    const palette =
+      prefix === 'granite-plaque'
+        ? { text: '#eeeeee', motif: '#eeeeee' }
+        : prefix === 'colour-plaque'
+          ? { text: '#302822', motif: '#862f46' }
+          : prefix === 'traditional-plaque'
+            ? template.id === 'companion-plaque' || template.id === 'floral-plaque'
+              ? { text: '#f2f2f2', motif: '#f2f2f2' }
+              : { text: '#d8b058', motif: '#d8b058' }
+            : prefix === 'yag-plaque'
+              ? { text: '#1e1e1e', motif: '#1e1e1e' }
+              : { text: '#d8b56c', motif: '#d8b56c' };
+
+    const detail = template.detail
+      ?.replace(/bronze/gi, prefix === 'granite-plaque' ? 'laser-etched' : prefix === 'colour-plaque' ? 'full-colour' : prefix === 'traditional-plaque' ? 'gilded' : 'lasered')
+      .replace(/cast roses/gi, prefix === 'granite-plaque' ? 'etched roses' : prefix === 'colour-plaque' ? 'burgundy roses' : 'carved roses');
+
+    const mapped: DesignTemplate = {
       ...template,
+      detail,
+      lettering: template.lettering
+        ? { ...template.lettering, color: palette.text }
+        : { font: 'Garamond', color: palette.text },
+      artwork: template.artwork?.map((motif) => ({ ...motif, color: palette.motif })),
+    };
+
+    if (prefix === 'yag-plaque') {
+      return preview === 'photo' ? mapped : { ...mapped, preview: `${prefix}-${preview}` };
+    }
+
+    return {
+      ...mapped,
       preview: `${prefix}-${preview}`,
-      ...(prefix === 'colour-plaque' && {
-        lettering: { font: 'Garamond', color: '#302822' },
-        artwork: [{ path: motifPath, point: template.motif, size: 0.14, color: '#862f46' }],
-      }),
     };
   });
 }
@@ -318,10 +1036,15 @@ export function getDesignTemplates(
   productId?: string | null,
 ) {
   const laserPreviewPrefix = laserPreviewPrefixes[productId as keyof typeof laserPreviewPrefixes];
-  const templates = laserPreviewPrefix
-    ? getLaserTemplates(laserPreviewPrefix)
-    : productId === '124' || productId === '101'
-      ? (productId === '101' ? traditionalMonumentTemplates : traditionalTemplates)
+  const templates =
+    productId === '4'
+      ? laserHeadstoneTemplates
+      : laserPreviewPrefix
+        ? getLaserTemplates(laserPreviewPrefix)
+    : productId === '124'
+      ? traditionalHeadstoneTemplates
+      : productId === '101'
+        ? getTraditionalMonumentTemplates()
       : productId === STAINLESS_LIGHT_TRANSMITTING_PRODUCT_ID ||
           productId === STAINLESS_LIGHT_REFLECTIVE_PRODUCT_ID
         ? getStainlessTemplates(
@@ -423,6 +1146,15 @@ export function applyDesignerTemplate(template: DesignTemplate) {
         traditionalTemplates.find(
           ({ id }) => id === templateLine(line.id)?.templateId,
         )?.sampleText?.[field],
+        traditionalHeadstoneTemplates.find(
+          ({ id }) => id === templateLine(line.id)?.templateId,
+        )?.sampleText?.[field],
+        laserHeadstoneTemplates.find(
+          ({ id }) => id === templateLine(line.id)?.templateId,
+        )?.sampleText?.[field],
+        bronzePlaqueTemplates.find(
+          ({ id }) => id === templateLine(line.id)?.templateId,
+        )?.sampleText?.[field],
       ].includes(line.text)
     ) {
       extras.push(line);
@@ -466,7 +1198,7 @@ export function applyDesignerTemplate(template: DesignTemplate) {
   });
 
   const generatedMotifs = template.artwork?.map(
-    ({ path, point, size, color }, index) => ({
+    ({ path, point, size, color, flipX, rotationZ }, index) => ({
       motif: {
         id: `template-motif-${crypto.randomUUID()}`,
         svgPath: path,
@@ -477,10 +1209,10 @@ export function applyDesignerTemplate(template: DesignTemplate) {
         yPos: point[1] * heightMm,
         heightMm: size * Math.min(widthMm, heightMm),
         scale: 1,
-        rotationZ: 0,
+        rotationZ: rotationZ ?? 0,
         target: 'headstone' as const,
         coordinateSpace: 'mm-center' as const,
-        flipX: false,
+        flipX: flipX ?? false,
         flipY: false,
         baseWidthMm: widthMm,
         baseHeightMm: heightMm,

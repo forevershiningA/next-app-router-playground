@@ -118,12 +118,19 @@ export default function SelectAdditionsPanel({
     <div ref={panelRef} data-testid="designer-additions-panel" className="flex min-h-0 flex-col gap-2 md:gap-3">
       {hasActiveAddition && (
         <>
-          <div className="flex items-center justify-between gap-2">
-            <p className="min-w-0 flex-1 font-serif text-base text-white day:text-[#1a1714] md:text-lg">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <p className="min-w-0 flex-1 truncate font-serif text-base text-white day:text-[#1a1714]">
               {activeAdditionDisplayName}
             </p>
-            <DesignerOptionButton selected={false} aria-label="Browse additions" title="Browse additions" onClick={browseAdditions} className="grid size-11 place-items-center p-0">
-              <SquaresPlusIcon className="size-5" aria-hidden="true" />
+            <DesignerOptionButton
+              selected={false}
+              aria-label="Browse additions"
+              title="Browse additions"
+              onClick={browseAdditions}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold"
+            >
+              <SquaresPlusIcon className="size-4 shrink-0" aria-hidden="true" />
+              <span>Catalog</span>
             </DesignerOptionButton>
           </div>
           {(maxSize > 0 || !isStatueOrVase) && (

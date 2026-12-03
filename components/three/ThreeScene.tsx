@@ -453,11 +453,11 @@ function ProductNameHeader() {
       <UnitCurrencySelects className="pointer-events-auto absolute top-6 right-6 z-10 hidden lg:flex" />
 
       {/* Product context and quote action share one studio toolbar. */}
-      <div className="absolute top-6 left-1/2 z-10 hidden h-12 max-w-[min(38rem,calc(100vw-470px))] -translate-x-1/2 items-stretch rounded-full border border-white/10 bg-black/80 p-1 shadow-xl backdrop-blur-md lg:flex">
+      <div className="day:border-[#d8cfc2] day:bg-[#fbf9f5]/95 day:shadow-[#49392b]/12 absolute top-6 left-1/2 z-10 hidden h-12 max-w-[min(38rem,calc(100vw-470px))] -translate-x-1/2 items-stretch rounded-full border border-white/10 bg-black/80 p-1 shadow-xl backdrop-blur-md lg:flex">
         {displayProductName && (
           <div className="pointer-events-none flex min-w-0 items-center gap-2 px-2.5 py-1.5 pr-3">
             <svg
-              className="h-3.5 w-3.5 shrink-0 text-[#DEBD68]"
+              className="day:text-[#9a742f] h-3.5 w-3.5 shrink-0 text-[#DEBD68]"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -470,24 +470,24 @@ function ProductNameHeader() {
               />
             </svg>
             <span className="min-w-0 leading-none">
-              <span className="block truncate text-sm font-semibold tracking-wide text-white">
+              <span className="day:text-[#2a2118] block truncate text-sm font-semibold tracking-wide text-white">
                 {displayProductName}
               </span>
             </span>
           </div>
         )}
         {displayProductName && (
-          <div className="my-1 h-4 w-px self-center bg-white/20" />
+          <div className="day:bg-[#d8cfc2] my-1 h-4 w-px self-center bg-white/20" />
         )}
         <button
           type="button"
           onClick={() =>
             window.dispatchEvent(new CustomEvent('proceedToPurchase'))
           }
-          className="pointer-events-auto flex items-center gap-2 rounded-full px-3 text-sm font-semibold tracking-wide text-white transition-colors hover:bg-white/10"
+          className="day:ml-1 day:bg-[#9a742f] day:text-white day:hover:bg-[#856325] pointer-events-auto flex cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-semibold tracking-wide text-white transition-colors hover:bg-white/10"
         >
           <svg
-            className="h-3.5 w-3.5 shrink-0 text-[#DEBD68]"
+            className="day:text-white h-3.5 w-3.5 shrink-0 text-[#DEBD68]"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

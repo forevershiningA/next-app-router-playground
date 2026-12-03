@@ -41,9 +41,10 @@ export default function EpitaphLibrary({
           dialogRef.current?.showModal();
           setIsOpen(true);
         }}
-        className="grid size-11 place-items-center rounded-lg p-0"
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold"
       >
-        <BookOpenIcon className="size-5" aria-hidden="true" />
+        <BookOpenIcon className="size-4 shrink-0" aria-hidden="true" />
+        <span>Epitaphs</span>
       </DesignerOptionButton>
 
       <dialog

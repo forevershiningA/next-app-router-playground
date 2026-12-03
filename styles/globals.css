@@ -653,7 +653,38 @@ html[data-theme='day'] {
   accent-color: #9a742f;
 }
 
-/* ── Scrollbar in day mode ── */
+/* ── Scrollbar in day mode & designer sidebar ── */
+.fs-designer-nav,
+.fs-designer-nav .overflow-y-auto {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+.fs-designer-nav::-webkit-scrollbar,
+.fs-designer-nav .overflow-y-auto::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.fs-designer-nav::-webkit-scrollbar-track,
+.fs-designer-nav .overflow-y-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+.fs-designer-nav::-webkit-scrollbar-thumb,
+.fs-designer-nav .overflow-y-auto::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+[data-theme='day'] .fs-designer-nav,
+[data-theme='day'] .fs-designer-nav .overflow-y-auto {
+  scrollbar-color: #d6cebf transparent;
+}
+[data-theme='day'] .fs-designer-nav::-webkit-scrollbar-thumb,
+[data-theme='day'] .fs-designer-nav .overflow-y-auto::-webkit-scrollbar-thumb {
+  background: #d6cebf;
+}
+[data-theme='day'] .fs-designer-nav::-webkit-scrollbar-thumb:hover,
+[data-theme='day'] .fs-designer-nav .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+  background: #bfb4a0;
+}
 [data-theme='day'] .custom-scrollbar::-webkit-scrollbar-track {
   background: rgba(0, 0, 0, 0.04);
 }

@@ -176,19 +176,19 @@ export default function InscriptionEditPanel() {
         ? 'text-right'
         : 'text-center';
   const sectionCardClass =
-    'rounded-xl border border-white/10 bg-[#161412] p-3 shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)] md:p-3.5';
+    'rounded-xl border border-white/10 bg-[#161412] p-2.5 shadow-sm day:border-[#dfd7ca] day:bg-white day:shadow-[0_2px_8px_rgba(40,30,20,0.04)] md:p-3';
   const labelClass =
-    'mb-2 block font-serif text-sm font-normal text-white day:text-[#1a1714]';
+    'mb-1.5 block font-serif text-sm font-normal text-white day:text-[#1a1714]';
   const fieldClass =
-    'w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 font-serif text-sm font-normal text-white outline-none transition-all focus:border-[#c49a45] focus:ring-2 focus:ring-[#c49a45]/20 day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:placeholder:text-[#8a8175] day:focus:border-[#9a742f] day:focus:ring-[#9a742f]/20 day:shadow-sm';
+    'w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 font-serif text-sm font-normal text-white outline-none transition-all focus:border-[#c49a45] focus:ring-2 focus:ring-[#c49a45]/20 day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:placeholder:text-[#8a8175] day:focus:border-[#9a742f] day:focus:ring-[#9a742f]/20 day:shadow-sm';
   const controlButtonClass =
     'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-white transition-all hover:border-[#c49a45] hover:bg-[#c49a45]/15 hover:text-[#f0d89f] disabled:cursor-not-allowed disabled:opacity-30 day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:hover:border-[#9a742f] day:hover:bg-[#9a742f]/10 day:hover:text-[#9a742f] day:shadow-sm';
   const numberInputBaseClass =
     'h-8 w-18 rounded-lg border bg-white/[0.04] px-2 text-right font-sans text-sm font-semibold text-white transition-colors focus:ring-2 focus:ring-[#c49a45]/20 focus:outline-none day:bg-white day:text-[#1a1714] day:border-[#dfd7ca] day:focus:border-[#9a742f] day:focus:ring-[#9a742f]/20 day:shadow-sm';
   const rangeInputClass =
-    'fs-range h-1.5 w-full cursor-pointer appearance-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--designer-focus)] [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#161412] [&::-moz-range-thumb]:bg-[#c49a45] [&::-moz-range-thumb]:shadow-md [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#161412] [&::-webkit-slider-thumb]:bg-[#c49a45] [&::-webkit-slider-thumb]:shadow-md day:[&::-webkit-slider-thumb]:border-white day:[&::-webkit-slider-thumb]:bg-[#9a742f] day:[&::-moz-range-thumb]:border-white day:[&::-moz-range-thumb]:bg-[#9a742f]';
+    'fs-range h-1.5 w-full cursor-pointer appearance-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--designer-focus)] [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#161412] [&::-moz-range-thumb]:bg-[#c49a45] [&::-moz-range-thumb]:shadow-md [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#161412] [&::-webkit-slider-thumb]:bg-[#c49a45] [&::-webkit-slider-thumb]:shadow-md day:[&::-webkit-slider-thumb]:border-white day:[&::-webkit-slider-thumb]:bg-[#9a742f] day:[&::-moz-range-thumb]:border-white day:[&::-moz-range-thumb]:bg-[#9a742f]';
   const rangeBoundsClass =
-    'mt-1.5 flex w-full justify-between font-sans text-[11px] font-medium tabular-nums text-white/50 day:text-[#786e61]';
+    'mt-1 flex w-full justify-between font-sans text-[10px] font-medium tabular-nums text-white/50 day:text-[#786e61]';
   const AlignControls = (
     <div className="flex w-full items-center justify-between gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:shadow-inner">
       <div className="grid min-w-0 flex-1 grid-cols-3 gap-1">
@@ -270,11 +270,11 @@ export default function InscriptionEditPanel() {
   return (
     <div
       data-testid="designer-inscriptions-panel"
-      className="flex flex-col gap-2 md:gap-3"
+      className="flex flex-col gap-2 md:gap-2.5"
     >
       <div className="flex items-center justify-between gap-2 px-1">
-        <p className="font-serif text-base font-normal text-white day:text-[#1a1714] md:text-lg">
-          {inscriptionPriceModel?.name ?? 'Inscription'}
+        <p className="font-serif text-base font-normal text-white day:text-[#1a1714]">
+          Inscription
         </p>
         <EpitaphLibrary
           value={activeInscriptionText}
@@ -296,8 +296,8 @@ export default function InscriptionEditPanel() {
         <textarea
           id="inscriptionTextInput"
           aria-label="Inscription text"
-          rows={3}
-          className={`${fieldClass} min-h-[5.75rem] resize-none overflow-hidden ${textAlignClass}`}
+          rows={2}
+          className={`${fieldClass} min-h-[3.25rem] resize-none overflow-hidden ${textAlignClass}`}
           value={activeInscriptionText}
           onChange={(e) => {
             const text = e.target.value.replace(/\r\n/g, '\n');
@@ -311,33 +311,38 @@ export default function InscriptionEditPanel() {
           autoCorrect="off"
         />
         <div className="mt-2">{AlignControls}</div>
-        <div className="mt-2 flex flex-col gap-2 md:mt-3 md:gap-3">
+        <div className="mt-2 flex flex-col gap-2">
           {/* Tabs for font and color (only show tabs if color is available) */}
           {showInscriptionColor && (
             <div
               role="group"
               aria-label="Inscription options"
-              className="order-2 hidden items-center gap-2 px-1 py-1 md:flex"
+              className="order-2 hidden grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1 day:border-[#dfd7ca] day:bg-[#f7f4ee] day:shadow-inner md:grid"
             >
-              <span className="mr-auto font-serif text-sm font-normal text-white day:text-[#1a1714]">
-                Edit
-              </span>
-              <DesignerOptionButton
-                selected={activeTab === 'font'}
-                variant="solid"
-                className="min-w-20 rounded-lg px-3 py-1.5 font-sans text-xs font-semibold"
+              <button
+                type="button"
+                aria-pressed={activeTab === 'font'}
+                className={`w-full rounded-lg px-3 py-1.5 text-center font-sans text-xs font-semibold tracking-wide transition-all ${
+                  activeTab === 'font'
+                    ? 'border border-[#c49a45] bg-[#c49a45] text-[#121110] shadow-sm day:border-[#9a742f] day:bg-[#9a742f] day:text-white'
+                    : 'text-white/70 hover:bg-white/10 hover:text-white day:text-[#6a6156] day:hover:bg-white day:hover:text-[#1a1714]'
+                }`}
                 onClick={() => setActiveTab('font')}
               >
                 Font
-              </DesignerOptionButton>
-              <DesignerOptionButton
-                selected={activeTab === 'color'}
-                variant="solid"
-                className="min-w-20 rounded-lg px-3 py-1.5 font-sans text-xs font-semibold"
+              </button>
+              <button
+                type="button"
+                aria-pressed={activeTab === 'color'}
+                className={`w-full rounded-lg px-3 py-1.5 text-center font-sans text-xs font-semibold tracking-wide transition-all ${
+                  activeTab === 'color'
+                    ? 'border border-[#c49a45] bg-[#c49a45] text-[#121110] shadow-sm day:border-[#9a742f] day:bg-[#9a742f] day:text-white'
+                    : 'text-white/70 hover:bg-white/10 hover:text-white day:text-[#6a6156] day:hover:bg-white day:hover:text-[#1a1714]'
+                }`}
                 onClick={() => setActiveTab('color')}
               >
                 Color
-              </DesignerOptionButton>
+              </button>
             </div>
           )}
 
@@ -596,7 +601,7 @@ export default function InscriptionEditPanel() {
               </div>
             </div>
           </div>
-          <div className="mt-2 border-t border-white/10 pt-2 day:border-[#dfd7ca]">
+          <div className="mt-1.5">
             <div className="hidden">
               {sizeSteps.map((step, index) => (
                 <button
@@ -613,7 +618,7 @@ export default function InscriptionEditPanel() {
                 </button>
               ))}
             </div>
-            <div className="relative mt-3">
+            <div className="relative mt-1.5 px-1">
               <DesignerRangeInput
                 type="range"
                 min={inscriptionMinHeight}
@@ -637,7 +642,7 @@ export default function InscriptionEditPanel() {
               </div>
             </div>
             {/* Rotation Slider */}
-            <div className="mt-3 px-1">
+            <div className="mt-2.5 border-t border-white/10 pt-2.5 px-1 day:border-[#eee7da]">
               <div className="flex items-center justify-between gap-2">
                 <label className="font-serif text-sm font-normal text-white day:text-[#1a1714]">
                   Rotation
@@ -723,7 +728,7 @@ export default function InscriptionEditPanel() {
                   </span>
                 </div>
               </div>
-              <div className="relative mt-3">
+              <div className="relative mt-1.5">
                 <DesignerRangeInput
                   type="range"
                   min={-180}

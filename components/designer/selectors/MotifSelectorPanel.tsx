@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ChevronLeftIcon } from '@heroicons/react/24/outline';
+import { ChevronLeftIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import {
   useHeadstoneStore,
   type MotifCatalogItem,
@@ -36,11 +36,28 @@ const HIDDEN_MOTIF_CATEGORIES = new Set([
   '1 colour motifs',
   '2 colour motifs',
 ]);
+const PRIORITY_MOTIF_CATEGORIES = [
+  'religious',
+  'flowers',
+  'birds',
+  'hearts',
+  'flourishes',
+  'borders',
+  'butterflies',
+  'plants & trees',
+  'corners',
+];
 const AUSTRALIAN_FLORA_CATEGORY_IDS = new Set([
   'australianflora',
   'australianaflora',
   'ausflora',
 ]);
+
+function getCategoryPriority(name: string) {
+  const normalized = getMotifCategoryName(name).toLowerCase();
+  const idx = PRIORITY_MOTIF_CATEGORIES.indexOf(normalized);
+  return idx >= 0 ? idx : PRIORITY_MOTIF_CATEGORIES.length;
+}
 
 function isVisibleMotifCategory(name: string) {
   return !HIDDEN_MOTIF_CATEGORIES.has(
@@ -68,19 +85,27 @@ export default function MotifSelectorPanel({
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     initialCategoryId,
   );
+  const [categoryQuery, setCategoryQuery] = useState('');
 
   const categories = useMemo<MotifCategoryGroup[]>(() => {
+    const sortByMemorialPriority = (list: MotifCategoryGroup[]) =>
+      [...list].sort(
+        (a, b) => getCategoryPriority(a.name) - getCategoryPriority(b.name),
+      );
+
     if (motifs.length === 0) {
-      return data.motifs
-        .map((motif, index) => ({
-          id: String(motif.id),
-          name: motif.name,
-          previewUrl: motif.img ?? null,
-          category: motif.src ?? motif.name,
-          motifs: [],
-          sourceIndex: index,
-        }))
-        .filter((category) => isVisibleMotifCategory(category.name));
+      return sortByMemorialPriority(
+        data.motifs
+          .map((motif, index) => ({
+            id: String(motif.id),
+            name: motif.name,
+            previewUrl: motif.img ?? null,
+            category: motif.src ?? motif.name,
+            motifs: [],
+            sourceIndex: index,
+          }))
+          .filter((category) => isVisibleMotifCategory(category.name)),
+      );
     }
 
     const categoryMap = new Map<string, MotifCategoryGroup>();
@@ -98,19 +123,34 @@ export default function MotifSelectorPanel({
       }
       categoryMap.get(categoryId)!.motifs.push(motif);
     });
-    // Return categories in the order they appear in the motifs array (preserves database sort_order)
+    // Prioritize popular memorial categories first while preserving relative order for the rest
     const seen = new Set<string>();
-    return motifs
-      .map((m) => m.category ?? 'uncategorized')
-      .filter((cat) => {
-        if (seen.has(cat)) return false;
-        seen.add(cat);
-        return true;
-      })
-      .map((cat) => categoryMap.get(cat)!)
-      .filter(Boolean)
-      .filter((category) => isVisibleMotifCategory(category.name));
+    return sortByMemorialPriority(
+      motifs
+        .map((m) => m.category ?? 'uncategorized')
+        .filter((cat) => {
+          if (seen.has(cat)) return false;
+          seen.add(cat);
+          return true;
+        })
+        .map((cat) => categoryMap.get(cat)!)
+        .filter(Boolean)
+        .filter((category) => isVisibleMotifCategory(category.name)),
+    );
   }, [motifs]);
+
+  const normalizedCategoryQuery = categoryQuery.trim().toLowerCase();
+  const visibleCategories = useMemo(
+    () =>
+      normalizedCategoryQuery
+        ? categories.filter((category) =>
+            getMotifCategoryName(category.name)
+              .toLowerCase()
+              .includes(normalizedCategoryQuery),
+          )
+        : categories,
+    [categories, normalizedCategoryQuery],
+  );
 
   const selectedCategory =
     categories.find((category) => category.id === selectedCategoryId) ?? null;
@@ -190,12 +230,31 @@ export default function MotifSelectorPanel({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
+    <div className="flex h-full min-h-0 flex-col gap-2.5">
       {!selectedCategory ? (
         <>
+          <label className="relative block shrink-0">
+            <span className="sr-only">Search motif categories</span>
+            <MagnifyingGlassIcon
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/45 day:text-[#756c62]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={categoryQuery}
+              onChange={(event) => setCategoryQuery(event.target.value)}
+              placeholder="Search categories…"
+              className="h-9 w-full rounded-full border border-white/15 bg-white/[0.04] pr-3 pl-9 text-xs text-white outline-none placeholder:text-white/45 focus:border-[#c49a45] focus:ring-2 focus:ring-[#c49a45]/20 day:border-[#dfd7ca] day:bg-white day:text-[#1a1714] day:placeholder:text-[#8a8175] day:focus:border-[#9a742f]"
+            />
+          </label>
           <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto pr-1">
-            <div className="grid grid-cols-3 gap-2.5 pb-24">
-              {categories.map((category) => {
+            {visibleCategories.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-white/10 bg-[#161412] p-6 text-center text-xs text-white/50 day:border-[#dfd7ca] day:bg-white day:text-[#6a6156]">
+                No categories match “{categoryQuery.trim()}”.
+              </div>
+            ) : (
+            <div className="grid grid-cols-3 gap-2 pt-1 pb-24">
+              {visibleCategories.map((category) => {
                 const isFlora = isAustralianFloraCategory(
                   category.name,
                   category.category,
@@ -217,10 +276,10 @@ export default function MotifSelectorPanel({
                     className={`${categoryCardClass} ${inactiveCategoryCardClass}`}
                   >
                     <div className={categoryPreviewClass}>
-                      <div className="absolute inset-0 flex items-center justify-center p-3">
+                      <div className="absolute inset-0 flex items-center justify-center p-2.5">
                         {allowsColor ? (
                           <div
-                            className="absolute inset-3 transition-transform duration-300 group-hover:scale-105"
+                            className="absolute inset-2.5 transition-transform duration-300 group-hover:scale-105"
                             style={{
                               backgroundColor: motifPreviewColor,
                               WebkitMaskImage: toCssMaskUrl(categoryMaskSrc),
@@ -243,7 +302,7 @@ export default function MotifSelectorPanel({
                         )}
                       </div>
                     </div>
-                    <div className="flex flex-1 flex-col p-2">
+                    <div className="flex min-h-[2.6rem] items-center justify-center px-1.5 py-1.5">
                       <p className={categoryTitleClass}>
                         {getMotifCategoryName(category.name)}
                       </p>
@@ -252,19 +311,20 @@ export default function MotifSelectorPanel({
                 );
               })}
             </div>
+            )}
           </div>
         </>
       ) : (
         <>
           {/* Category drill-down sticky header */}
-          <div className="sticky top-0 z-10 -mx-1 -mt-1 flex shrink-0 items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#161412]/95 p-2 shadow-sm backdrop-blur-md day:border-[#dfd7ca] day:bg-white/95 day:shadow-xs">
+          <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#161412]/95 px-2 py-1.5 shadow-sm backdrop-blur-md day:border-[#dfd7ca] day:bg-white/95 day:shadow-xs">
             <button
               type="button"
               onClick={handleBackToCategories}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-white/70 transition-colors hover:bg-white/[0.06] hover:text-[#c49a45] day:text-[#6a6156] day:hover:bg-[#f7f4ee] day:hover:text-[#9a742f]"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-sans text-xs font-semibold text-white/75 transition-colors hover:bg-white/[0.06] hover:text-[#c49a45] day:text-[#5a5248] day:hover:bg-[#f7f4ee] day:hover:text-[#9a742f]"
             >
               <ChevronLeftIcon className="h-3.5 w-3.5" />
-              All Categories
+              Categories
             </button>
             <div className="flex items-center gap-2 pr-1">
               <span className="font-serif text-sm font-semibold text-white day:text-[#1a1714]">
@@ -278,18 +338,13 @@ export default function MotifSelectorPanel({
 
           <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto pr-1">
             {shouldUseLazyMotifs ? (
-              <div className="space-y-3 pb-24">
-                <div className="flex items-center justify-between px-1 text-xs text-white/60 day:text-[#6a6156]">
-                  <span>
-                    Showing {lazyMotifFiles.length} of {lazyMotifTotalCount} motifs
-                  </span>
-                  {lazyMotifsLoading && (
-                    <span className="flex items-center gap-1.5 text-xs text-[#c49a45] day:text-[#9a742f]">
-                      <span className="h-1.5 w-1.5 animate-ping rounded-full bg-current" />
-                      Loading...
-                    </span>
-                  )}
-                </div>
+              <div className="space-y-2.5 pt-1 pb-24">
+                {lazyMotifsLoading && (
+                  <div className="flex items-center gap-1.5 px-1 text-xs text-[#c49a45] day:text-[#9a742f]">
+                    <span className="h-1.5 w-1.5 animate-ping rounded-full bg-current" />
+                    Loading…
+                  </div>
+                )}
 
                 {lazyMotifsError && (
                   <div className="rounded-xl border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-200 day:border-red-200 day:bg-red-50 day:text-red-700">
