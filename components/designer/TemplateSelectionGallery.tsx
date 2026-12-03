@@ -13,78 +13,7 @@ import {
   CheckIcon,
   PhotoIcon,
 } from '@heroicons/react/24/outline';
-import Image, { type StaticImageData } from 'next/image';
-import traditionalBlankPreview from './template-previews/traditional-blank.webp';
-import onePersonPreview from './template-previews/traditional-one-person.webp';
-import twoPeoplePreview from './template-previews/traditional-two-people.webp';
-import familyPreview from './template-previews/traditional-family.webp';
-import traditionalPhotoPreview from './template-previews/traditional-photo.webp';
-import traditionalFloralPreview from './template-previews/traditional-floral.webp';
-import traditionalMonumentBlankPreview from './template-previews/traditional-monument-blank.webp';
-import traditionalMonumentOnePersonPreview from './template-previews/traditional-monument-one-person.webp';
-import traditionalMonumentTwoPeoplePreview from './template-previews/traditional-monument-two-people.webp';
-import traditionalMonumentFamilyPreview from './template-previews/traditional-monument-family.webp';
-import traditionalMonumentPhotoPreview from './template-previews/traditional-monument-photo.webp';
-import traditionalMonumentFloralPreview from './template-previews/traditional-monument-floral.webp';
-import laserBlankPreview from './template-previews/laser-blank.webp';
-import laserOnePersonPreview from './template-previews/laser-one-person.webp';
-import laserTwoPeoplePreview from './template-previews/laser-two-people.webp';
-import laserFamilyPreview from './template-previews/laser-family.webp';
-import laserPhotoPreview from './template-previews/laser-photo.webp';
-import laserFloralPreview from './template-previews/laser-floral.webp';
-import laserMiniBlankPreview from './template-previews/laser-mini-blank.webp';
-import laserMiniOnePersonPreview from './template-previews/laser-mini-one-person.webp';
-import laserMiniTwoPeoplePreview from './template-previews/laser-mini-two-people.webp';
-import laserMiniFamilyPreview from './template-previews/laser-mini-family.webp';
-import laserMiniPhotoPreview from './template-previews/laser-mini-photo.webp';
-import laserMiniFloralPreview from './template-previews/laser-mini-floral.webp';
-import laserMonumentBlankPreview from './template-previews/laser-monument-blank.webp';
-import laserMonumentOnePersonPreview from './template-previews/laser-monument-one-person.webp';
-import laserMonumentTwoPeoplePreview from './template-previews/laser-monument-two-people.webp';
-import laserMonumentFamilyPreview from './template-previews/laser-monument-family.webp';
-import laserMonumentPhotoPreview from './template-previews/laser-monument-photo.webp';
-import laserMonumentFloralPreview from './template-previews/laser-monument-floral.webp';
-import lightTransmittingBlankPreview from './template-previews/light-transmitting-blank.webp';
-import lightTransmittingOnePersonPreview from './template-previews/light-transmitting-one-person.webp';
-import lightTransmittingTwoPeoplePreview from './template-previews/light-transmitting-two-people.webp';
-import lightTransmittingFamilyPreview from './template-previews/light-transmitting-family.webp';
-import lightTransmittingPhotoPreview from './template-previews/light-transmitting-photo.webp';
-import lightTransmittingFloralPreview from './template-previews/light-transmitting-floral.webp';
-import lightReflectiveBlankPreview from './template-previews/light-reflective-blank.webp';
-import lightReflectiveOnePersonPreview from './template-previews/light-reflective-one-person.webp';
-import lightReflectiveTwoPeoplePreview from './template-previews/light-reflective-two-people.webp';
-import lightReflectiveFamilyPreview from './template-previews/light-reflective-family.webp';
-import lightReflectivePhotoPreview from './template-previews/light-reflective-photo.webp';
-import lightReflectiveFloralPreview from './template-previews/light-reflective-floral.webp';
-import bronzeBlankPreview from './template-previews/bronze-blank.webp';
-import bronzeMemorialPreview from './template-previews/bronze-memorial.webp';
-import bronzeDedicationPreview from './template-previews/bronze-dedication.webp';
-import bronzePhotoPreview from './template-previews/bronze-photo.webp';
-import bronzeCompanionPreview from './template-previews/bronze-companion.webp';
-import bronzeFloralPreview from './template-previews/bronze-floral.webp';
-import granitePlaqueBlankPreview from './template-previews/granite-plaque-blank.webp';
-import granitePlaqueMemorialPreview from './template-previews/granite-plaque-memorial.webp';
-import granitePlaqueDedicationPreview from './template-previews/granite-plaque-dedication.webp';
-import granitePlaquePhotoPreview from './template-previews/granite-plaque-photo.webp';
-import granitePlaqueCompanionPreview from './template-previews/granite-plaque-companion.webp';
-import granitePlaqueFloralPreview from './template-previews/granite-plaque-floral.webp';
-import colourPlaqueBlankPreview from './template-previews/colour-plaque-blank.webp';
-import colourPlaqueMemorialPreview from './template-previews/colour-plaque-memorial.webp';
-import colourPlaqueDedicationPreview from './template-previews/colour-plaque-dedication.webp';
-import colourPlaquePhotoPreview from './template-previews/colour-plaque-photo.webp';
-import colourPlaqueCompanionPreview from './template-previews/colour-plaque-companion.webp';
-import colourPlaqueFloralPreview from './template-previews/colour-plaque-floral.webp';
-import traditionalPlaqueBlankPreview from './template-previews/traditional-plaque-blank.webp';
-import traditionalPlaqueMemorialPreview from './template-previews/traditional-plaque-memorial.webp';
-import traditionalPlaqueDedicationPreview from './template-previews/traditional-plaque-dedication.webp';
-import traditionalPlaquePhotoPreview from './template-previews/traditional-plaque-photo.webp';
-import traditionalPlaqueCompanionPreview from './template-previews/traditional-plaque-companion.webp';
-import traditionalPlaqueFloralPreview from './template-previews/traditional-plaque-floral.webp';
-import yagPlaqueBlankPreview from './template-previews/yag-plaque-blank.webp';
-import yagPlaqueMemorialPreview from './template-previews/yag-plaque-memorial.webp';
-import yagPlaqueDedicationPreview from './template-previews/yag-plaque-dedication.webp';
-import yagPlaqueCompanionPreview from './template-previews/yag-plaque-companion.webp';
-import yagPlaqueFloralPreview from './template-previews/yag-plaque-floral.webp';
+import Image from 'next/image';
 import {
   applyDesignerTemplate,
   getDesignTemplates,
@@ -92,81 +21,22 @@ import {
   templateMotifPath,
 } from '#/lib/designer-templates';
 
-const previews = {
-  'traditional-one-person': onePersonPreview,
-  'traditional-two-people': twoPeoplePreview,
-  'traditional-family': familyPreview,
-  'traditional-photo': traditionalPhotoPreview,
-  'traditional-floral': traditionalFloralPreview,
-  'traditional-monument-one-person': traditionalMonumentOnePersonPreview,
-  'traditional-monument-two-people': traditionalMonumentTwoPeoplePreview,
-  'traditional-monument-family': traditionalMonumentFamilyPreview,
-  'traditional-monument-photo': traditionalMonumentPhotoPreview,
-  'traditional-monument-floral': traditionalMonumentFloralPreview,
-  'laser-one-person': laserOnePersonPreview,
-  'laser-two-people': laserTwoPeoplePreview,
-  'laser-family': laserFamilyPreview,
-  'laser-photo': laserPhotoPreview,
-  'laser-floral': laserFloralPreview,
-  'laser-mini-one-person': laserMiniOnePersonPreview,
-  'laser-mini-two-people': laserMiniTwoPeoplePreview,
-  'laser-mini-family': laserMiniFamilyPreview,
-  'laser-mini-photo': laserMiniPhotoPreview,
-  'laser-mini-floral': laserMiniFloralPreview,
-  'laser-monument-one-person': laserMonumentOnePersonPreview,
-  'laser-monument-two-people': laserMonumentTwoPeoplePreview,
-  'laser-monument-family': laserMonumentFamilyPreview,
-  'laser-monument-photo': laserMonumentPhotoPreview,
-  'laser-monument-floral': laserMonumentFloralPreview,
-  'light-transmitting-one-person': lightTransmittingOnePersonPreview,
-  'light-transmitting-two-people': lightTransmittingTwoPeoplePreview,
-  'light-transmitting-family': lightTransmittingFamilyPreview,
-  'light-transmitting-photo': lightTransmittingPhotoPreview,
-  'light-transmitting-floral': lightTransmittingFloralPreview,
-  'light-reflective-one-person': lightReflectiveOnePersonPreview,
-  'light-reflective-two-people': lightReflectiveTwoPeoplePreview,
-  'light-reflective-family': lightReflectiveFamilyPreview,
-  'light-reflective-photo': lightReflectivePhotoPreview,
-  'light-reflective-floral': lightReflectiveFloralPreview,
-  'bronze-memorial': bronzeMemorialPreview,
-  'bronze-dedication': bronzeDedicationPreview,
-  'bronze-photo': bronzePhotoPreview,
-  'bronze-companion': bronzeCompanionPreview,
-  'bronze-floral': bronzeFloralPreview,
-  'granite-plaque-memorial': granitePlaqueMemorialPreview,
-  'granite-plaque-dedication': granitePlaqueDedicationPreview,
-  'granite-plaque-photo': granitePlaquePhotoPreview,
-  'granite-plaque-companion': granitePlaqueCompanionPreview,
-  'granite-plaque-floral': granitePlaqueFloralPreview,
-  'colour-plaque-memorial': colourPlaqueMemorialPreview,
-  'colour-plaque-dedication': colourPlaqueDedicationPreview,
-  'colour-plaque-photo': colourPlaquePhotoPreview,
-  'colour-plaque-companion': colourPlaqueCompanionPreview,
-  'colour-plaque-floral': colourPlaqueFloralPreview,
-  'traditional-plaque-memorial': traditionalPlaqueMemorialPreview,
-  'traditional-plaque-dedication': traditionalPlaqueDedicationPreview,
-  'traditional-plaque-photo': traditionalPlaquePhotoPreview,
-  'traditional-plaque-companion': traditionalPlaqueCompanionPreview,
-  'traditional-plaque-floral': traditionalPlaqueFloralPreview,
-  'yag-plaque-memorial': yagPlaqueMemorialPreview,
-  'yag-plaque-dedication': yagPlaqueDedicationPreview,
-  'yag-plaque-companion': yagPlaqueCompanionPreview,
-  'yag-plaque-floral': yagPlaqueFloralPreview,
-};
+const TEMPLATE_PREVIEW_BASE = '/images/template-previews';
+const getPreviewSrc = (name: string) => `${TEMPLATE_PREVIEW_BASE}/${name}.webp`;
 
-const blankPreviews: Record<string, StaticImageData | undefined> = {
-  '1': lightTransmittingBlankPreview,
-  '4': laserBlankPreview,
-  '22': laserMiniBlankPreview,
-  '23': lightReflectiveBlankPreview,
-  '5': bronzeBlankPreview,
-  '30': granitePlaqueBlankPreview,
-  '32': colourPlaqueBlankPreview,
-  '34': traditionalPlaqueBlankPreview,
-  '52': yagPlaqueBlankPreview,
-  '100': laserMonumentBlankPreview,
-  '101': traditionalMonumentBlankPreview,
-  '124': traditionalBlankPreview,
+const blankPreviews: Record<string, string | undefined> = {
+  '1': getPreviewSrc('light-transmitting-blank'),
+  '4': getPreviewSrc('laser-blank'),
+  '22': getPreviewSrc('laser-mini-blank'),
+  '23': getPreviewSrc('light-reflective-blank'),
+  '5': getPreviewSrc('bronze-blank'),
+  '30': getPreviewSrc('granite-plaque-blank'),
+  '32': getPreviewSrc('colour-plaque-blank'),
+  '34': getPreviewSrc('traditional-plaque-blank'),
+  '52': getPreviewSrc('yag-plaque-blank'),
+  '100': getPreviewSrc('laser-monument-blank'),
+  '101': getPreviewSrc('traditional-monument-blank'),
+  '124': getPreviewSrc('traditional-blank'),
 };
 
 const photoPreviewColours: Record<string, string | undefined> = {
@@ -305,7 +175,7 @@ export default function TemplateSelectionGallery() {
                 {template.preview ? (
                   <div className="relative aspect-[16/11] overflow-hidden rounded-lg">
                     <Image
-                      src={previews[template.preview]}
+                      src={getPreviewSrc(template.preview)}
                       alt=""
                       fill
                       unoptimized

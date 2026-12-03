@@ -91,6 +91,7 @@ const nextConfig = (phase: string) => ({
       'public/ml/**/*',
       'public/designs/**/*', // Canonical rollout artifacts are static assets; do not bundle in functions
       'public/gallery/**/*', // Memorial gallery photos are served statically, never read by functions
+      'public/images/template-previews/**/*', // Static 3D template renders served from CDN, never traced in functions
       'public/shapes/**/*',
       'public/additions/**/*',
       'public/png/**/*', // 343 MB motifs + 34 MB emblems
