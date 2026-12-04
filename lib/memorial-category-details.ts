@@ -46,7 +46,7 @@ export const CATEGORY_DETAILS: Record<string, CategoryDetails> = {
     slug: 'headstones',
     heroHeadline: 'Custom Upright Headstones Crafted for Generations',
     heroSubheadline:
-      'Explore laser-etched black granite, traditional carved stone, and marine-grade stainless steel headstones. Personalise online with real-time 3D preview and guaranteed cemetery compliance.',
+      'Explore laser-etched black granite, traditional carved stone, and stainless steel headstones. Personalize online with live 3D preview and cemetery compliance.',
     flagshipProductId: '4',
     flagshipBadge: 'Most Popular Choice',
     comparisons: [
@@ -110,7 +110,7 @@ export const CATEGORY_DETAILS: Record<string, CategoryDetails> = {
     slug: 'plaques',
     heroHeadline: 'Enduring Memorial Plaques in Bronze, Stone & Steel',
     heroSubheadline:
-      'Honour precious memories with cast bronze wall plaques, high-resolution laser-etched black granite, and marine-grade stainless steel markers.',
+      'Honor precious memories with cast bronze wall plaques, high-resolution laser-etched black granite, and marine-grade stainless steel markers.',
     flagshipProductId: '5',
     flagshipBadge: 'Heritage Cast Bronze',
     comparisons: [
@@ -169,7 +169,7 @@ export const CATEGORY_DETAILS: Record<string, CategoryDetails> = {
     slug: 'full-monuments',
     heroHeadline: 'Grand Full Monuments & Complete Family Memorials',
     heroSubheadline:
-      'Complete memorial installations combining upright headstones, matching bases, ledgers, and solid stone kerbing engineered to endure forever.',
+      'Complete memorial installations combining upright headstones, matching bases, ledgers, and solid stone curbing engineered to endure forever.',
     flagshipProductId: '100',
     flagshipBadge: 'Full Ledger Monument',
     comparisons: [
@@ -212,7 +212,7 @@ export const CATEGORY_DETAILS: Record<string, CategoryDetails> = {
   },
   urns: {
     slug: 'urns',
-    heroHeadline: 'Personalised Artisan Memorial Urns & Keepsakes',
+    heroHeadline: 'Personalized Artisan Memorial Urns & Keepsakes',
     heroSubheadline:
       'Artisan-crafted stainless steel cremation urns featuring vibrant vitreous enamel portraits, heartfelt inscriptions, and symbolic motifs.',
     flagshipProductId: '2350',

@@ -64,29 +64,29 @@ export default function HomeFooterSections() {
             We provide compassionate assistance, help verify difficult cemetery bylaws, and prepare custom technical architectural proofs at no obligation.
           </p>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6 text-sm">
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 text-sm sm:flex-row sm:gap-6">
             <a
               href="tel:+16473880931"
-              className="day:text-[#1d1a17] flex items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
+              className="day:text-[#1d1a17] inline-flex min-h-10 items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
             >
-              <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" />
+              <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" aria-hidden="true" />
               <span>North America: (+1) 647 388 0931</span>
             </a>
-            <span className="hidden sm:inline text-white/30 day:text-[#b8ad9e]">·</span>
+            <span className="hidden text-white/30 day:text-[#b8ad9e] sm:inline" aria-hidden="true">·</span>
             <a
               href="tel:+61861910396"
-              className="day:text-[#1d1a17] flex items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
+              className="day:text-[#1d1a17] inline-flex min-h-10 items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
             >
-              <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" />
-              <span>Australia & UK: +61 8 6191 0396</span>
+              <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" aria-hidden="true" />
+              <span>Australia &amp; UK: +61 8 6191 0396</span>
             </a>
-            <span className="hidden sm:inline text-white/30 day:text-[#b8ad9e]">·</span>
+            <span className="hidden text-white/30 day:text-[#b8ad9e] sm:inline" aria-hidden="true">·</span>
             <a
-              href="mailto:admin@forevershining.com.au"
-              className="day:text-[#1d1a17] flex items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
+              href="mailto:admin@bronze-plaque.com"
+              className="day:text-[#1d1a17] inline-flex min-h-10 items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
             >
-              <EnvelopeIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" />
-              <span>admin@forevershining.com.au</span>
+              <EnvelopeIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" aria-hidden="true" />
+              <span>admin@bronze-plaque.com</span>
             </a>
           </div>
 

@@ -23,13 +23,13 @@ export default function MemorialPublicHeader({
 }) {
   return (
     <header className="day:border-[#bdb4a6] day:bg-[#eee9df] day:text-[#1d1a17] relative z-50 border-b border-white/10 bg-[#141311] text-white transition-colors">
-      <div className="mx-auto flex min-h-36 max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:min-h-28 lg:px-8 lg:py-1">
+      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:min-h-24 sm:px-6 lg:min-h-28 lg:px-8 lg:py-1">
         <Link
           href="/"
           className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#cfac6c]"
           aria-label="Forever Shining home"
         >
-          <Image src="/ico/forever-transparent-logo-bw.png" alt="Forever Shining — Design Online" width={400} height={246} className="h-28 w-auto object-contain" priority />
+          <Image src="/ico/forever-transparent-logo-bw.png" alt="Forever Shining — Design Online" width={400} height={246} className="h-16 w-auto object-contain sm:h-20 lg:h-24" priority />
         </Link>
 
         <div className="day:text-[#74551d] hidden flex-1 items-center justify-center gap-3 text-[#e6cb8b] lg:flex 2xl:gap-6">

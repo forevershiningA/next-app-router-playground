@@ -9,14 +9,28 @@ import {
   XMarkIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline';
-import categories from '#/app/_internal/home-gallery.json';
+export interface GalleryPhoto {
+  src: string;
+  thumbnail?: string;
+  alt: string;
+}
+
+export interface GalleryCategory {
+  id: string;
+  name: string;
+  images: GalleryPhoto[];
+}
 
 export default function HomeGallery({
+  categories,
   standalone = false,
   initialCategory = 'all',
+  totalCount,
 }: {
+  categories: GalleryCategory[];
   standalone?: boolean;
   initialCategory?: string;
+  totalCount?: number;
 }) {
   const Heading = standalone ? 'h1' : 'h2';
   const [category, setCategory] = useState(initialCategory);
@@ -24,28 +38,28 @@ export default function HomeGallery({
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
+  const visibleCategories = categories.filter(
+    (group) => !['pinnaroo', 'images'].includes(group.id),
+  );
+
   const availableCategories = [
     {
       id: 'all',
       name: 'All memorials',
-      count: categories
-        .filter((group) => !['pinnaroo', 'images'].includes(group.id))
-        .flatMap((group) => group.images).length,
+      count:
+        totalCount ??
+        visibleCategories.flatMap((group) => group.images).length,
     },
-    ...categories
-      .filter((group) => !['pinnaroo', 'images'].includes(group.id))
-      .map((group) => ({
-        id: group.id,
-        name: group.name,
-        count: group.images.length,
-      })),
+    ...visibleCategories.map((group) => ({
+      id: group.id,
+      name: group.name,
+      count: group.images.length,
+    })),
   ];
 
-  const photos = categories
-    .filter((group) => !['pinnaroo', 'images'].includes(group.id))
-    .flatMap((group) =>
-      category === 'all' || group.id === category ? group.images : [],
-    );
+  const photos = visibleCategories.flatMap((group) =>
+    category === 'all' || group.id === category ? group.images : [],
+  );
   const selected = selectedIndex === null ? null : photos[selectedIndex];
   const isPhotoOpen = selectedIndex !== null;
 
@@ -135,12 +149,12 @@ export default function HomeGallery({
               className={
                 standalone
                   ? 'day:text-[#1d1a17] m-0 max-w-3xl p-0 font-serif text-3xl leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-5xl'
-                  : 'day:text-stone-900 font-serif text-4xl text-white sm:text-5xl'
+                  : 'day:text-stone-900 font-serif text-3xl text-white sm:text-4xl lg:text-5xl'
               }
             >
               {standalone
                 ? 'Completed Memorial Installations & Cemetery Gallery'
-                : 'Gallery'}
+                : 'Completed Memorial Installations'}
             </Heading>
             <p
               className={
@@ -228,20 +242,37 @@ export default function HomeGallery({
             </button>
           ))}
         </div>
-        {visibleCount < photos.length && (
-          <div className="mt-9 text-center">
+        {visibleCount < photos.length ? (
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-4 text-center">
             <button
               type="button"
               onClick={() => setVisibleCount((count) => count + 24)}
-              className={`min-h-11 rounded-sm border border-[#cfac6c] px-6 py-3 text-sm font-semibold transition-all hover:bg-[#cfac6c] hover:text-[#17120a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#cfac6c] ${
-                standalone
-                  ? 'day:text-[#6f511c] text-[#e3c887]'
-                  : 'day:text-[#6f511c] text-[#e3c887]'
-              }`}
+              className="day:text-[#6f511c] min-h-11 rounded-sm border border-[#cfac6c] px-6 py-3 text-sm font-semibold text-[#e3c887] transition-all hover:bg-[#cfac6c] hover:text-[#17120a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#cfac6c]"
             >
               Show more photos ({photos.length - visibleCount} remaining)
             </button>
+            {!standalone && (
+              <Link
+                href="/memorials/gallery"
+                className="day:border-[#b8ad9e] day:text-[#1d1a17] day:hover:bg-[#e4ddcf] inline-flex min-h-11 items-center gap-2 rounded-sm border border-white/20 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-[#cfac6c] hover:text-[#e3c887]"
+              >
+                <span>View Full Memorial Gallery</span>
+                <ArrowRightIcon className="size-4" aria-hidden="true" />
+              </Link>
+            )}
           </div>
+        ) : (
+          !standalone && (
+            <div className="mt-9 text-center">
+              <Link
+                href="/memorials/gallery"
+                className="day:border-[#b8ad9e] day:text-[#1d1a17] day:hover:bg-[#e4ddcf] inline-flex min-h-11 items-center gap-2 rounded-sm border border-white/20 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-[#cfac6c] hover:text-[#e3c887]"
+              >
+                <span>View Full Memorial Gallery{totalCount ? ` (${totalCount} photos)` : ''}</span>
+                <ArrowRightIcon className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          )
         )}
 
         {standalone && (

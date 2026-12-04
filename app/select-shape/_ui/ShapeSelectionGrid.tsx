@@ -719,7 +719,7 @@ export default function ShapeSelectionGrid({ shapes }: { shapes: Shape[] }) {
                 const isSelected =
                   selectedShapeId === shape.id ||
                   (!selectedShapeId &&
-                    Boolean(currentShapeUrl) &&
+                    currentShapeUrl != null &&
                     currentShapeUrl.endsWith(`/${shape.image}`));
                 // Plaque shapes (ovals and circle) are in /shapes/masks/, others in /shapes/headstones/
                 const plaqueShapes = [

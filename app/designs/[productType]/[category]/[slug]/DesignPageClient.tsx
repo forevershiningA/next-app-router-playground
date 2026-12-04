@@ -30,6 +30,7 @@ import type { SavedDesignMetadata } from '#/lib/saved-designs-data';
 import React from 'react';
 import { MotifsData } from '#/motifs_data';
 import DesignContentBlock from '#/components/designs/DesignContentBlock';
+import HomeFooter from '#/app/_ui/HomeFooter';
 import type { CropBounds } from '#/lib/screenshot-crop';
 import { getMotifCategoryName } from '#/lib/motif-translations';
 import './design-detail.css';
@@ -90,6 +91,19 @@ function getMotifPath(motif: any): string {
 function getFallbackMotifPath(motif: any): string {
   const baseSrc = motif.src || motif.name || motif.label || 'motif';
   return `/shapes/motifs/${baseSrc}.svg`;
+}
+
+// Shared in-memory cache to prevent duplicate XML fetches across accordions/cards
+const xmlTextCache = new Map<string, Promise<string | null>>();
+function fetchCachedXml(url: string): Promise<string | null> {
+  let pending = xmlTextCache.get(url);
+  if (!pending) {
+    pending = fetch(url)
+      .then((res) => (res.ok ? res.text() : null))
+      .catch(() => null);
+    xmlTextCache.set(url, pending);
+  }
+  return pending;
 }
 
 // Cache for motif intrinsic dimensions (from viewBox)
@@ -358,6 +372,7 @@ function ProductDescription({ productSlug, productId }: { productSlug: string; p
   const [isExpanded, setIsExpanded] = useState(false);
 
   useEffect(() => {
+    if (!isExpanded || description || sizes) return;
     async function loadProductDescription() {
       try {
         // Map product slugs to XML tags
@@ -397,9 +412,8 @@ function ProductDescription({ productSlug, productId }: { productSlug: string; p
         const productInfo = productMap[productSlug];
         if (!productInfo) return;
 
-        const response = await fetch(productInfo.xmlPath);
-        if (response.ok) {
-          const xmlText = await response.text();
+        const xmlText = await fetchCachedXml(productInfo.xmlPath);
+        if (xmlText) {
           const parser = new DOMParser();
           const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
 
@@ -432,9 +446,10 @@ function ProductDescription({ productSlug, productId }: { productSlug: string; p
       }
     }
     loadProductDescription();
-  }, [productSlug]);
+  }, [productSlug, isExpanded, description, sizes]);
 
-  if (!description && !sizes) return null;
+  const supportedSlugs = ['traditional-headstone', 'bronze-plaque', 'laser-etched-headstone', 'laser-etched-plaque', 'traditional-plaque'];
+  if (!supportedSlugs.includes(productSlug)) return null;
 
   return (
     <DesignDetailAccordion
@@ -492,10 +507,8 @@ function RelatedProductCard({ productId, currentProductId }: { productId: string
   useEffect(() => {
     async function loadProductInfo() {
       try {
-        const langResponse = await fetch('/xml/us_EN/languages24.xml');
-        if (!langResponse.ok) return;
-
-        const langXml = await langResponse.text();
+        const langXml = await fetchCachedXml('/xml/us_EN/languages24.xml');
+        if (!langXml) return;
         const parser = new DOMParser();
         const langDoc = parser.parseFromString(langXml, 'text/xml');
 
@@ -547,8 +560,9 @@ function RelatedProductCard({ productId, currentProductId }: { productId: string
 
   return (
     <>
-      <div 
-        className="flex-shrink-0 w-64 bg-white rounded-lg border border-slate-300 overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+      <button
+        type="button"
+        className="flex-shrink-0 w-64 text-left bg-white rounded-lg border border-slate-300 overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
         onClick={() => setShowModal(true)}
       >
         <img 
@@ -571,7 +585,7 @@ function RelatedProductCard({ productId, currentProductId }: { productId: string
             />
           )}
         </div>
-      </div>
+      </button>
 
       {/* Related Product Modal */}
       {showModal && (
@@ -586,6 +600,8 @@ function RelatedProductCard({ productId, currentProductId }: { productId: string
             <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10">
               <h3 className="font-serif text-2xl text-slate-900">{productName}</h3>
               <button
+                type="button"
+                aria-label="Close product details"
                 onClick={() => setShowModal(false)}
                 className="text-slate-400 hover:text-slate-600 transition-colors"
               >
@@ -628,13 +644,12 @@ function PersonalizationOptions({ productId, productSlug }: { productId: string;
   const [isExpanded, setIsExpanded] = useState(false);
 
   useEffect(() => {
+    if (!isExpanded || options.length > 0 || photoInfo || motifInfo || inscriptionInfo) return;
     async function loadPersonalizationOptions() {
       try {
         // Load catalog XML
-        const catalogResponse = await fetch(`/xml/catalog-id-${productId}.xml`);
-        if (!catalogResponse.ok) return;
-
-        const catalogXml = await catalogResponse.text();
+        const catalogXml = await fetchCachedXml(`/xml/catalog-id-${productId}.xml`);
+        if (!catalogXml) return;
         const catalogParser = new DOMParser();
         const catalogDoc = catalogParser.parseFromString(catalogXml, 'text/xml');
 
@@ -643,10 +658,8 @@ function PersonalizationOptions({ productId, productSlug }: { productId: string;
         if (additions.length === 0) return;
 
         // Load language XML for descriptions
-        const langResponse = await fetch('/xml/us_EN/languages24.xml');
-        if (!langResponse.ok) return;
-
-        const langXml = await langResponse.text();
+        const langXml = await fetchCachedXml('/xml/us_EN/languages24.xml');
+        if (!langXml) return;
         const langParser = new DOMParser();
         const langDoc = langParser.parseFromString(langXml, 'text/xml');
 
@@ -753,9 +766,9 @@ function PersonalizationOptions({ productId, productSlug }: { productId: string;
       }
     }
     loadPersonalizationOptions();
-  }, [productId, productSlug]);
+  }, [productId, productSlug, isExpanded, options.length, photoInfo, motifInfo, inscriptionInfo]);
 
-  if (options.length === 0 && !photoInfo && !motifInfo && !inscriptionInfo) return null;
+  if (!productId) return null;
 
   const fonts = data.fonts;
 
@@ -2923,7 +2936,7 @@ export default function DesignPageClient({
         </div>
       )}
 
-      <div className={designDetailPageClass}>
+      <main id="main-content" className={designDetailPageClass}>
       <DesignDetailHeader
         title={editorialTitle ?? formattedDesignTitle}
         breadcrumbTitle={formattedDesignTitle}
@@ -3063,7 +3076,10 @@ export default function DesignPageClient({
         productSlug={productSlug}
       />
       </div>
-    </div>
+      </main>
+      <div className="md:ml-[400px]">
+        <HomeFooter />
+      </div>
     </>
   );
 }
@@ -3309,6 +3325,8 @@ function DetailedPriceQuote({ designId, mlDir = 'headstonesdesigner' }: { design
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-serif text-2xl text-slate-900">{selectedMaterial.name}</h3>
             <button
+              type="button"
+              aria-label="Close material preview"
               onClick={() => setSelectedMaterial(null)}
               className="text-slate-400 hover:text-slate-600 transition-colors"
             >
@@ -3344,6 +3362,8 @@ function DetailedPriceQuote({ designId, mlDir = 'headstonesdesigner' }: { design
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-serif text-2xl text-slate-900">Motif: {selectedMotif.name}</h3>
             <button
+              type="button"
+              aria-label="Close motif preview"
               onClick={() => setSelectedMotif(null)}
               className="text-slate-400 hover:text-slate-600 transition-colors"
             >
@@ -3379,6 +3399,8 @@ function DetailedPriceQuote({ designId, mlDir = 'headstonesdesigner' }: { design
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-serif text-2xl text-slate-900">{selectedShape.name}</h3>
             <button
+              type="button"
+              aria-label="Close shape preview"
               onClick={() => setSelectedShape(null)}
               className="text-slate-400 hover:text-slate-600 transition-colors"
             >

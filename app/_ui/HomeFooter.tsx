@@ -27,45 +27,45 @@ export default function HomeFooter() {
               <a
                 href="https://www.instagram.com/forevershiningaus/"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Forever Shining on Instagram"
-                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
+                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
               >
                 <span aria-hidden="true">IG</span>
               </a>
               <a
                 href="https://www.facebook.com/ForeverShiningAustralia/"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Forever Shining on Facebook"
-                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
+                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
               >
                 <span aria-hidden="true">FB</span>
               </a>
               <a
                 href="https://www.pinterest.com/forevershining1/"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Forever Shining on Pinterest"
-                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
+                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
               >
                 <span aria-hidden="true">PI</span>
               </a>
               <a
                 href="https://twitter.com/ForeverShiningA"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Forever Shining on X"
-                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
+                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
               >
                 <span aria-hidden="true">X</span>
               </a>
               <a
                 href="https://www.youtube.com/@forevershining/featured"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Forever Shining on YouTube"
-                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
+                className="day:border-gray-300 day:text-gray-500 day:hover:border-amber-500 day:hover:text-amber-600 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-[#d4af37] hover:text-[#d4af37]"
               >
                 <span aria-hidden="true">YT</span>
               </a>
@@ -132,27 +132,27 @@ export default function HomeFooter() {
             <p className="day:text-amber-700 font-serif text-sm tracking-[0.4em] text-[#f3d48f] uppercase">
               Help & Guides
             </p>
-            <ul className="day:text-gray-600 mt-4 space-y-2 text-sm text-white/70">
+            <ul className="day:text-gray-600 mt-4 space-y-1 text-sm text-white/70">
               <li>
-                <a
-                  href="#video-tutorials"
-                  className="day:hover:text-gray-900 cursor-pointer transition-colors hover:text-white"
+                <Link
+                  href="/#video-tutorials"
+                  className="day:hover:text-gray-900 inline-block cursor-pointer py-1 transition-colors hover:text-white"
                 >
                   Video Tutorials
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#how-it-works"
-                  className="day:hover:text-gray-900 cursor-pointer transition-colors hover:text-white"
+                <Link
+                  href="/#how-it-works"
+                  className="day:hover:text-gray-900 inline-block cursor-pointer py-1 transition-colors hover:text-white"
                 >
                   How it Works
-                </a>
+                </Link>
               </li>
               <li>
                 <Link
                   href="/designs/guide/pricing"
-                  className="day:hover:text-gray-900 cursor-pointer transition-colors hover:text-white"
+                  className="day:hover:text-gray-900 inline-block cursor-pointer py-1 transition-colors hover:text-white"
                 >
                   Pricing Guide
                 </Link>
@@ -160,18 +160,18 @@ export default function HomeFooter() {
               <li>
                 <Link
                   href="/designs/guide/buying-guide"
-                  className="day:hover:text-gray-900 cursor-pointer transition-colors hover:text-white"
+                  className="day:hover:text-gray-900 inline-block cursor-pointer py-1 transition-colors hover:text-white"
                 >
                   Buying Guide
                 </Link>
               </li>
               <li>
-                <a
-                  href="#faq"
-                  className="day:hover:text-gray-900 cursor-pointer transition-colors hover:text-white"
+                <Link
+                  href="/#faq"
+                  className="day:hover:text-gray-900 inline-block cursor-pointer py-1 transition-colors hover:text-white"
                 >
                   FAQ
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -182,17 +182,17 @@ export default function HomeFooter() {
             </p>
             <div className="day:text-gray-600 mt-4 text-sm text-white/80">
               <div className="grid gap-5 sm:grid-cols-2">
-                <div>
+                <div className="min-w-0">
                   <a
                     href="tel:+16473880931"
                     className="day:text-gray-900 day:hover:text-amber-600 cursor-pointer text-lg font-semibold text-white transition-colors hover:text-[#f3d48f]"
                   >
                     (+1) 647 388 0931
                   </a>
-                  <p className="day:text-gray-600 mt-2 text-white/70">
+                  <p className="day:text-gray-600 mt-2 break-words text-white/70">
                     <a
                       href="mailto:admin@bronze-plaque.com"
-                      className="day:hover:text-amber-600 cursor-pointer transition-colors hover:text-[#f3d48f]"
+                      className="day:hover:text-amber-600 cursor-pointer break-all transition-colors hover:text-[#f3d48f]"
                     >
                       admin@bronze-plaque.com
                     </a>
@@ -203,17 +203,17 @@ export default function HomeFooter() {
                     Oshawa Ontario L1K 0L8
                   </p>
                 </div>
-                <div className="day:border-gray-200 border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
+                <div className="day:border-gray-200 min-w-0 border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
                   <a
                     href="tel:+61861910396"
                     className="day:text-gray-900 day:hover:text-amber-600 cursor-pointer text-lg font-semibold text-white transition-colors hover:text-[#f3d48f]"
                   >
                     +61 8 6191 0396
                   </a>
-                  <p className="day:text-gray-600 mt-2 text-white/70">
+                  <p className="day:text-gray-600 mt-2 break-words text-white/70">
                     <a
                       href="mailto:admin@forevershining.com.au"
-                      className="day:hover:text-amber-600 cursor-pointer transition-colors hover:text-[#f3d48f]"
+                      className="day:hover:text-amber-600 cursor-pointer break-all transition-colors hover:text-[#f3d48f]"
                     >
                       admin@forevershining.com.au
                     </a>

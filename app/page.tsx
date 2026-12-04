@@ -1,14 +1,37 @@
 import type { Metadata } from 'next';
+import MemorialPublicHeader from '#/components/MemorialPublicHeader';
 import HomeSplash from './_ui/HomeSplash';
 import HomeHeadstoneShapes from './_ui/HomeHeadstoneShapes';
 import HomeReviews from './_ui/HomeReviews';
 import HomeProductSection from './_ui/HomeProductSection';
 import HomeAiPromptSection from './_ui/HomeAiPromptSection';
 import HomeTutorial from './_ui/HomeTutorial';
-import HomeGallery from './_ui/HomeGallery';
+import HomeGallery, { type GalleryCategory } from './_ui/HomeGallery';
 import HomeFooterSections from './_ui/HomeFooterSections';
 import HomeFooter from './_ui/HomeFooter';
 import { homeFaqItems } from './_internal/home-content';
+import galleryJson from './_internal/home-gallery.json';
+
+const visibleGalleryGroups = galleryJson.filter(
+  (group) => !['pinnaroo', 'images'].includes(group.id),
+);
+
+const totalGalleryCount = visibleGalleryGroups.reduce(
+  (sum, group) => sum + group.images.length,
+  0,
+);
+
+const homeGalleryCategories: GalleryCategory[] = visibleGalleryGroups.map(
+  (group) => ({
+    id: group.id,
+    name: group.name,
+    images: group.images.slice(0, 12).map(({ src, thumbnail, alt }) => ({
+      src,
+      thumbnail,
+      alt,
+    })),
+  }),
+);
 
 export const metadata: Metadata = {
   title: {
@@ -93,7 +116,7 @@ const structuredData = {
       url: 'https://forevershining.org',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://forevershining.org/ico/forever-transparent-logo.png',
+        url: 'https://forevershining.org/ico/forever-transparent-logo-bw.png',
       },
       sameAs: socialProfiles,
       contactPoint: businessContactsByPriority.map((contact) => ({
@@ -139,11 +162,11 @@ const structuredData = {
       makesOffer: [
         {
           '@type': 'Offer',
-          url: 'https://forevershining.org/bronze-plaque/select-shape',
+          url: 'https://forevershining.org/memorials/headstones',
           itemOffered: {
             '@type': 'Product',
-            name: 'Bronze Plaques',
-            category: 'Memorial plaque',
+            name: 'Custom Granite Headstones',
+            category: 'Memorial headstone',
           },
         },
         {
@@ -151,17 +174,17 @@ const structuredData = {
           url: 'https://forevershining.org/memorials/plaques',
           itemOffered: {
             '@type': 'Product',
-            name: 'Memorial Plaques',
-            category: 'Plaque',
+            name: 'Bronze & Granite Memorial Plaques',
+            category: 'Memorial plaque',
           },
         },
         {
           '@type': 'Offer',
-          url: 'https://forevershining.org/memorials/headstones',
+          url: 'https://forevershining.org/memorials/full-monuments',
           itemOffered: {
             '@type': 'Product',
-            name: 'Headstones',
-            category: 'Memorial headstone',
+            name: 'Full Granite Monuments',
+            category: 'Memorial monument',
           },
         },
       ],
@@ -203,21 +226,36 @@ const structuredData = {
 export default function Page() {
   return (
     <>
+      <link
+        rel="preload"
+        as="image"
+        href="/videos/hero-garden-v9-poster.webp"
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
+      <a
+        href="#main-content"
+        className="fixed top-4 left-4 z-[10001] -translate-y-24 rounded-md bg-[#cfac6c] px-4 py-2 font-semibold text-slate-950 transition-transform focus:translate-y-0"
+      >
+        Skip to main content
+      </a>
+      <MemorialPublicHeader />
       <main
         id="main-content"
         className="day:bg-[#f8f6f0] day:text-[#1d1a17] min-h-screen bg-[#0c0b0a] text-white"
       >
         <HomeSplash />
-        <HomeHeadstoneShapes />
-        <HomeReviews />
         <HomeProductSection />
-        <HomeTutorial />
         <HomeAiPromptSection />
-        <HomeGallery />
+        <HomeReviews />
+        <HomeHeadstoneShapes />
+        <HomeTutorial />
+        <HomeGallery
+          categories={homeGalleryCategories}
+          totalCount={totalGalleryCount}
+        />
         <HomeFooterSections />
       </main>
       <HomeFooter />

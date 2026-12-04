@@ -13,7 +13,7 @@ import DesignViewTracker from '#/components/designs/DesignViewTracker';
 import DesignsIndexMobileNavToggle from '#/components/designs/DesignsIndexMobileNavToggle';
 import ServerDesignsTreeNav from '#/components/designs/ServerDesignsTreeNav';
 
-const BRONZE_PLAQUE_FINISH = 'Clear lacquer seal over natural aluminium';
+const BRONZE_PLAQUE_FINISH = 'Clear lacquer seal over natural aluminum';
 
 /**
  * Format slug for display - convert kebab-case to Title Case
@@ -397,7 +397,7 @@ export default async function SavedDesignPage({
           { '@type': 'PropertyValue', name: 'Finish', value: finish },
           {
             '@type': 'PropertyValue',
-            name: 'Personalisation',
+            name: 'Personalization',
             value: 'Inscriptions, verses, motifs',
           },
           ...(design.hasMotifs
@@ -416,6 +416,13 @@ export default async function SavedDesignPage({
         image: [`${baseUrl}/screenshots/v2026-3d/${design.id}.png`],
         sku: sku,
         mpn: sku,
+        offers: {
+          '@type': 'Offer',
+          url: canonicalUrl,
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+          seller: { '@id': `${baseUrl}#organization` },
+        },
       },
       // BreadcrumbList Schema
       {
@@ -457,8 +464,6 @@ export default async function SavedDesignPage({
         contentUrl: `${baseUrl}/screenshots/v2026-3d/${design.id}.png`,
         name: `${productTitle} Preview`,
         description: `Preview of ${formattedH1.toLowerCase()}`,
-        width: '1200',
-        height: '630',
       },
       // Organization Schema
       {
@@ -466,12 +471,54 @@ export default async function SavedDesignPage({
         '@id': `${baseUrl}#organization`,
         name: 'Forever Shining',
         url: baseUrl,
-        logo: { '@type': 'ImageObject', url: `${baseUrl}/logo.png` },
+        logo: {
+          '@type': 'ImageObject',
+          url: `${baseUrl}/ico/forever-transparent-logo-bw.png`,
+        },
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'Customer Service',
           availableLanguage: ['English'],
         },
+      },
+      // FAQPage Schema
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: `What inscription length fits on the ${categoryTitle}${shapeName ? ` (${shapeName})` : ''}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `This ${categoryTitle.toLowerCase()} design accommodates ${design.inscriptionCount <= 2 ? 'short to medium' : design.inscriptionCount <= 4 ? 'medium length' : 'multiple'} inscriptions comfortably. We recommend keeping individual lines to 30-40 characters for optimal readability.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Can I change fonts and motifs on this design?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes. You can choose from 10+ professional memorial fonts, adjust text sizes, and select from over 5,000 motifs in the interactive 3D design studio with instant preview.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `How long does ${material.toLowerCase()} last outdoors?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `${material} memorials are built for lasting outdoor durability in cemetery environments, with minimal annual maintenance required.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: "What's the typical lead time and delivery process?",
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Standard production time is typically 2-4 weeks after proof approval, with delivery and installation options confirmed with your quote.',
+            },
+          },
+        ],
       },
     ],
   };
@@ -479,6 +526,12 @@ export default async function SavedDesignPage({
   return (
     <>
       <DesignViewTracker designId={designId} />
+      <a
+        href="#main-content"
+        className="fixed top-4 left-4 z-[10001] -translate-y-24 rounded-md bg-[#cfac6c] px-4 py-2 font-semibold text-slate-950 transition-transform focus:translate-y-0"
+      >
+        Skip to main content
+      </a>
       {/* Preload hero image for LCP optimization */}
       <link
         rel="preload"
@@ -488,8 +541,12 @@ export default async function SavedDesignPage({
       />
 
       {/* Preconnect to asset domains for faster resource loading */}
-      <link rel="preconnect" href={process.env.NEXT_PUBLIC_BASE_URL || ''} />
-      <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_BASE_URL || ''} />
+      {process.env.NEXT_PUBLIC_BASE_URL && (
+        <>
+          <link rel="preconnect" href={process.env.NEXT_PUBLIC_BASE_URL} />
+          <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_BASE_URL} />
+        </>
+      )}
 
       {/* JSON-LD Structured Data */}
       <script
@@ -812,7 +869,7 @@ export default async function SavedDesignPage({
             <li>✓ Unlimited revisions before you approve</li>
             <li>✓ Free digital proof before manufacturing</li>
             <li>✓ Delivery options confirmed with your quote</li>
-            <li>✓ Clear itemised pricing before manufacture</li>
+            <li>✓ Clear itemized pricing before manufacture</li>
           </ul>
 
           <StartSavedDesignButton

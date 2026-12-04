@@ -20,7 +20,7 @@ export function DesignDetailImage({
     <img
       src={src}
       alt={`${title} — 3D preview`}
-      className="h-auto max-h-[45vh] w-auto max-w-full object-contain"
+      className="h-auto max-h-[34vh] w-auto max-w-full object-contain sm:max-h-[45vh]"
       loading="eager"
     />
   );
@@ -54,8 +54,8 @@ export default function DesignDetailHeader({
   const parent = links.at(-1);
   return (
     <header className="day:border-[#e2dad0] relative z-10 border-b border-white/10">
-      <div className="container mx-auto max-w-7xl px-4 pt-20 pb-4 md:px-8 md:py-8">
-        <div className="mb-7 flex items-center justify-between gap-4">
+      <div className="container mx-auto max-w-7xl px-4 pt-14 pb-4 md:px-8 md:py-8">
+        <div className="mb-4 flex items-center justify-between gap-4 md:mb-7">
           <nav
             className="hidden min-w-0 items-center gap-2 text-sm text-[#a89d8d] md:flex"
             aria-label="Breadcrumb"

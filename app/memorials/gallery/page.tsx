@@ -5,9 +5,9 @@ import MemorialPublicHeader from '#/components/MemorialPublicHeader';
 import categories from '#/app/_internal/home-gallery.json';
 
 export const metadata: Metadata = {
-  title: 'Memorial Gallery | Forever Shining',
+  title: 'Memorial Gallery',
   description:
-    'Explore headstones, plaques, full monuments, urns, and pet memorials created by Forever Shining. Browse photos by category and find inspiration for a personal tribute.',
+    'Explore completed headstones, plaques, full monuments, urns, and pet memorials created by Forever Shining. Browse real installations by category.',
   alternates: { canonical: 'https://forevershining.org/memorials/gallery' },
   openGraph: {
     title: 'Memorial Gallery | Forever Shining',
@@ -27,8 +27,20 @@ export default async function MemorialGalleryPage({
   searchParams: Promise<{ category?: string | string[] }>;
 }) {
   const { category } = await searchParams;
+  const galleryCategories = categories
+    .filter((group) => !['pinnaroo', 'images'].includes(group.id))
+    .map((group) => ({
+      id: group.id,
+      name: group.name,
+      images: group.images.map(({ src, thumbnail, alt }) => ({
+        src,
+        thumbnail,
+        alt,
+      })),
+    }));
+
   const initialCategory =
-    categories.find((group) => group.id === category)?.id ?? 'all';
+    galleryCategories.find((group) => group.id === category)?.id ?? 'all';
 
   const baseUrl = 'https://forevershining.org';
   const canonicalUrl = `${baseUrl}/memorials/gallery`;
@@ -77,10 +89,17 @@ export default async function MemorialGalleryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
+      <a
+        href="#main-content"
+        className="fixed top-4 left-4 z-[10001] -translate-y-24 rounded-md bg-[#cfac6c] px-4 py-2 font-semibold text-slate-950 transition-transform focus:translate-y-0"
+      >
+        Skip to main content
+      </a>
       <MemorialPublicHeader activeType="gallery" />
       <main id="main-content">
         <HomeGallery
           key={initialCategory}
+          categories={galleryCategories}
           standalone
           initialCategory={initialCategory}
         />

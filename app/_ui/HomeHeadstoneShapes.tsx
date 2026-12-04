@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
-import { data } from '#/app/_internal/_data';
 import { getDesignerProductStepHref } from '#/lib/designer-product-routes';
 import {
   BLUE_PEARL_TEXTURE,
@@ -12,11 +11,11 @@ import {
 } from '#/lib/headstone-constants';
 
 const featuredShapes = [
-  { id: '38', label: 'Heart-Shaped Headstone' },
-  { id: '10', label: 'Serpentine-Shaped Headstone' },
-  { id: '55', label: 'Butterfly-Shaped Headstone' },
-  { id: '56', label: 'Pentagon-Shaped Headstone' },
-  { id: '36', label: 'Cross-Shaped Headstone' },
+  { id: '38', label: 'Heart-Shaped Headstone', image: 'headstone_27.svg' },
+  { id: '10', label: 'Serpentine-Shaped Headstone', image: 'serpentine.svg' },
+  { id: '55', label: 'Butterfly-Shaped Headstone', image: 'headstone_46.svg' },
+  { id: '56', label: 'Pentagon-Shaped Headstone', image: 'military/pentagon.svg' },
+  { id: '36', label: 'Cross-Shaped Headstone', image: 'headstone_25.svg' },
 ];
 
 export default function HomeHeadstoneShapes() {
@@ -52,40 +51,35 @@ export default function HomeHeadstoneShapes() {
           </label>
         </div>
         <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
-          {featuredShapes.map(({ id, label }) => {
-            const shape = data.shapes.find((item) => item.id === id);
-            if (!shape) return null;
-
-            return (
-              <li key={id}>
-                <Link
-                  href={`${designerHref}?shapeId=${id}`}
-                  prefetch={false}
-                  className="group block h-full overflow-hidden rounded-sm border border-white/15 hover:border-[#cfac6c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfac6c] day:border-[#d5c9b7] day:bg-white day:hover:border-[#8a651f] day:focus-visible:outline-[#8a651f]"
-                >
-                  <div className="relative aspect-[4/3] bg-[#e8e2d5]">
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-4 bg-cover bg-center mask-contain mask-center mask-no-repeat sm:inset-6"
-                      style={{
-                        backgroundImage: `url("${textureUrl}")`,
-                        maskImage: `url("${SHAPES_BASE}${shape.image}")`,
-                      }}
-                    />
-                  </div>
-                  <div className="px-3 py-3 sm:px-4">
-                    <h3 className="font-serif text-xl text-white day:text-[#1d1a17]">
-                      {label}
-                    </h3>
-                    <span className="mt-1 flex items-center gap-1.5 text-sm text-[#e6cb8b] group-hover:underline day:text-[#78541c]">
-                      Customize in 3D
-                      <ArrowRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
+          {featuredShapes.map(({ id, label, image }) => (
+            <li key={id}>
+              <Link
+                href={`${designerHref}?shapeId=${id}`}
+                prefetch={false}
+                className="group block h-full overflow-hidden rounded-sm border border-white/15 hover:border-[#cfac6c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfac6c] day:border-[#d5c9b7] day:bg-white day:hover:border-[#8a651f] day:focus-visible:outline-[#8a651f]"
+              >
+                <div className="relative aspect-[4/3] bg-[#e8e2d5]">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-4 bg-cover bg-center mask-contain mask-center mask-no-repeat sm:inset-6"
+                    style={{
+                      backgroundImage: `url("${textureUrl}")`,
+                      maskImage: `url("${SHAPES_BASE}${image}")`,
+                    }}
+                  />
+                </div>
+                <div className="px-3 py-3 sm:px-4">
+                  <h3 className="font-serif text-xl text-white day:text-[#1d1a17]">
+                    {label}
+                  </h3>
+                  <span className="mt-1 flex items-center gap-1.5 text-sm text-[#e6cb8b] group-hover:underline day:text-[#78541c]">
+                    Customize in 3D
+                    <ArrowRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

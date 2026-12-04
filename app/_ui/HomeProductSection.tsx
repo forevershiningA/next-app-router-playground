@@ -8,7 +8,7 @@ import type { ProductPriceSample } from '#/lib/types/pricing';
 
 function formatSamplePrice(sample?: ProductPriceSample) {
   if (!sample || !sample.price) return null;
-  const currency = sample.currency || 'AUD';
+  const currency = sample.currency || 'USD';
   const prefix =
     currency === 'EUR'
       ? '€'
@@ -18,6 +18,12 @@ function formatSamplePrice(sample?: ProductPriceSample) {
           ? 'US$'
           : '$';
   return `${prefix}${Math.round(sample.price).toLocaleString('en-US')}`;
+}
+
+function formatSampleDimensions(width: number, height: number) {
+  const widthIn = Math.round(width / 25.4);
+  const heightIn = Math.round(height / 25.4);
+  return `${widthIn}″ × ${heightIn}″ (${width} × ${height} mm)`;
 }
 
 export default async function HomeProductSection() {
@@ -43,7 +49,7 @@ export default async function HomeProductSection() {
               Popular Memorial Styles
             </h2>
             <p className="day:text-[#625a51] mt-4 text-base leading-relaxed text-white/70">
-              Select any base style below to personalize dimensions, stone colours,
+              Select any base style below to personalize dimensions, stone colors,
               photo laser etchings, and heartfelt inscriptions with immediate pricing.
             </p>
           </div>
@@ -119,7 +125,7 @@ export default async function HomeProductSection() {
                             {formatSamplePrice(priceSample)}
                           </span>
                           <span className="day:text-[#756c62] ml-1.5 text-xs text-white/50">
-                            ({priceSample.width} × {priceSample.height} mm)
+                            ({formatSampleDimensions(priceSample.width, priceSample.height)})
                           </span>
                         </div>
                       ) : (
@@ -140,9 +146,9 @@ export default async function HomeProductSection() {
 
                       <Link
                         href={product.learnMoreHref}
-                        className="day:text-[#756c62] day:hover:text-[#1d1a17] text-center text-xs text-white/50 transition-colors hover:text-white"
+                        className="day:text-[#756c62] day:hover:text-[#1d1a17] inline-flex min-h-10 items-center justify-center py-2 text-center text-xs text-white/60 transition-colors hover:text-white"
                       >
-                        Learn more about this category →
+                        Explore {product.name} →
                       </Link>
                     </div>
                   </div>

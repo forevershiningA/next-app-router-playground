@@ -19,9 +19,9 @@ export default function HomeTutorial() {
 
   return (
     <section
-      id="how-it-works-tutorial"
+      id="how-it-works"
       aria-labelledby="tutorial-heading"
-      className="day:border-[#e2dad0] day:bg-[#f8f6f0] border-t border-b border-white/10 bg-[#12100e] py-16 sm:py-20"
+      className="day:border-[#e2dad0] day:bg-[#f8f6f0] scroll-mt-24 border-t border-b border-white/10 bg-[#12100e] py-16 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
@@ -80,7 +80,10 @@ export default function HomeTutorial() {
         </div>
 
         {/* Video Tutorial Interactive Player */}
-        <div className="day:border-[#e2dad0] day:bg-white day:shadow-sm mt-12 overflow-hidden rounded-sm border border-white/10 bg-[#171512] p-6 lg:p-8">
+        <div
+          id="video-tutorials"
+          className="day:border-[#e2dad0] day:bg-white day:shadow-sm mt-12 scroll-mt-24 overflow-hidden rounded-sm border border-white/10 bg-[#171512] p-6 lg:p-8"
+        >
           <div className="grid gap-6 border-b border-white/10 pb-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end day:border-[#ebe4da]">
             <div>
               <p className="day:text-[#8a651f] text-xs font-semibold tracking-wider text-[#cfac6c] uppercase">
@@ -102,10 +105,10 @@ export default function HomeTutorial() {
                   ref={tutorialVideoRef}
                   controls
                   playsInline
-                  preload="metadata"
+                  preload="none"
                   poster="/videos/tutorial-add-inscription-poster.webp"
                   className="aspect-[8/5] w-full bg-black object-cover"
-                  aria-label="Tutorial showing how to add and position a personalised inscription in the 3D memorial designer"
+                  aria-label="Tutorial showing how to add and position a personalized inscription in the 3D memorial designer"
                 >
                   <source
                     src="/videos/tutorial-add-inscription.webm"
@@ -121,7 +124,7 @@ export default function HomeTutorial() {
               <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h4 className="day:text-[#1d1a17] font-serif text-lg font-medium text-white">
-                    Add a personalised inscription
+                    Add a personalized inscription
                   </h4>
                   <p className="day:text-[#625a51] text-xs text-white/60">
                     Write your message, adjust size, position directly on stone, and review in 3D.

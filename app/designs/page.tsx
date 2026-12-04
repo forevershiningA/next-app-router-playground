@@ -18,7 +18,7 @@ import {
 import DesignsIndexMobileNavToggle from '#/components/designs/DesignsIndexMobileNavToggle';
 import ServerDesignsTreeNav from '#/components/designs/ServerDesignsTreeNav';
 import { ThemeToggle } from '#/components/theme/ThemeToggle';
-import { data } from '#/app/_internal/_data';
+import HomeFooter from '#/app/_ui/HomeFooter';
 import {
   getCategoryTitle,
   getListedCategoryGroups,
@@ -50,7 +50,7 @@ const PRODUCT_SLUG_TO_ID: Record<string, string> = {
 
 function formatSamplePrice(sample?: ProductPriceSample) {
   if (!sample || !sample.price) return null;
-  const currency = sample.currency || 'AUD';
+  const currency = sample.currency || 'USD';
   const prefix =
     currency === 'EUR'
       ? '€'
@@ -60,6 +60,12 @@ function formatSamplePrice(sample?: ProductPriceSample) {
           ? 'US$'
           : '$';
   return `${prefix}${Math.round(sample.price).toLocaleString('en-US')}`;
+}
+
+function formatSampleDimensions(width: number, height: number) {
+  const widthIn = Math.round(width / 25.4);
+  const heightIn = Math.round(height / 25.4);
+  return `${widthIn}″ × ${heightIn}″ (${width} × ${height} mm)`;
 }
 
 function matchesDesignSearch(
@@ -81,10 +87,6 @@ function matchesDesignSearch(
     .includes(needle);
 }
 
-const selectProductImageById = new Map(
-  data.products.map((product) => [product.id, product.image] as const),
-);
-
 export async function generateMetadata({
   searchParams,
 }: {
@@ -93,39 +95,17 @@ export async function generateMetadata({
   const { q } = await searchParams;
   const hasSearchQuery = typeof q === 'string' && Boolean(q.trim());
   const totalDesigns = getSeoReadyDesigns().length;
-  
+
   const title = 'Headstone & Grave Marker Designs | Forever Shining USA';
   const description = `Browse ${totalDesigns.toLocaleString()} custom headstone, grave marker and memorial plaque designs for US families. Personalize inscriptions, motifs and photos online with live 3D preview.`;
-  
-  // Generate keywords from actual data
-  const keywords = [
-    'memorial designs',
-    'headstone designs',
-    'memorial plaque gallery',
-    'traditional engraved headstone',
-    'laser etched memorial',
-    'bronze memorial plaque',
-    'custom headstone',
-    'granite headstone designs',
-    'cemetery monument',
-    'personalized memorial',
-    'headstone inscriptions',
-    'memorial motifs',
-    '3D headstone preview',
-    'cemetery headstone',
-    'grave marker designs',
-    'memorial stone design',
-    'headstone designer usa',
-    'custom grave markers usa',
-  ];
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://forevershining.org';
   const canonicalUrl = `${baseUrl}/designs`;
+  const previewImage = '/webp/products/APP_ID_4-big.webp';
 
   return {
     title: { absolute: title },
     description,
-    keywords: keywords.join(', '),
     openGraph: {
       title,
       description,
@@ -133,11 +113,18 @@ export async function generateMetadata({
       siteName: 'Forever Shining',
       locale: 'en_US',
       type: 'website',
+      images: [
+        {
+          url: previewImage,
+          alt: 'Custom headstone and memorial plaque designs by Forever Shining',
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [previewImage],
     },
     alternates: {
       canonical: canonicalUrl,
@@ -181,39 +168,53 @@ export default async function DesignsPage({
 
     return (
       <>
+        <a
+          href="#main-content"
+          className="fixed top-4 left-4 z-[10001] -translate-y-24 rounded-md bg-[#cfac6c] px-4 py-2 font-semibold text-slate-950 transition-transform focus:translate-y-0"
+        >
+          Skip to main content
+        </a>
         <DesignsIndexMobileNavToggle />
         <aside
-          className="fixed left-0 top-0 z-10 hidden h-full flex-col border-r border-slate-200 md:block"
+          className="day:border-[#e2dad0] fixed left-0 top-0 z-10 hidden h-full flex-col border-r border-white/10 md:block"
           style={{ width: '400px' }}
         >
           <ServerDesignsTreeNav maxDesignLinksPerCategory={0} />
         </aside>
 
-        <main className="min-h-screen bg-[#f7f5f0] md:ml-[400px]">
-          <div className="container mx-auto max-w-7xl px-4 pb-14 pt-20 md:px-8 md:py-12">
-            <nav className="mb-8 flex items-center gap-2 text-sm text-stone-500" aria-label="Breadcrumb">
-              <Link href="/" className="font-light tracking-wide transition-colors hover:text-stone-950">
-                Home
-              </Link>
-              <ChevronRightIcon className="h-4 w-4" />
-              <Link href="/designs" className="font-light tracking-wide transition-colors hover:text-stone-950">
-                Memorial Designs
-              </Link>
-              <ChevronRightIcon className="h-4 w-4" />
-              <span className="font-medium tracking-wide text-stone-950">Search</span>
-            </nav>
+        <main
+          id="main-content"
+          className="day:bg-[#f7f5f0] day:text-stone-950 min-h-screen bg-[#0d0c0b] text-white md:ml-[400px]"
+        >
+          <div className="container mx-auto max-w-7xl px-4 pb-14 pt-14 md:px-8 md:py-12">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 md:mb-8">
+              <nav className="flex flex-wrap items-center gap-2 text-sm text-[#756c62]" aria-label="Breadcrumb">
+                <Link href="/" className="day:hover:text-stone-950 font-light tracking-wide transition-colors hover:text-[#cfac6c]">
+                  Home
+                </Link>
+                <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
+                <Link href="/designs" className="day:hover:text-stone-950 font-light tracking-wide transition-colors hover:text-[#cfac6c]">
+                  Memorial Designs
+                </Link>
+                <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
+                <span aria-current="page" className="day:text-stone-950 font-medium tracking-wide text-[#c0b39f]">
+                  Search
+                </span>
+              </nav>
+              <ThemeToggle inline />
+            </div>
 
             <header className="mb-8 max-w-4xl">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#9b7a24]">
+              <p className="day:text-[#9b7a24] mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#cfac6c]">
                 Search memorial designs
               </p>
-              <h1 className="mb-5 font-serif text-4xl font-light tracking-tight text-stone-950 md:text-6xl">
-                Custom Headstone & Memorial Design Results for &quot;{query}&quot;
+              <h1 className="day:text-stone-950 mb-5 font-serif text-3xl font-light tracking-tight text-white sm:text-4xl md:text-5xl">
+                Custom Headstone &amp; Memorial Design Results for &quot;{query}&quot;
               </h1>
-              <p className="max-w-3xl text-lg font-light leading-relaxed text-stone-700 md:text-xl">
+              <p className="day:text-stone-700 max-w-3xl text-base font-light leading-relaxed text-[#c3bbb0] md:text-lg">
                 Browse matching memorial templates and designs published by creators.
               </p>
-              <p className="mt-5 text-sm font-light text-stone-600">
+              <p className="day:text-stone-600 mt-4 text-sm font-light text-white/60">
                 {totalResults.toLocaleString()} matching designs shown
               </p>
             </header>
@@ -332,6 +333,9 @@ export default async function DesignsPage({
             )}
           </div>
         </main>
+        <div className="md:ml-[400px]">
+          <HomeFooter />
+        </div>
       </>
     );
   }
@@ -369,59 +373,64 @@ export default async function DesignsPage({
         'Yes. Designs can be opened in the online designer to review the layout, personalize the wording and preview the memorial before requesting a proof or placing an order.',
     },
   ];
-  const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: 'Custom Headstone & Memorial Designs',
-      description:
-        'Browse customizable headstone, grave marker, plaque and monument designs by product, memorial theme, material and finish.',
-      url: `${baseUrl}/designs`,
-      mainEntity: {
-        '@type': 'ItemList',
-        itemListElement: productGroups.map(([productSlug, productDesigns], index) => {
-          const product = getProductSeoInfo(productSlug);
-          return {
-            '@type': 'ListItem',
-            position: index + 1,
-            name: product.name,
-            url: `${baseUrl}/designs/${productSlug}`,
-            numberOfItems: productDesigns.length,
-          };
-        }),
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${baseUrl}/designs#collection`,
+        name: 'Custom Headstone & Memorial Designs',
+        description:
+          'Browse customizable headstone, grave marker, plaque and monument designs by product, memorial theme, material and finish.',
+        url: `${baseUrl}/designs`,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: productGroups.length,
+          itemListElement: productGroups.map(([productSlug], index) => {
+            const product = getProductSeoInfo(productSlug);
+            const productId = PRODUCT_SLUG_TO_ID[productSlug] || '4';
+            return {
+              '@type': 'ListItem',
+              position: index + 1,
+              name: product.name,
+              url: `${baseUrl}/designs/${productSlug}`,
+              image: `${baseUrl}/webp/products/APP_ID_${productId}-big.webp`,
+            };
+          }),
+        },
       },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: baseUrl,
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Memorial Designs',
-          item: `${baseUrl}/designs`,
-        },
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqItems.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.answer,
-        },
-      })),
-    },
-  ];
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${baseUrl}/designs#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: baseUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Memorial Designs',
+            item: `${baseUrl}/designs`,
+          },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${baseUrl}/designs#faq`,
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      },
+    ],
+  };
 
   return (
     <>
@@ -429,6 +438,12 @@ export default async function DesignsPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
+      <a
+        href="#main-content"
+        className="fixed top-4 left-4 z-[10001] -translate-y-24 rounded-md bg-[#cfac6c] px-4 py-2 font-semibold text-slate-950 transition-transform focus:translate-y-0"
+      >
+        Skip to main content
+      </a>
       <DesignsIndexMobileNavToggle />
       <aside
         className="day:border-[#e2dad0] fixed left-0 top-0 z-10 hidden h-full flex-col border-r border-white/10 md:block"
@@ -437,16 +452,21 @@ export default async function DesignsPage({
         <ServerDesignsTreeNav maxDesignLinksPerCategory={0} />
       </aside>
 
-      <main className="day:bg-[#f8f6f0] day:text-[#1d1a17] min-h-screen bg-[#0d0c0b] text-white md:ml-[400px]">
-        <div className="container mx-auto max-w-7xl px-4 pt-20 pb-16 md:px-8 md:py-12">
+      <main
+        id="main-content"
+        className="day:bg-[#f8f6f0] day:text-[#1d1a17] min-h-screen bg-[#0d0c0b] text-white md:ml-[400px]"
+      >
+        <div className="container mx-auto max-w-7xl px-4 pt-14 pb-16 md:px-8 md:py-12">
           {/* Breadcrumb & Theme Toggle */}
-          <div className="mb-6 flex items-center justify-between gap-4">
-            <nav className="flex items-center gap-2 text-sm text-[#756c62]" aria-label="Breadcrumb">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <nav className="flex flex-wrap items-center gap-2 text-sm text-[#756c62]" aria-label="Breadcrumb">
               <Link href="/" className="day:hover:text-[#1d1a17] transition-colors hover:text-[#cfac6c]">
                 Home
               </Link>
-              <ChevronRightIcon className="h-3.5 w-3.5 text-[#a89d8d]" />
-              <span className="day:text-[#1d1a17] font-medium text-[#c0b39f]">Memorial Designs</span>
+              <ChevronRightIcon className="h-3.5 w-3.5 text-[#a89d8d]" aria-hidden="true" />
+              <span aria-current="page" className="day:text-[#1d1a17] font-medium text-[#c0b39f]">
+                Memorial Designs
+              </span>
             </nav>
             <ThemeToggle inline />
           </div>
@@ -474,25 +494,25 @@ export default async function DesignsPage({
             {/* 4 Pillars of Assurance */}
             <div className="day:border-[#dcd3c4] mt-8 grid w-full grid-cols-2 gap-3.5 border-t border-white/10 pt-5 sm:grid-cols-4">
               <div className="flex items-center gap-2">
-                <ShieldCheckIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" />
+                <ShieldCheckIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" aria-hidden="true" />
                 <span className="day:text-[#38332d] text-xs font-medium text-white/90">
                   30-Year Guarantee
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <ClipboardDocumentCheckIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" />
+                <ClipboardDocumentCheckIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" aria-hidden="true" />
                 <span className="day:text-[#38332d] text-xs font-medium text-white/90">
                   Cemetery Approval
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <CubeIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" />
+                <CubeIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" aria-hidden="true" />
                 <span className="day:text-[#38332d] text-xs font-medium text-white/90">
                   Full 3D Real-time
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircleIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" />
+                <CheckCircleIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" aria-hidden="true" />
                 <span className="day:text-[#38332d] text-xs font-medium text-white/90">
                   Architectural Proof
                 </span>
@@ -535,31 +555,12 @@ export default async function DesignsPage({
                   <Link
                     key={query}
                     href={`/designs?q=${encodeURIComponent(query)}`}
-                    className="day:border-[#e4ddd2] day:bg-[#f6f2ea] day:text-[#6f511c] day:hover:border-[#cfac6c] rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-white/80 transition-colors hover:border-[#cfac6c] hover:text-[#f0d89f]"
+                    className="day:border-[#e4ddd2] day:bg-[#f6f2ea] day:text-[#6f511c] day:hover:border-[#cfac6c] inline-flex min-h-9 items-center rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-white/80 transition-colors hover:border-[#cfac6c] hover:text-[#f0d89f]"
                   >
                     {query.charAt(0).toUpperCase() + query.slice(1)}
                   </Link>
                 ))}
               </div>
-            </div>
-          </section>
-
-          <section aria-labelledby="design-creator-invitation" className="mb-14 flex flex-col gap-4 border-y border-[#cfac6c]/30 py-5 day:border-[#dcd3c4] xl:flex-row xl:items-center xl:justify-between xl:gap-6">
-            <div>
-              <h2 id="design-creator-invitation" className="font-serif text-2xl text-white day:text-[#1d1a17]">
-                Design memorials in your own style
-              </h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#c3bbb0] day:text-[#5c544a]">
-                Bring your language, lettering and local traditions to life in 3D. Create a profile to introduce yourself and your work.
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3">
-              <Link href="/my-account/creator" className="inline-flex min-h-11 items-center rounded-sm bg-[#cfac6c] px-4 text-sm font-semibold text-[#14120e] transition-colors hover:bg-[#e0c48c] day:bg-[#1d1a17] day:text-white day:hover:bg-[#342e26]">
-                Set up your creator profile
-              </Link>
-              <Link href="/select-product" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
-                Open 3D designer
-              </Link>
             </div>
           </section>
 
@@ -578,7 +579,7 @@ export default async function DesignsPage({
             </div>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {productGroups.map(([productSlug, productDesigns]) => {
+              {productGroups.map(([productSlug, productDesigns], index) => {
                 const product = getProductSeoInfo(productSlug);
                 const categories = getListedCategoryGroups(productDesigns);
                 const productId = PRODUCT_SLUG_TO_ID[productSlug] || '4';
@@ -599,6 +600,7 @@ export default async function DesignsPage({
                         src={imageSrc}
                         alt={product.name}
                         fill
+                        priority={index < 3}
                         className="object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-105"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       />
@@ -625,7 +627,7 @@ export default async function DesignsPage({
                       </div>
 
                       <div className="day:border-[#ebe4da] mt-6 border-t border-white/10 pt-4">
-                        <div className="mb-3 flex items-baseline justify-between">
+                        <div className="mb-3 flex items-baseline justify-between gap-2">
                           {priceSample ? (
                             <div>
                               <span className="day:text-[#756c62] block text-[11px] uppercase tracking-wider text-white/50">
@@ -635,7 +637,7 @@ export default async function DesignsPage({
                                 {formatSamplePrice(priceSample)}
                               </span>
                               <span className="day:text-[#756c62] ml-1.5 text-xs text-white/50">
-                                ({priceSample.width} × {priceSample.height} mm)
+                                ({formatSampleDimensions(priceSample.width, priceSample.height)})
                               </span>
                             </div>
                           ) : (
@@ -643,7 +645,7 @@ export default async function DesignsPage({
                               Custom sizing available
                             </span>
                           )}
-                          <span className="day:text-[#756c62] text-xs text-white/60">
+                          <span className="day:text-[#756c62] shrink-0 text-xs text-white/60">
                             {productDesigns.length.toLocaleString()} designs
                           </span>
                         </div>
@@ -660,6 +662,26 @@ export default async function DesignsPage({
                   </article>
                 );
               })}
+            </div>
+          </section>
+
+          {/* Creator Invitation */}
+          <section aria-labelledby="design-creator-invitation" className="mb-14 flex flex-col gap-4 border-y border-[#cfac6c]/30 py-5 day:border-[#dcd3c4] xl:flex-row xl:items-center xl:justify-between xl:gap-6">
+            <div>
+              <h2 id="design-creator-invitation" className="font-serif text-2xl text-white day:text-[#1d1a17]">
+                Design memorials in your own style
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#c3bbb0] day:text-[#5c544a]">
+                Bring your language, lettering and local traditions to life in 3D. Create a profile to introduce yourself and your work.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3">
+              <Link href="/my-account/creator" className="inline-flex min-h-11 items-center rounded-sm bg-[#cfac6c] px-4 text-sm font-semibold text-[#14120e] transition-colors hover:bg-[#e0c48c] day:bg-[#1d1a17] day:text-white day:hover:bg-[#342e26]">
+                Set up your creator profile
+              </Link>
+              <Link href="/select-product" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+                Open 3D designer
+              </Link>
             </div>
           </section>
 
@@ -695,7 +717,7 @@ export default async function DesignsPage({
                     <div className="mt-4 flex items-center justify-end">
                       <span className="day:text-[#8a651f] inline-flex items-center text-xs font-semibold tracking-wider text-[#cfac6c] uppercase">
                         <span>View</span>
-                        <ChevronRightIcon className="ml-1 h-3.5 w-3.5" />
+                        <ChevronRightIcon className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </div>
                   </Link>
@@ -759,24 +781,26 @@ export default async function DesignsPage({
                 <div className="mt-4 space-y-2 text-xs">
                   <a
                     href="tel:+16473880931"
-                    className="day:text-[#1d1a17] flex items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
+                    className="day:text-[#1d1a17] inline-flex min-h-9 items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
                   >
-                    <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" />
+                    <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" aria-hidden="true" />
                     <span>North America: (+1) 647 388 0931</span>
                   </a>
+                  <br />
                   <a
                     href="tel:+61861910396"
-                    className="day:text-[#1d1a17] flex items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
+                    className="day:text-[#1d1a17] inline-flex min-h-9 items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
                   >
-                    <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" />
-                    <span>Australia & International: +61 8 6191 0396</span>
+                    <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" aria-hidden="true" />
+                    <span>Australia &amp; International: +61 8 6191 0396</span>
                   </a>
+                  <br />
                   <a
-                    href="mailto:admin@forevershining.com.au"
-                    className="day:text-[#1d1a17] flex items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
+                    href="mailto:admin@bronze-plaque.com"
+                    className="day:text-[#1d1a17] inline-flex min-h-9 items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
                   >
-                    <EnvelopeIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" />
-                    <span>admin@forevershining.com.au</span>
+                    <EnvelopeIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" aria-hidden="true" />
+                    <span>admin@bronze-plaque.com</span>
                   </a>
                 </div>
               </div>
@@ -792,7 +816,7 @@ export default async function DesignsPage({
                     key={item.question}
                     className="day:border-[#e4ddd2] day:bg-white rounded-sm border border-white/10 bg-[#141311] p-5 transition-colors"
                   >
-                    <summary className="day:text-[#1d1a17] cursor-pointer text-sm font-medium text-white focus:outline-none">
+                    <summary className="day:text-[#1d1a17] cursor-pointer rounded-sm text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfac6c]">
                       {item.question}
                     </summary>
                     <p className="day:text-[#625a51] mt-3 text-sm leading-relaxed text-white/70">
@@ -805,6 +829,9 @@ export default async function DesignsPage({
           </section>
         </div>
       </main>
+      <div className="md:ml-[400px]">
+        <HomeFooter />
+      </div>
     </>
   );
 }

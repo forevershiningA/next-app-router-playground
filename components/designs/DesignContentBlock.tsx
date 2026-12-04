@@ -140,19 +140,22 @@ export default function DesignContentBlock({
     }
     
     // Edge finish
-    if (material.includes('granite')) {
+    const isBronze = material.includes('bronze');
+    const isStainless = material.includes('stainless');
+    const isGranite = material.includes('granite') || (!isBronze && !isStainless);
+    if (isGranite) {
       specs['Edge'] = 'Polished or pitched edge';
-    } else if (material.includes('bronze')) {
+    } else if (isBronze) {
       specs['Edge'] = 'Smooth cast edge';
     } else {
       specs['Edge'] = 'Brushed or polished edge';
     }
     
     // Other specs
-    specs['Warranty'] = '10-year manufacturer warranty';
+    specs['Warranty'] = '30-year manufacturer warranty';
     specs['Lead Time'] = '2-3 weeks (standard), 1 week (express available)';
     specs['Installation'] = 'Professional installation recommended';
-    specs['Customisation'] = 'Inscriptions, motifs, photos, and border options';
+    specs['Customization'] = 'Inscriptions, motifs, photos, and border options';
     
     return specs;
   };
@@ -168,14 +171,17 @@ export default function DesignContentBlock({
   // Generate care and longevity content
   const generateCareContent = () => {
     const material = simplifiedProductName.toLowerCase();
+    const isBronze = material.includes('bronze');
+    const isStainless = material.includes('stainless');
+    const isGranite = material.includes('granite') || (!isBronze && !isStainless);
     const finish = material.includes('laser') ? 'laser-etched' : 'traditional engraved';
-    
-    if (material.includes('granite')) {
+
+    if (isGranite) {
       return {
         title: 'Care & Longevity: Why Granite Lasts',
-        content: `${finish.charAt(0).toUpperCase() + finish.slice(1)} black granite memorials are renowned for their exceptional durability and longevity. Granite is one of the hardest natural stones, with a Mohs hardness rating of 6-7, making it highly resistant to weathering, erosion, and environmental damage. ${finish === 'laser-etched' ? 'Laser etching penetrates deep into the granite surface (typically 0.5-1mm), creating permanent markings that will not fade or wear away. The laser removes the polished surface layer, exposing the lighter granite beneath, which creates a lasting contrast that remains legible for centuries.' : 'Traditional hand engraving cuts deep into the granite, creating permanent inscriptions that resist weathering and remain clearly legible for generations.'} With minimal maintenance—typically just an annual gentle wash with water and a soft brush—your granite memorial will maintain its appearance for over 100 years. The natural density of granite prevents moisture absorption, eliminating issues with freeze-thaw damage common in softer materials.`
+        content: `${finish.charAt(0).toUpperCase() + finish.slice(1)} granite memorials are renowned for their exceptional durability and longevity. Granite is one of the hardest natural stones, with a Mohs hardness rating of 6-7, making it highly resistant to weathering, erosion, and environmental damage. ${finish === 'laser-etched' ? 'Laser etching penetrates deep into the granite surface (typically 0.5-1mm), creating permanent markings that will not fade or wear away. The laser removes the polished surface layer, exposing the lighter granite beneath, which creates a lasting contrast that remains legible for centuries.' : 'Traditional hand engraving cuts deep into the granite, creating permanent inscriptions that resist weathering and remain clearly legible for generations.'} With minimal maintenance—typically just an annual gentle wash with water and a soft brush—your granite memorial will maintain its appearance for over 100 years. The natural density of granite prevents moisture absorption, eliminating issues with freeze-thaw damage common in softer materials.`
       };
-    } else if (material.includes('bronze')) {
+    } else if (isBronze) {
       return {
         title: 'Care & Longevity: Bronze Excellence',
         content: isBronzePlaqueDesign
@@ -213,11 +219,13 @@ export default function DesignContentBlock({
         answer: `Absolutely! This design is fully ${locale.spellings.customise}able. You can choose from 10+ professional fonts suitable for memorials, adjust text sizes, and select from over 5,000 motifs including religious symbols, flora, fauna, and custom imagery. ${design.hasMotifs ? 'This design already includes motifs which you can keep, replace, or remove.' : 'You can easily add motifs to personalize your memorial.'} All changes are made through our interactive design tool with instant preview.`
       },
       {
-        question: `How long does ${isLaser ? 'laser-etched black granite' : isBronze ? 'bronze' : simplifiedProductName.toLowerCase()} last outdoors?`,
+        question: `How long does ${isLaser ? 'laser-etched black granite' : isBronze ? 'bronze' : material.includes('stainless') ? 'stainless steel' : 'traditional engraved granite'} last outdoors?`,
         answer: isLaser 
           ? 'Laser-etched black granite memorials are exceptionally durable with an expected lifespan exceeding 100-200 years. The laser etching penetrates 0.5-1mm deep into the granite surface, creating permanent markings that resist weathering, fading, and environmental damage. Granite has a Mohs hardness rating of 6-7, making it highly resistant to erosion. With minimal maintenance (annual gentle wash), your memorial will maintain its appearance for generations.'
           : isBronze
           ? 'Bronze memorials can last 200+ years when properly maintained. Bronze naturally develops a protective patina over time that actually enhances longevity. The cast bronze construction is highly resistant to corrosion and weathering. Regular cleaning with mild soap maintains the finish, and professional refinishing services can restore original luster if desired.'
+          : !material.includes('stainless')
+          ? 'Traditional engraved granite memorials are exceptionally durable with an expected lifespan of 100+ years. Deep engraving cuts permanently into natural granite (Mohs hardness 6-7), resisting weathering, freeze-thaw cycles, and erosion. An annual gentle wash with water and a soft brush is all that is needed to keep the stone legible for generations.'
           : `${simplifiedProductName} memorials are built for lasting durability in outdoor conditions. With proper care and maintenance, expect a lifespan of 50+ years. The materials are selected specifically for weather resistance and longevity in cemetery environments.`
       },
       {

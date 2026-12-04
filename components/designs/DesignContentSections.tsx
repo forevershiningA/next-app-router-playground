@@ -248,7 +248,7 @@ export default function DesignContentSections({
                   <div className="aspect-square overflow-hidden bg-slate-100">
                     <img
                       src={`/screenshots/v2026-3d/${catDesign.id}_small.png`}
-                      alt={catDesign.title}
+                      alt={`${catDesign.shapeName ? `${formatShapeName(catDesign.shapeName)} ` : ''}${catDesign.title} memorial design`}
                       className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
                     />
@@ -358,7 +358,7 @@ export default function DesignContentSections({
         {showCatalogTagline && (
           <div className="py-8 text-center">
             <p className="text-sm font-light text-slate-600">
-              Free proofing • Fast delivery • 10-year warranty
+              Free proofing • Carefully arranged delivery • 30-year warranty
             </p>
           </div>
         )}

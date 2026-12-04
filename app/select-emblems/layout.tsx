@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Select Emblem – Bronze Plaque Emblems | Forever Shining',
+  title: 'Select Emblem – Bronze Plaque Emblems',
   description:
     'Choose from over 230 bronze emblem designs for your plaque. Religious, floral, animal and custom motifs available.',
 };

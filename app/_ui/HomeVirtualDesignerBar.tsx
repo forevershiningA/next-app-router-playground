@@ -53,8 +53,6 @@ const ROTATING_PLACEHOLDERS = [
   'e.g. Companion headstone for John and Mary Smith with base vases',
   'e.g. Family full monument for the Anderson family in African Black',
   'e.g. Laser-etched granite headstone for Helen Davis 1948 — 2020',
-  'e.g. Tablica pamiątkowa z brązu dla Jerzego Nowickiego 1938 — 2019',
-  'e.g. Nagrobek podwójny dla Stanisława i Marii Kowalskich',
 ];
 
 function openDraftDatabase(): Promise<IDBDatabase> {
@@ -189,34 +187,21 @@ export default function HomeVirtualDesignerBar() {
         <div className="day:via-[#cfac6c]/40 absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#cfac6c]/60 to-transparent" />
 
         <div className="flex flex-col gap-4">
-          {/* Header Row: Refined AI Tag, Compassionate Subtitle & Clean Informational Trust Badges */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="day:border-[#cfac6c]/40 day:bg-[#cfac6c]/10 day:text-[#8a651f] inline-flex items-center gap-1.5 rounded-full border border-[#cfac6c]/30 bg-[#cfac6c]/10 px-3 py-1 text-[11px] font-semibold tracking-wider text-[#e5ca8a] uppercase">
-                <SparklesIcon className="day:text-[#8a651f] h-3.5 w-3.5 text-[#cfac6c]" />
-                <span>AI Design Assistant</span>
-              </span>
-              <span className="day:text-[#554e44] text-xs font-normal text-[#cfc5b6]">
-                Describe your memorial idea to generate an instant 3D design
-              </span>
-            </div>
-
-            {/* Informational Trust Badges — Frameless, understated micro-indicators */}
-            <div className="hidden sm:inline-flex items-center gap-2.5 text-xs font-normal text-[#756c60] day:text-[#756c60] dark:text-[#a89d8d]">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <CubeTransparentIcon className="h-3.5 w-3.5 text-[#cfac6c]" />
-                <span>Instant 3D Preview</span>
-              </span>
-              <span className="text-[#cfc5b7] day:text-[#cfc5b7] dark:text-[#554e44] select-none">•</span>
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <ShieldCheckIcon className="h-3.5 w-3.5 text-[#cfac6c]" />
-                <span>Stonemason Guidelines</span>
-              </span>
-            </div>
+          {/* Header Row: Clean Informational Trust Badges */}
+          <div className="hidden items-center justify-end gap-2.5 text-xs font-normal text-[#a89d8d] day:text-[#756c60] sm:flex">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <CubeTransparentIcon className="h-3.5 w-3.5 text-[#cfac6c]" aria-hidden="true" />
+              <span>Instant 3D Preview</span>
+            </span>
+            <span className="text-[#554e44] day:text-[#cfc5b7] select-none" aria-hidden="true">•</span>
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <ShieldCheckIcon className="h-3.5 w-3.5 text-[#cfac6c]" aria-hidden="true" />
+              <span>Stonemason Guidelines</span>
+            </span>
           </div>
 
           {/* Integrated Modern Input & CTA (Perplexity / ChatGPT Pattern) */}
-          <form onSubmit={(e) => handleSubmit(e)} className="relative mt-0.5">
+          <form onSubmit={(e) => handleSubmit(e)} className="relative">
             {/* Outer container: rounded-[18px] with p-1.5 (6px) padding */}
             <div className="day:border-[#cfc5b7] day:bg-white day:shadow-[0_2px_10px_rgba(40,30,20,0.05)] relative flex flex-col sm:flex-row items-stretch sm:items-center rounded-[18px] border border-white/20 bg-white/[0.06] p-1.5 transition-all duration-200 focus-within:border-[#cfac6c] focus-within:ring-2 focus-within:ring-[#cfac6c]/25">
               <input
@@ -224,6 +209,7 @@ export default function HomeVirtualDesignerBar() {
                 type="text"
                 value={command}
                 onChange={(e) => setCommand(e.target.value)}
+                aria-label="Describe your memorial design idea"
                 placeholder={ROTATING_PLACEHOLDERS[placeholderIndex]}
                 className="day:text-[#1d1a17] day:placeholder-[#8e8476] min-w-0 flex-1 border-0 bg-transparent px-3.5 py-2.5 text-sm text-[#f4eee4] placeholder-[#8e8476] transition-colors !outline-none focus:!outline-none focus-visible:!outline-none !ring-0 focus:!ring-0 focus-visible:!ring-0"
                 style={{ outline: 'none', boxShadow: 'none' }}
@@ -265,7 +251,7 @@ export default function HomeVirtualDesignerBar() {
                   inputRef.current?.focus();
                 }}
                 disabled={loading}
-                className="day:border-[#e5e0d7] day:bg-[#f5f3ef] day:text-[#423b33] day:hover:border-[#cfac6c] day:hover:bg-[#eae5dd] day:hover:text-[#1d1a17] group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11.5px] font-medium text-[#cfc4b4] transition-all duration-150 hover:border-[#cfac6c]/60 hover:bg-white/[0.08] hover:text-[#f3d48f] hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                className="day:border-[#e5e0d7] day:bg-[#f5f3ef] day:text-[#423b33] day:hover:border-[#cfac6c] day:hover:bg-[#eae5dd] day:hover:text-[#1d1a17] group inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#cfc4b4] transition-all duration-150 hover:border-[#cfac6c]/60 hover:bg-white/[0.08] hover:text-[#f3d48f] hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <PlusIcon className="day:text-[#8a7f72] day:group-hover:text-[#1d1a17] h-3 w-3 text-[#a89d8d] transition-colors group-hover:text-[#cfac6c]" />
                 <span>{sample.label}</span>

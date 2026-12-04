@@ -53,7 +53,7 @@ export const useHeadstoneStore = create<HeadstoneState>()((set, get, api) => ({
 
 // Expose for Playwright batch screenshot automation (dev only)
 if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
-  const automationWindow = window as Window & {
+  const automationWindow = window as unknown as Window & {
     __headstoneStore?: typeof useHeadstoneStore;
   };
   automationWindow.__headstoneStore = useHeadstoneStore;

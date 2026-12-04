@@ -72,7 +72,7 @@ async function buildDescriptionMap(productIds: string[]) {
 }
 
 export const metadata: Metadata = {
-  title: 'Headstones, Plaques & Monuments – Choose a Product | Forever Shining',
+  title: 'Headstones, Plaques & Monuments – Choose a Product',
   description: 'Select from our range of memorial products including headstones, plaques, urns and full monuments. Each product crafted with care and precision.',
 };
 

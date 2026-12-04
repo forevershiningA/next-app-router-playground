@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Forever Shining',
+  title: 'Privacy Policy',
   description:
     'Learn how Forever Shining collects, uses, stores, and protects personal information.',
   alternates: {

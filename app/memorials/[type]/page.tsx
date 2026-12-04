@@ -13,6 +13,7 @@ import {
   EnvelopeIcon,
 } from '@heroicons/react/24/outline';
 import PublicHeader from '#/components/MemorialPublicHeader';
+import HomeFooter from '#/app/_ui/HomeFooter';
 import {
   getMemorialTypePageData,
   isMemorialTypeSlug,
@@ -68,10 +69,10 @@ const memorialBuyingGuidance: Record<
   },
   'full-monuments': {
     summary:
-      'Full monuments combine an upright memorial with base, ledger, kerb or matching stone components. They need more planning than a single headstone because proportions, installation and cemetery approval all affect the final design.',
+      'Full monuments combine an upright memorial with base, ledger, curb or matching stone components. They need more planning than a single headstone because proportions, installation and cemetery approval all affect the final design.',
     points: [
       'Use full monuments when the family wants a larger memorial presence and matching stonework.',
-      'Confirm cemetery rules for kerbs, ledgers, foundations and maximum plot coverage.',
+      'Confirm cemetery rules for curbs, ledgers, foundations and maximum plot coverage.',
       'Keep the inscription hierarchy clear so names and dates remain readable across the larger layout.',
     ],
   },
@@ -104,7 +105,7 @@ function productDesignerUrl(productId: string) {
 
 function formatSamplePrice(sample?: ProductPriceSample) {
   if (!sample || !sample.price) return null;
-  const currency = sample.currency || 'AUD';
+  const currency = sample.currency || 'USD';
   const prefix =
     currency === 'EUR'
       ? '€'
@@ -114,6 +115,12 @@ function formatSamplePrice(sample?: ProductPriceSample) {
           ? 'US$'
           : '$';
   return `${prefix}${Math.round(sample.price).toLocaleString('en-US')}`;
+}
+
+function formatSampleDimensions(width: number, height: number) {
+  const widthIn = Math.round(width / 25.4);
+  const heightIn = Math.round(height / 25.4);
+  return `${widthIn}″ × ${heightIn}″ (${width} × ${height} mm)`;
 }
 
 export function generateStaticParams() {
@@ -133,9 +140,8 @@ export async function generateMetadata({
   const guidance = memorialBuyingGuidance[type];
   const categoryDetails = CATEGORY_DETAILS[type];
 
-  const title = categoryDetails
-    ? `${categoryDetails.heroHeadline} | Forever Shining`
-    : `${page.title} | Forever Shining`;
+  const pageTitle = categoryDetails ? categoryDetails.heroHeadline : page.title;
+  const fullTitle = `${pageTitle} | Forever Shining`;
   const description = categoryDetails
     ? categoryDetails.heroSubheadline
     : guidance
@@ -143,14 +149,18 @@ export async function generateMetadata({
       : page.intro;
 
   return {
-    title,
+    title: pageTitle,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: { 'en-US': url, 'x-default': url },
+    },
     openGraph: {
-      title,
+      title: fullTitle,
       description,
       url,
       siteName: 'Forever Shining',
+      locale: 'en_US',
       type: 'website',
       images: page.gallery.map((image) => ({
         url: image.src,
@@ -159,10 +169,19 @@ export async function generateMetadata({
         alt: image.alt,
       })),
     },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description,
+      images: page.gallery[0] ? [page.gallery[0].src] : undefined,
+    },
   };
 }
 
-function productTypeJsonLd(page: ReturnType<typeof getMemorialTypePageData>) {
+function productTypeJsonLd(
+  page: ReturnType<typeof getMemorialTypePageData>,
+  faqs: { question: string; answer: string }[],
+) {
   const url = `${BASE_URL}/memorials/${page.slug}`;
   const guidance = memorialBuyingGuidance[page.slug];
   const description = guidance ? guidance.summary : page.intro;
@@ -218,9 +237,31 @@ function productTypeJsonLd(page: ReturnType<typeof getMemorialTypePageData>) {
         '@id': `${url}#breadcrumb`,
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
-          { '@type': 'ListItem', position: 2, name: page.title, item: url },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Memorials',
+            item: `${BASE_URL}/memorials`,
+          },
+          { '@type': 'ListItem', position: 3, name: page.title, item: url },
         ],
       },
+      ...(faqs.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${url}#faq`,
+              mainEntity: faqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: faq.answer,
+                },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }
@@ -259,19 +300,27 @@ export default async function MemorialTypePage({ params }: PageProps) {
     }));
 
   return (
-    <main
-      className="day:bg-[#f8f6f0] day:text-[#1d1a17] min-h-screen bg-[#0d0c0b] text-white"
-      data-seo-page="true"
-      data-memorials-page="true"
-    >
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productTypeJsonLd(page)),
+          __html: JSON.stringify(productTypeJsonLd(page, categoryDetails.faqs)),
         }}
       />
-
+      <a
+        href="#main-content"
+        className="fixed top-4 left-4 z-[10001] -translate-y-24 rounded-md bg-[#cfac6c] px-4 py-2 font-semibold text-slate-950 transition-transform focus:translate-y-0"
+      >
+        Skip to main content
+      </a>
       <PublicHeader activeType={page.slug} />
+
+      <main
+        id="main-content"
+        className="day:bg-[#f8f6f0] day:text-[#1d1a17] min-h-screen bg-[#0d0c0b] text-white"
+        data-seo-page="true"
+        data-memorials-page="true"
+      >
 
       {/* ========================================================================= */}
       {/* 1. HERO SECTION                                                          */}
@@ -298,7 +347,7 @@ export default async function MemorialTypePage({ params }: PageProps) {
             <span className="day:text-[#a89d8d] mx-2 text-[#635c52]" aria-hidden="true">
               /
             </span>
-            <span className="day:text-[#1d1a17] font-medium text-[#e4dbcd]">
+            <span aria-current="page" className="day:text-[#1d1a17] font-medium text-[#e4dbcd]">
               {page.title}
             </span>
           </nav>
@@ -307,7 +356,7 @@ export default async function MemorialTypePage({ params }: PageProps) {
             {/* Left Column: Headline, Description & CTAs */}
             <div className="flex flex-col items-start">
               <span className="day:border-[#d0c2ad] day:bg-[#e8e0d1] day:text-[#74551d] mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#cfac6c]/40 bg-[#cfac6c]/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#e6cb8b] uppercase">
-                <SparklesIcon className="size-3.5" />
+                <SparklesIcon className="size-3.5" aria-hidden="true" />
                 Handcrafted Precision · 3D Online Studio
               </span>
 
@@ -342,25 +391,25 @@ export default async function MemorialTypePage({ params }: PageProps) {
               {/* Trust Badges */}
               <div className="day:border-[#dcd3c4] mt-10 grid w-full grid-cols-2 gap-3 border-t border-white/10 pt-6 sm:grid-cols-4 sm:gap-4">
                 <div className="flex items-center gap-2">
-                  <ShieldCheckIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" />
+                  <ShieldCheckIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" aria-hidden="true" />
                   <span className="day:text-[#38332d] text-xs font-medium text-white/90">
                     30-Year Guarantee
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <ClipboardDocumentCheckIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" />
+                  <ClipboardDocumentCheckIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" aria-hidden="true" />
                   <span className="day:text-[#38332d] text-xs font-medium text-white/90">
                     Cemetery Approval
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CubeIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" />
+                  <CubeIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" aria-hidden="true" />
                   <span className="day:text-[#38332d] text-xs font-medium text-white/90">
                     Full 3D Real-time
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircleIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" />
+                  <CheckCircleIcon className="day:text-[#8a651f] size-5 shrink-0 text-[#cfac6c]" aria-hidden="true" />
                   <span className="day:text-[#38332d] text-xs font-medium text-white/90">
                     Architectural Proof
                   </span>
@@ -391,9 +440,9 @@ export default async function MemorialTypePage({ params }: PageProps) {
 
                 <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
                   <div>
-                    <h3 className="day:text-[#1d1a17] font-serif text-lg font-medium text-white sm:text-xl">
+                    <h2 className="day:text-[#1d1a17] font-serif text-lg font-medium text-white sm:text-xl">
                       {flagshipProduct.displayName}
-                    </h3>
+                    </h2>
                     <p className="day:text-[#6a6053] mt-1 text-xs text-white/60">
                       {PRODUCT_BADGES[flagshipProduct.id]?.highlight ||
                         flagshipProduct.description}
@@ -504,7 +553,7 @@ export default async function MemorialTypePage({ params }: PageProps) {
                             {formatSamplePrice(priceSample)}
                           </span>
                           <span className="day:text-[#756c62] ml-1.5 text-xs text-white/50">
-                            ({priceSample.width} × {priceSample.height} mm)
+                            ({formatSampleDimensions(priceSample.width, priceSample.height)})
                           </span>
                         </div>
                       ) : (
@@ -752,24 +801,26 @@ export default async function MemorialTypePage({ params }: PageProps) {
               <div className="mt-5 space-y-2 text-xs">
                 <a
                   href="tel:+16473880931"
-                  className="day:text-[#1d1a17] flex items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
+                  className="day:text-[#1d1a17] inline-flex min-h-9 items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
                 >
-                  <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" />
+                  <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" aria-hidden="true" />
                   <span>North America: (+1) 647 388 0931</span>
                 </a>
+                <br />
                 <a
                   href="tel:+61861910396"
-                  className="day:text-[#1d1a17] flex items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
+                  className="day:text-[#1d1a17] inline-flex min-h-9 items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
                 >
-                  <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" />
-                  <span>Australia & International: +61 8 6191 0396</span>
+                  <PhoneIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" aria-hidden="true" />
+                  <span>Australia &amp; International: +61 8 6191 0396</span>
                 </a>
+                <br />
                 <a
-                  href="mailto:admin@forevershining.com.au"
-                  className="day:text-[#1d1a17] flex items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
+                  href="mailto:admin@bronze-plaque.com"
+                  className="day:text-[#1d1a17] inline-flex min-h-9 items-center gap-2 font-medium text-white transition-colors hover:text-[#cfac6c]"
                 >
-                  <EnvelopeIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" />
-                  <span>admin@forevershining.com.au</span>
+                  <EnvelopeIcon className="day:text-[#8a651f] size-4 text-[#cfac6c]" aria-hidden="true" />
+                  <span>admin@bronze-plaque.com</span>
                 </a>
               </div>
             </div>
@@ -816,256 +867,8 @@ export default async function MemorialTypePage({ params }: PageProps) {
           </div>
         </div>
       </section>
-
-      <PublicFooter />
-    </main>
-  );
-}
-
-function PublicFooter() {
-  return (
-    <footer className="day:border-gray-200 day:bg-gray-100 border-t border-white/10 bg-[#050402]">
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-20">
-        <div className="day:text-gray-900 grid grid-cols-1 gap-10 text-white sm:grid-cols-2 lg:grid-cols-[1fr_0.75fr_0.85fr_2.1fr]">
-          <div>
-            <Link
-              href="/"
-              className="font-serif text-2xl tracking-wide"
-              aria-label="Forever Shining home"
-            >
-              Forever Shining
-            </Link>
-            <Image
-              src="/webp/forever-logo.webp"
-              alt="Forever Shining - Design Online"
-              width={200}
-              height={120}
-              className="mt-4 h-[100px] w-auto select-none"
-              sizes="167px"
-              draggable={false}
-            />
-            <p className="day:text-gray-600 mt-4 text-sm leading-6 text-white/70">
-              Crafting lasting tributes for families around the world since
-              2005.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3 text-sm">
-              <a
-                href="https://www.instagram.com/forevershiningaus/"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Forever Shining on Instagram"
-                className="day:border-gray-300 day:text-gray-500 flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:border-[#cfac6c] hover:text-[#cfac6c]"
-              >
-                IG
-              </a>
-              <a
-                href="https://www.facebook.com/ForeverShiningAustralia/"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Forever Shining on Facebook"
-                className="day:border-gray-300 day:text-gray-500 flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:border-[#cfac6c] hover:text-[#cfac6c]"
-              >
-                FB
-              </a>
-              <a
-                href="https://www.pinterest.com/forevershining1/"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Forever Shining on Pinterest"
-                className="day:border-gray-300 day:text-gray-500 flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:border-[#cfac6c] hover:text-[#cfac6c]"
-              >
-                PI
-              </a>
-              <a
-                href="https://twitter.com/ForeverShiningA"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Forever Shining on X"
-                className="day:border-gray-300 day:text-gray-500 flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:border-[#cfac6c] hover:text-[#cfac6c]"
-              >
-                X
-              </a>
-              <a
-                href="https://www.youtube.com/@forevershining/featured"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Forever Shining on YouTube"
-                className="day:border-gray-300 day:text-gray-500 flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-white/80 transition-colors hover:border-[#cfac6c] hover:text-[#cfac6c]"
-              >
-                YT
-              </a>
-            </div>
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold tracking-[0.24em] text-[#cfac6c] uppercase">
-              Memorials
-            </p>
-            <ul className="day:text-gray-600 mt-4 space-y-2 text-sm text-white/70">
-              <li>
-                <Link
-                  href="/memorials"
-                  className="day:hover:text-gray-900 font-medium hover:text-white"
-                >
-                  All Memorials Catalog
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/memorials/headstones"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Headstones
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/memorials/plaques"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Plaques
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/memorials/urns"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Urns
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/memorials/full-monuments"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Full Monuments
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/memorials/pet-memorials"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Pet Memorials
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold tracking-[0.24em] text-[#cfac6c] uppercase">
-              Help & Guides
-            </p>
-            <ul className="day:text-gray-600 mt-4 space-y-2 text-sm text-white/70">
-              <li>
-                <Link
-                  href="/designs/guide/design-your-own"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  How it Works
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/designs/guide/pricing"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Pricing Guide
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/designs/guide/cemetery-regulations"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Cemetery Regulations
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/designs/guide/buying-guide"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Buying Guide
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/terms"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Terms & Conditions
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/privacy"
-                  className="day:hover:text-gray-900 hover:text-white"
-                >
-                  Privacy Policy
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="lg:min-w-0">
-            <p className="text-sm font-semibold tracking-[0.24em] text-[#cfac6c] uppercase">
-              Get in Touch
-            </p>
-            <div className="day:text-gray-600 mt-4 text-sm text-white/75">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <a
-                    href="tel:+16473880931"
-                    className="day:text-gray-900 block text-lg font-semibold text-white hover:text-[#cfac6c]"
-                  >
-                    (+1) 647 388 0931
-                  </a>
-                  <a
-                    href="mailto:admin@bronze-plaque.com"
-                    className="mt-2 block hover:text-[#cfac6c]"
-                  >
-                    admin@bronze-plaque.com
-                  </a>
-                  <p className="mt-2 leading-6">
-                    1101 Eagle Ridge Drive
-                    <br />
-                    Oshawa Ontario L1K 0L8
-                  </p>
-                </div>
-                <div className="day:border-gray-200 border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
-                  <a
-                    href="tel:+61861910396"
-                    className="day:text-gray-900 block text-lg font-semibold text-white hover:text-[#cfac6c]"
-                  >
-                    +61 8 6191 0396
-                  </a>
-                  <a
-                    href="mailto:admin@forevershining.com.au"
-                    className="mt-2 block hover:text-[#cfac6c]"
-                  >
-                    admin@forevershining.com.au
-                  </a>
-                  <p className="mt-2 leading-6">
-                    1/44 Port Kembla Dve
-                    <br />
-                    Bibra Lake WA 6163
-                  </p>
-                </div>
-              </div>
-              <p className="day:text-gray-500 mt-4 leading-6 text-white/55">
-                Serving families across the United States and Canada, with
-                international support available for Australia and Europe.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="day:border-gray-200 day:text-gray-500 mt-10 border-t border-white/10 pt-5 text-xs text-white/50">
-          © 2026 Forever Shining. All rights reserved.
-        </div>
-      </div>
-    </footer>
+      </main>
+      <HomeFooter />
+    </>
   );
 }

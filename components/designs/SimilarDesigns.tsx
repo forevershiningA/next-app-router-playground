@@ -31,7 +31,7 @@ export default function SimilarDesigns({
               <div className="relative aspect-[4/3] bg-stone-100">
                 <Image
                   src={`/screenshots/v2026-3d/${design.id}_small.png`}
-                  alt=""
+                  alt={`${design.shapeName ? `${formatSlug(design.shapeName)} ` : ''}${design.title} memorial preview`}
                   fill
                   sizes="(min-width: 1280px) 300px, (min-width: 768px) 35vw, 50vw"
                   className="object-contain p-2"

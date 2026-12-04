@@ -1,12 +1,15 @@
 import { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import CategoryReturnFocus from '#/components/designs/CategoryReturnFocus';
+import CategoryDesignGrid, {
+  type CategoryGridDesign,
+} from '#/components/designs/CategoryDesignGrid';
 import MobileNavToggle from '#/components/shared/MobileNavToggle';
 import ServerDesignsTreeNav from '#/components/designs/ServerDesignsTreeNav';
 import { ThemeToggle } from '#/components/theme/ThemeToggle';
+import HomeFooter from '#/app/_ui/HomeFooter';
 import {
   getCategoryDescription,
   getCategorySeoCopy,
@@ -32,16 +35,42 @@ export function generateStaticParams() {
 
 export const dynamicParams = true;
 
-function formatSlugForDisplay(slug: string): string {
-  if (!slug) return 'Memorial Design';
+const MINOR_WORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'of',
+  'in',
+  'on',
+  'to',
+  'by',
+  'at',
+  'or',
+  'as',
+  'for',
+  'and',
+]);
 
-  return slug
-    .split('-')
+function formatWords(words: string[]): string {
+  // Strip trailing numeric duplicate suffix (e.g., "in-loving-memory-4" -> "In Loving Memory")
+  const cleaned =
+    words.length > 1 && /^\d+$/.test(words[words.length - 1])
+      ? words.slice(0, -1)
+      : words;
+
+  return cleaned
     .map((word, index) => {
-      if (word.length <= 2 && index > 0) return word;
+      if (index > 0 && MINOR_WORDS.has(word.toLowerCase())) {
+        return word.toLowerCase();
+      }
       return word.charAt(0).toUpperCase() + word.slice(1);
     })
     .join(' ');
+}
+
+function formatSlugForDisplay(slug: string): string {
+  if (!slug) return 'Memorial Design';
+  return formatWords(slug.split('-'));
 }
 
 function formatShapeName(shapeName: string): string {
@@ -71,12 +100,7 @@ function formatDesignTitle(design: {
 
   const rest = slugWords.slice(shapeWords.length);
   const shapePart = formatShapeName(design.shapeName);
-  const restPart = rest
-    .map((word, index) => {
-      if (word.length <= 2 && index > 0) return word;
-      return word.charAt(0).toUpperCase() + word.slice(1);
-    })
-    .join(' ');
+  const restPart = formatWords(rest);
 
   return restPart ? `${shapePart} - ${restPart}` : shapePart;
 }
@@ -133,38 +157,22 @@ export async function generateMetadata({
   );
   const title = `${searchTitle} | Forever Shining`;
 
-  // Build description
-  const description = category === 'butterfly-memorial' && productInfo.kind === 'headstone'
-    ? `Explore ${designCount} butterfly headstone ${designNoun} in ${productInfo.finish}. Compare shapes and layouts, then personalize a design with a 3D preview.`
-    : `Browse ${designCount} ${categoryTitle.toLowerCase()} ${productInfo.kind} ${designNoun} in ${productInfo.finish}. ${categoryDesc} Customize online with inscriptions, motifs, photos and live preview.`;
-
-  // Build keywords
-  const keywords = [
-    categoryTitle.toLowerCase(),
-    `${categoryTitle.toLowerCase()} ${productInfo.kind}`,
-    `${categoryTitle.toLowerCase()} memorial`,
-    productInfo.finish,
-    productInfo.shortName.toLowerCase(),
-    `${productInfo.kind} designs`,
-    'memorial designs',
-    'granite headstone',
-    'black granite',
-    'custom headstone',
-    'personalized memorial',
-    'cemetery headstone',
-    'grave marker',
-    'memorial stone',
-    'headstone inscriptions',
-  ].join(', ');
+  // Build concise description (~145-160 chars)
+  const description =
+    category === 'butterfly-memorial' && productInfo.kind === 'headstone'
+      ? `Explore ${designCount} butterfly headstone ${designNoun} in ${productInfo.finish}. Compare shapes and personalize your memorial in 3D.`
+      : `Browse ${designCount} ${categoryTitle.toLowerCase()} ${productInfo.kind} ${designNoun} in ${productInfo.finish}. Personalize inscriptions, motifs and photos in 3D.`;
 
   // Build canonical URL
   const baseUrl = 'https://forevershining.org';
   const canonicalUrl = `${baseUrl}/designs/${productSlug}/${category}`;
+  const previewImage = designs[0]
+    ? `/screenshots/v2026-3d/${designs[0].id}.png`
+    : '/backgrounds/tree-2916763_1920.webp';
 
   return {
     title: searchTitle,
     description,
-    keywords,
     alternates: {
       canonical: canonicalUrl,
       languages: { 'x-default': canonicalUrl, 'en-US': canonicalUrl },
@@ -176,8 +184,19 @@ export async function generateMetadata({
       siteName: 'Forever Shining',
       locale: 'en_US',
       type: 'website',
+      images: [
+        {
+          url: previewImage,
+          alt: `${searchTitle} preview`,
+        },
+      ],
     },
-    twitter: { card: 'summary_large_image', title, description },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [previewImage],
+    },
     robots: isIndexableCategoryDesignSet(designs)
       ? undefined
       : { index: false, follow: true },
@@ -261,21 +280,52 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     ],
   };
 
+  const gridDesigns: CategoryGridDesign[] = designs.map((design) => ({
+    id: design.id,
+    productSlug: design.productSlug,
+    category: design.category,
+    slug: design.slug,
+    title: formatDesignTitle(design),
+    shapeLabel: design.shapeName ? formatShapeName(design.shapeName) : null,
+    inscriptionCount: design.inscriptionCount,
+    hasPhoto: design.hasPhoto,
+    hasAdditions: design.hasAdditions,
+    motifs: design.motifNames.slice(0, 4),
+  }));
+
+  const guideCopy = categorySeoCopy ?? {
+    intro: `Every ${categoryTitle.toLowerCase()} ${productInfo.kind} template above is a customizable starting point crafted in ${productInfo.finish}. Open any layout in our 3D studio to edit names, dates, verses, fonts, and motifs with live pricing.`,
+    points: [
+      `Compare shapes and inscription balance across ${designs.length} ready-to-personalize ${categoryTitle.toLowerCase()} layouts.`,
+      'Adjust lettering, swap decorative motifs, or add portrait photos while viewing realistic 3D stone lighting.',
+      'Request a free digital proof and cemetery compliance check before manufacturing begins.',
+    ],
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
+      <a
+        href="#main-content"
+        className="fixed top-4 left-4 z-[10001] -translate-y-24 rounded-md bg-[#cfac6c] px-4 py-2 font-semibold text-slate-950 transition-transform focus:translate-y-0"
+      >
+        Skip to main content
+      </a>
       <MobileNavToggle desktopSidebar>
-        <ServerDesignsTreeNav />
+        <ServerDesignsTreeNav maxDesignLinksPerCategory={0} />
       </MobileNavToggle>
 
-      <main className="day:bg-[#f8f6f0] day:text-[#1d1a17] min-h-screen overflow-y-auto bg-[#0d0c0b] text-white md:ml-[400px]">
-        <div className="container mx-auto max-w-7xl px-4 pt-20 pb-16 md:px-8 md:py-12">
-          <div className="mb-8 flex items-center justify-between gap-4">
+      <main
+        id="main-content"
+        className="day:bg-[#f8f6f0] day:text-[#1d1a17] min-h-screen overflow-y-auto bg-[#0d0c0b] text-white md:ml-[400px]"
+      >
+        <div className="container mx-auto max-w-7xl px-4 pt-14 pb-16 md:px-8 md:py-12">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 md:mb-8">
             <nav
-              className="flex items-center gap-2 text-sm text-[#756c62]"
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#756c62]"
               aria-label="Breadcrumb"
             >
               <Link
@@ -284,30 +334,33 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               >
                 Home
               </Link>
-              <ChevronRightIcon className="h-3.5 w-3.5 text-[#a89d8d]" />
+              <ChevronRightIcon className="h-3.5 w-3.5 text-[#a89d8d]" aria-hidden="true" />
               <Link
                 href="/designs"
                 className="day:hover:text-[#1d1a17] transition-colors hover:text-[#cfac6c]"
               >
                 Memorial Designs
               </Link>
-              <ChevronRightIcon className="h-3.5 w-3.5 text-[#a89d8d]" />
+              <ChevronRightIcon className="h-3.5 w-3.5 text-[#a89d8d]" aria-hidden="true" />
               <Link
                 href={`/designs/${productSlug}`}
                 className="day:hover:text-[#1d1a17] transition-colors hover:text-[#cfac6c]"
               >
                 {productInfo.name}
               </Link>
-              <ChevronRightIcon className="h-3.5 w-3.5 text-[#a89d8d]" />
-              <span className="day:text-[#1d1a17] font-medium text-[#c0b39f]">
+              <ChevronRightIcon className="h-3.5 w-3.5 text-[#a89d8d]" aria-hidden="true" />
+              <span
+                aria-current="page"
+                className="day:text-[#1d1a17] font-medium text-[#c0b39f]"
+              >
                 {categoryTitle}
               </span>
             </nav>
             <ThemeToggle inline />
           </div>
 
-          <header className="mb-12 max-w-4xl">
-            <div className="flex flex-col items-start gap-6 md:gap-7">
+          <header className="mb-10 max-w-4xl md:mb-12">
+            <div className="flex flex-col items-start gap-4 md:gap-6">
               <span className="day:border-[#d0c2ad] day:bg-[#e8e0d1] day:text-[#74551d] inline-flex items-center gap-1.5 rounded-full border border-[#cfac6c]/40 bg-[#cfac6c]/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#e6cb8b] uppercase">
                 Choose a Starting Layout
               </span>
@@ -321,9 +374,18 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               personalized with names, dates, verses, motifs and photos before
               ordering in real-time 3D.
             </p>
-            <p className="day:text-[#756c62] mt-4 text-xs text-white/50">
-              {designs.length.toLocaleString()} design {designs.length === 1 ? 'template' : 'templates'} to personalize
-            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <p className="day:text-[#756c62] text-xs text-white/60">
+                {designs.length.toLocaleString()} design {designs.length === 1 ? 'template' : 'templates'} to personalize
+              </p>
+              <Link
+                href="/select-product"
+                prefetch={false}
+                className="day:text-[#74551d] day:hover:text-[#1d1a17] text-xs font-semibold text-[#e6cb8b] underline underline-offset-4 transition-colors hover:text-white"
+              >
+                Or start from scratch in 3D →
+              </Link>
+            </div>
           </header>
 
           <section id="category-design-list" aria-labelledby="category-designs-heading">
@@ -331,104 +393,70 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             <h2 id="category-designs-heading" className="sr-only">
               {categoryTitle} design templates
             </h2>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {designs.map((design) => {
-                const title = formatDesignTitle(design);
-                const motifs = design.motifNames.slice(0, 4);
+            <CategoryDesignGrid
+              designs={gridDesigns}
+              categoryTitle={categoryTitle}
+              productKind={productInfo.kind}
+              productShortName={productInfo.shortName}
+              productFinish={productInfo.finish}
+            />
+          </section>
 
-                return (
-                  <Link
-                    key={design.id}
-                    href={`/designs/${design.productSlug}/${design.category}/${design.slug}`}
-                    className="group day:border-[#e4ddd2] day:bg-white day:shadow-sm day:hover:shadow-md flex h-full flex-col overflow-hidden rounded-sm border border-white/10 bg-[#141311] transition-all duration-300 hover:border-[#cfac6c]/60"
-                  >
-                    <div className="day:border-[#e8e2d7] day:bg-[#f6f3ed] relative aspect-[4/3] overflow-hidden border-b border-white/10 bg-[#0e0d0c]">
-                      <Image
-                        src={`/screenshots/v2026-3d/${design.id}_small.png`}
-                        alt={`${title} ${categoryTitle.toLowerCase()} ${productInfo.kind} design preview`}
-                        fill
-                        className="object-contain p-4 transition-transform duration-500 group-hover:scale-105"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                      />
-                      <div className="day:border-[#d0c2ad] day:bg-[#e8e0d1]/90 day:text-[#74551d] absolute top-3 right-3 rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-white/80 backdrop-blur-sm">
-                        {design.inscriptionCount}{' '}
-                        {design.inscriptionCount === 1
-                          ? 'inscription'
-                          : 'inscriptions'}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-1 flex-col p-6">
-                      <div className="mb-2">
-                        <span className="day:text-[#8a651f] text-[11px] font-semibold tracking-wider text-[#cfac6c] uppercase">
-                          {productInfo.shortName}
-                        </span>
-                        <h3 className="day:text-[#1d1a17] day:group-hover:text-[#8a651f] mt-1 font-serif text-lg font-normal text-white transition-colors group-hover:text-[#e6cb8b]">
-                          {title}
-                        </h3>
-                      </div>
-                      <p className="day:text-[#5c544a] mb-4 flex-1 text-xs leading-relaxed text-[#c3bbb0]">
-                        {[productInfo.finish, design.hasPhoto && 'Photo layout', design.hasAdditions && 'Includes accessories'].filter(Boolean).join(' · ')}
-                      </p>
-
-                      {motifs.length > 0 && (
-                        <div className="day:border-[#ebe5da] mb-4 flex flex-wrap gap-1 border-t border-white/5 pt-3">
-                          {motifs.map((motif) => (
-                            <span
-                              key={motif}
-                              className="day:bg-[#f1ece2] day:text-[#5c544a] rounded px-2 py-0.5 text-[10px] text-white/60"
-                            >
-                              {motif}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="day:border-[#ebe5da] mt-auto flex items-center justify-between border-t border-white/10 pt-4">
-                        <span className="day:text-[#756c62] text-xs text-white/50">
-                          Personalize in 3D
-                        </span>
-                        <span className="day:text-[#8a651f] inline-flex items-center text-xs font-semibold tracking-wider text-[#cfac6c] uppercase transition-transform group-hover:translate-x-1">
-                          Customize
-                          <ChevronRightIcon className="ml-1 h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
+          <section
+            aria-labelledby="category-guide-heading"
+            className="day:border-[#e4ddd2] day:bg-white/80 mt-12 max-w-4xl rounded-sm border border-white/10 bg-[#141311]/80 p-6 backdrop-blur-sm sm:p-8"
+          >
+            <h2
+              id="category-guide-heading"
+              className="day:text-[#1d1a17] mb-3 font-serif text-xl font-normal text-white sm:text-2xl"
+            >
+              Choosing {categoryTitle.toLowerCase()} {productInfo.kind} designs
+            </h2>
+            <p className="day:text-[#5c544a] mb-6 text-sm leading-relaxed text-[#c3bbb0]">
+              {guideCopy.intro}
+            </p>
+            <ul className="grid gap-3 text-xs leading-relaxed md:grid-cols-3">
+              {guideCopy.points.map((point) => (
+                <li
+                  key={point}
+                  className="day:border-[#cfac6c] day:text-[#5c544a] border-l-2 border-[#cfac6c] pl-3 text-[#c3bbb0]"
+                >
+                  {point}
+                </li>
+              ))}
+            </ul>
+            <div className="day:border-[#ebe5da] mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-xs">
+              <Link
+                href="/designs/guide/buying-guide"
+                className="day:text-[#74551d] day:hover:text-[#1d1a17] font-medium text-[#e6cb8b] underline underline-offset-4 transition-colors hover:text-white"
+              >
+                Memorial Buying Guide
+              </Link>
+              <Link
+                href="/designs/guide/pricing"
+                className="day:text-[#74551d] day:hover:text-[#1d1a17] font-medium text-[#e6cb8b] underline underline-offset-4 transition-colors hover:text-white"
+              >
+                Pricing Guide
+              </Link>
+              <Link
+                href="/designs/guide/cemetery-regulations"
+                className="day:text-[#74551d] day:hover:text-[#1d1a17] font-medium text-[#e6cb8b] underline underline-offset-4 transition-colors hover:text-white"
+              >
+                Cemetery Regulations
+              </Link>
+              <Link
+                href={`/designs/${productSlug}`}
+                className="day:text-[#74551d] day:hover:text-[#1d1a17] font-medium text-[#e6cb8b] underline underline-offset-4 transition-colors hover:text-white"
+              >
+                All {productInfo.name} Categories
+              </Link>
             </div>
           </section>
-          {categorySeoCopy && (
-            <section
-              aria-labelledby="category-guide-heading"
-              className="day:border-[#e4ddd2] day:bg-white/80 mb-12 max-w-4xl rounded-sm border border-white/10 bg-[#141311]/80 p-6 sm:p-8 backdrop-blur-sm"
-            >
-              <h2
-                id="category-guide-heading"
-                className="day:text-[#1d1a17] mb-3 font-serif text-xl font-normal text-white sm:text-2xl"
-              >
-                Choosing {categoryTitle.toLowerCase()} {productInfo.kind}{' '}
-                designs
-              </h2>
-              <p className="day:text-[#5c544a] mb-6 text-sm leading-relaxed text-[#c3bbb0]">
-                {categorySeoCopy.intro}
-              </p>
-              <ul className="grid gap-3 text-xs leading-relaxed md:grid-cols-3">
-                {categorySeoCopy.points.map((point) => (
-                  <li
-                    key={point}
-                    className="day:border-[#cfac6c] day:text-[#5c544a] border-l-2 border-[#cfac6c] pl-3 text-[#c3bbb0]"
-                  >
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
         </div>
       </main>
+      <div className="md:ml-[400px]">
+        <HomeFooter />
+      </div>
     </>
   );
 }

@@ -15,7 +15,7 @@ import HomeFooter from '#/app/_ui/HomeFooter';
 import ContactForm from './ContactForm';
 
 export const metadata: Metadata = {
-  title: 'Contact Memorial Specialists | Forever Shining',
+  title: 'Contact Memorial Specialists',
   description:
     'Contact Forever Shining for compassionate guidance choosing a memorial, personalizing a design, cemetery permits, or pricing. Speak with our teams in North America and Australia.',
   alternates: { canonical: 'https://forevershining.org/contact' },
