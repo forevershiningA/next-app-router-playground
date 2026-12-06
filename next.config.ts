@@ -15,6 +15,7 @@ const sentryConfig = createRequire(`${process.cwd()}/next.config.ts`)(
       tunnelRoute: string;
       authToken?: string;
       silent: boolean;
+      sourcemaps?: { disable: boolean };
       release?: {
         name?: string;
         deploy?: false | { env: string; url?: string };
@@ -60,17 +61,19 @@ const nextConfig = (phase: string) => ({
       'three',
     ],
   },
-  webpack: (config) => {
-    // Bound concurrent module work on Vercel's 8 GB builders. Webpack's
-    // default (100) can exhaust container memory even with a 4 GB JS heap.
-    // Keep the filesystem cache and allow tuning for larger builders.
+  webpack: (config, { dev }) => {
+    const vercelBuild = process.env.VERCEL === '1' && !dev;
+    // Limit concurrent module work and keep cached modules on disk on Vercel.
     const override = Number(process.env.WEBPACK_PARALLELISM || '');
     config.parallelism =
       Number.isInteger(override) && override > 0
         ? override
-        : process.env.VERCEL === '1'
-          ? 2
+        : vercelBuild
+          ? 1
           : config.parallelism;
+    if (vercelBuild && config.cache?.type === 'filesystem') {
+      config.cache.maxMemoryGenerations = 0;
+    }
 
     // Do not trigger file watching / hot recompilation on generated drafts, outputs, or test scripts
     config.watchOptions = {
@@ -231,6 +234,10 @@ export default (phase: string) => withMDX(
     tunnelRoute: '/sentry-tunnel',
     authToken: process.env.SENTRY_AUTH_TOKEN,
     silent: !process.env.CI,
+    // Source map generation increases peak memory on standard Vercel builders.
+    sourcemaps: {
+      disable: process.env.VERCEL === '1' && process.env.SENTRY_BUILD_SOURCEMAPS !== '1',
+    },
     release: {
       name: sentryReleaseName,
       deploy:
