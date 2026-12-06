@@ -1,4 +1,6 @@
 import fs from 'fs';
+import { getDesignerProductSlug } from '#/lib/designer-product-routes';
+import type { ProductPriceSample } from '#/lib/types/pricing';
 import path from 'path';
 import { DOMParser } from '@xmldom/xmldom';
 import { data, type Product } from '#/app/_internal/_data';
@@ -272,7 +274,7 @@ function shortText(value: string, max = 280) {
   return `${text.slice(0, max - 1).trim()}...`;
 }
 
-function publicProductName(name: string) {
+export function publicProductName(name: string) {
   if (name.includes('Pet Mini Headstone')) return name;
   return name.replace(/\bMini Headstone\b/g, 'Headstone');
 }
@@ -367,4 +369,25 @@ export function getMemorialTypePageData(slug: MemorialTypeSlug): MemorialTypePag
 
 export function isMemorialTypeSlug(slug: string): slug is MemorialTypeSlug {
   return Object.prototype.hasOwnProperty.call(memorialTypePages, slug);
+}
+
+export function productDesignerUrl(productId: string) {
+  const slug = getDesignerProductSlug(productId);
+  return slug
+    ? `/${slug}/select-shape`
+    : `/select-shape?productId=${productId}`;
+}
+
+export function formatSamplePrice(sample?: ProductPriceSample) {
+  if (!sample || !sample.price) return null;
+  const currency = sample.currency || 'USD';
+  const prefix =
+    currency === 'EUR'
+      ? '€'
+      : currency === 'GBP'
+        ? '£'
+        : currency === 'USD'
+          ? 'US$'
+          : '$';
+  return `${prefix}${Math.round(sample.price).toLocaleString('en-US')}`;
 }

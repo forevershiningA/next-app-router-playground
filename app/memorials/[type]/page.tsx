@@ -13,16 +13,17 @@ import {
   EnvelopeIcon,
 } from '@heroicons/react/24/outline';
 import PublicHeader from '#/components/MemorialPublicHeader';
+import MemorialFlagshipCard from '#/components/MemorialFlagshipCard';
 import HomeFooter from '#/app/_ui/HomeFooter';
 import {
+  formatSamplePrice,
   getMemorialTypePageData,
+  productDesignerUrl,
   isMemorialTypeSlug,
   memorialTypePages,
   type MemorialTypeSlug,
 } from '#/lib/memorial-product-pages';
-import { getDesignerProductSlug } from '#/lib/designer-product-routes';
 import { getProductPriceSamples } from '#/lib/server/product-pricing';
-import type { ProductPriceSample } from '#/lib/types/pricing';
 import {
   CATEGORY_DETAILS,
   PRODUCT_BADGES,
@@ -95,27 +96,6 @@ const memorialBuyingGuidance: Record<
     ],
   },
 };
-
-function productDesignerUrl(productId: string) {
-  const slug = getDesignerProductSlug(productId);
-  return slug
-    ? `/${slug}/select-shape`
-    : `/select-shape?productId=${productId}`;
-}
-
-function formatSamplePrice(sample?: ProductPriceSample) {
-  if (!sample || !sample.price) return null;
-  const currency = sample.currency || 'USD';
-  const prefix =
-    currency === 'EUR'
-      ? '€'
-      : currency === 'GBP'
-        ? '£'
-        : currency === 'USD'
-          ? 'US$'
-          : '$';
-  return `${prefix}${Math.round(sample.price).toLocaleString('en-US')}`;
-}
 
 function formatSampleDimensions(width: number, height: number) {
   const widthIn = Math.round(width / 25.4);
@@ -419,56 +399,18 @@ export default async function MemorialTypePage({ params }: PageProps) {
 
             {/* Right Column: Flagship Visual Card */}
             {flagshipProduct && (
-              <div className="day:border-[#e2dad0] day:bg-white day:shadow-xl relative overflow-hidden rounded-sm border border-white/12 bg-[#161513] p-5 shadow-2xl">
-                <Link
-                  href={productDesignerUrl(flagshipProduct.id)}
-                  aria-label={`Customize ${flagshipProduct.displayName} in 3D`}
-                  className="day:border-[#ece5d9] day:bg-[#f6f3ed] relative block aspect-[4/3] w-full overflow-hidden rounded-sm border border-white/10 bg-[#0e0d0c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfac6c]"
-                >
-                  <Image
-                    src={`/webp/products/${flagshipProduct.image}`}
-                    alt={flagshipProduct.displayName}
-                    fill
-                    priority
-                    className="object-contain p-4 transition-transform duration-700 hover:scale-105"
-                    sizes="(max-width: 1024px) 100vw, 500px"
-                  />
-                  <div className="day:border-[#d5c9b7] day:bg-white/90 day:text-[#70521c] absolute top-3 left-3 rounded-full border border-white/20 bg-black/70 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#e8cf94] uppercase backdrop-blur-xs">
-                    {flagshipBadge}
-                  </div>
-                </Link>
-
-                <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                  <div>
-                    <h2 className="day:text-[#1d1a17] font-serif text-lg font-medium text-white sm:text-xl">
-                      {flagshipProduct.displayName}
-                    </h2>
-                    <p className="day:text-[#6a6053] mt-1 text-xs text-white/60">
-                      {PRODUCT_BADGES[flagshipProduct.id]?.highlight ||
-                        flagshipProduct.description}
-                    </p>
-                  </div>
-
-                  {flagshipPrice && (
-                    <div className="text-right">
-                      <span className="day:text-[#7a7063] block text-[11px] uppercase tracking-wider text-white/50">
-                        Starting from
-                      </span>
-                      <span className="day:text-[#1d1a17] font-serif text-xl font-semibold text-[#f0d89f]">
-                        {formatSamplePrice(flagshipPrice)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <Link
-                  href={productDesignerUrl(flagshipProduct.id)}
-                  className="day:border-[#1d1a17] day:bg-[#1d1a17] day:text-white day:hover:bg-[#342e26] day:hover:text-white mt-4 flex min-h-10 w-full items-center justify-center gap-2 rounded-sm border border-[#cfac6c]/60 bg-[#cfac6c]/15 px-4 py-2.5 text-xs font-semibold tracking-wider text-[#f5dfae] uppercase transition-colors hover:bg-[#cfac6c] hover:text-[#14120f]"
-                >
-                  <span>Customize this Style in 3D</span>
-                  <ArrowRightIcon className="size-3.5" />
-                </Link>
-              </div>
+              <MemorialFlagshipCard
+                href={productDesignerUrl(flagshipProduct.id)}
+                name={flagshipProduct.displayName}
+                src={`/webp/products/${flagshipProduct.image}`}
+                badge={flagshipBadge}
+                description={
+                  PRODUCT_BADGES[flagshipProduct.id]?.highlight ||
+                  flagshipProduct.description
+                }
+                price={formatSamplePrice(flagshipPrice)}
+                priority
+              />
             )}
           </div>
         </div>

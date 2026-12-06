@@ -226,11 +226,6 @@ const structuredData = {
 export default function Page() {
   return (
     <>
-      <link
-        rel="preload"
-        as="image"
-        href="/videos/hero-garden-v9-poster.webp"
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

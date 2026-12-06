@@ -1,8 +1,52 @@
 import Link from 'next/link';
-import HomeHeroVideos from './HomeHeroVideos';
 import { SparklesIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { data } from '#/app/_internal/_data';
+import galleryCategories from '#/app/_internal/home-gallery.json';
+import MemorialFlagshipCard from '#/components/MemorialFlagshipCard';
+import { CATEGORY_DETAILS, PRODUCT_BADGES } from '#/lib/memorial-category-details';
+import {
+  formatSamplePrice,
+  memorialTypePages,
+  productDesignerUrl,
+  publicProductName,
+} from '#/lib/memorial-product-pages';
+import { getProductPriceSamples } from '#/lib/server/product-pricing';
+import HomeMemorialCarousel from './HomeMemorialCarousel';
 
-export default function HomeSplash() {
+const flagshipProducts = Object.values(memorialTypePages).flatMap(({ slug }) => {
+  const { flagshipProductId, flagshipBadge } = CATEGORY_DETAILS[slug];
+  const product = data.products.find(({ id }) => id === flagshipProductId);
+  return product ? [{ product, badge: flagshipBadge }] : [];
+});
+
+const galleryImage = galleryCategories.find(({ id }) => id === 'headstones')?.images[0];
+export default async function HomeSplash() {
+  const prices = await getProductPriceSamples(
+    flagshipProducts.map(({ product }) => product.id),
+  );
+  const slides = flagshipProducts.map(({ product, badge }, index) => (
+    <MemorialFlagshipCard
+      key={product.id}
+      href={productDesignerUrl(product.id)}
+      name={publicProductName(product.name)}
+      src={`/webp/products/${product.image}`}
+      badge={badge}
+      description={PRODUCT_BADGES[product.id]?.highlight}
+      price={formatSamplePrice(prices[product.id])}
+      priority={index === 0}
+    />
+  ));
+  if (galleryImage) {
+    slides.push(
+      <MemorialFlagshipCard
+        key="gallery"
+        href="/memorials/gallery"
+        name="Memorial Gallery"
+        src={galleryImage.src}
+        actionLabel="Browse Memorial Gallery"
+      />,
+    );
+  }
   return (
     <section
       aria-labelledby="home-heading"
@@ -51,10 +95,7 @@ export default function HomeSplash() {
             </div>
           </div>
 
-          {/* Right Column: Hero Visual Container */}
-          <div>
-            <HomeHeroVideos />
-          </div>
+          <HomeMemorialCarousel slides={slides} />
         </div>
       </div>
     </section>
