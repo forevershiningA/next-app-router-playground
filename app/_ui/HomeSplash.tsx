@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SparklesIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import MemorialFlagshipCard from '#/components/MemorialFlagshipCard';
+import { getDesignerProductStepHref } from '#/lib/designer-product-routes';
 import {
   featuredHeadstoneShapeHref,
   featuredHeadstoneShapes,
@@ -8,16 +9,72 @@ import {
 import HomeMemorialCarousel from './HomeMemorialCarousel';
 
 export default function HomeSplash() {
-  const slides = featuredHeadstoneShapes.map(({ id, label, studioRender }, index) => (
+  const slides = featuredHeadstoneShapes.map(
+    ({ id, label, studioRender, studioProductId = '4', studioDescription }, index) => (
+      <MemorialFlagshipCard
+        key={id}
+        href={featuredHeadstoneShapeHref(studioProductId, id)}
+        name={label}
+        src={`/visuals/home-headstone-shapes/${studioRender}`}
+        description={studioDescription}
+        imageFillsFrame
+        priority={index === 0}
+      />
+    ),
+  );
+  slides.splice(
+    1,
+    0,
     <MemorialFlagshipCard
-      key={id}
-      href={featuredHeadstoneShapeHref('4', id)}
-      name={label}
-      src={`/visuals/home-headstone-shapes/${studioRender}`}
+      key="bronze-plaque"
+      href={getDesignerProductStepHref('select-shape', '5')}
+      name="Bronze Plaque"
+      src="/visuals/home-bronze-plaque.webp"
       imageFillsFrame
-      priority={index === 0}
-    />
-  ));
+    />,
+  );
+  slides.splice(
+    3,
+    0,
+    <MemorialFlagshipCard
+      key="traditional-engraved-plaque"
+      href={getDesignerProductStepHref('select-shape', '34')}
+      name="Traditional Engraved Plaque"
+      src="/visuals/home-traditional-engraved-plaque.webp"
+      imageFillsFrame
+    />,
+  );
+  slides.splice(
+    5,
+    0,
+    <MemorialFlagshipCard
+      key="laser-etched-black-granite-plaque"
+      href={getDesignerProductStepHref('select-shape', '30')}
+      name="Laser-Etched Black Granite Plaque"
+      src="/visuals/home-laser-etched-black-granite-plaque.webp"
+      imageFillsFrame
+    />,
+  );
+  slides.splice(
+    7,
+    0,
+    <MemorialFlagshipCard
+      key="full-color-plaque"
+      href={getDesignerProductStepHref('select-shape', '32')}
+      name="Full-color Plaque"
+      src="/visuals/home-full-color-plaque-ocean.webp"
+      imageFillsFrame
+    />,
+  );
+  slides.push(
+    <MemorialFlagshipCard
+      key="stainless-steel-urn"
+      href={getDesignerProductStepHref('select-shape', '2350')}
+      name="Stainless Steel Urn"
+      src="/visuals/home-stainless-steel-urn-ocean-inscribed.webp"
+      imageFillsFrame
+    />,
+  );
   return (
     <section
       aria-labelledby="home-heading"
@@ -40,11 +97,18 @@ export default function HomeSplash() {
               <br className="hidden lg:block" /> or Memorial Plaque
             </h1>
 
-            <p className="day:text-[#5c544a] mt-5 max-w-lg text-base leading-7 text-pretty text-[#bdb3a5] sm:text-lg sm:leading-8">
-              Choose the stone, shape, and inscription. Preview your design in
-              3D, see the price update as you make changes, and save or share it
-              when you’re ready.
-            </p>
+            <div className="day:text-[#5c544a] mt-5 max-w-lg space-y-3 text-base leading-7 text-pretty text-[#bdb3a5] sm:text-lg sm:leading-8">
+              <p>
+                Choose your stone and shape, then add an inscription, motifs,
+                and your own photo. Adjust the dimensions to meet your local
+                cemetery’s requirements.
+              </p>
+              <p>
+                Preview your design in 3D with live pricing. Save or share it,
+                or order your custom headstone or memorial plaque when you’re
+                ready.
+              </p>
+            </div>
 
             {/* Dual Action CTAs */}
             <div className="relative z-20 mt-7 flex w-full flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">

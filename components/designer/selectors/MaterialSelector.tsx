@@ -505,7 +505,7 @@ export default function MaterialSelector({
                 </div>
                 <div className="flex min-h-11 items-center justify-center px-2 py-2">
                   <div
-                    className={`line-clamp-2 text-center font-serif text-xs leading-snug font-normal transition-colors ${
+                    className={`line-clamp-2 text-center font-sans text-xs leading-snug font-medium transition-colors ${
                       isSelected
                         ? 'text-[#f0d89f] day:text-[#9a742f]'
                         : 'text-white/90 group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]'
@@ -978,7 +978,7 @@ export default function MaterialSelector({
                 )}
               </div>
               <div className="flex min-h-11 items-center justify-center px-2 py-2">
-                <div className="line-clamp-2 text-center font-serif text-xs leading-snug font-normal text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]">
+                <div className="line-clamp-2 text-center font-sans text-xs leading-snug font-medium text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]">
                   No Background
                 </div>
               </div>
@@ -999,7 +999,7 @@ export default function MaterialSelector({
                 </div>
               </div>
               <div className="flex min-h-11 items-center justify-center px-2 py-2">
-                <div className="line-clamp-2 text-center font-serif text-xs leading-snug font-normal text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]">
+                <div className="line-clamp-2 text-center font-sans text-xs leading-snug font-medium text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]">
                   Upload Image
                 </div>
               </div>
@@ -1049,7 +1049,7 @@ export default function MaterialSelector({
                 {/* Material Name */}
                 <div className="flex min-h-11 items-center justify-center px-2 py-2">
                   <div
-                    className={`line-clamp-2 text-center font-serif text-xs leading-snug font-normal transition-colors ${
+                    className={`line-clamp-2 text-center font-sans text-xs leading-snug font-medium transition-colors ${
                       isSelected
                         ? 'text-[#f0d89f] day:text-[#9a742f]'
                         : 'text-white/90 group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]'

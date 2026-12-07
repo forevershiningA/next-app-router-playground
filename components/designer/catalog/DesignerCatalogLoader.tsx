@@ -44,7 +44,11 @@ export default function DesignerCatalogLoader() {
     void loadDesignerCatalog()
       .then((options) => {
         if (cancelled) return;
-        setMaterials(options.materials);
+        // These products load their own image backgrounds and color swatches.
+        const { productId: activeProductId } = useHeadstoneStore.getState();
+        if (activeProductId !== '32' && activeProductId !== '2350') {
+          setMaterials(options.materials);
+        }
         setShapes(options.shapes);
         if (!productId) setBorders(options.borders);
       })

@@ -17859,27 +17859,17 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/headstonesdesigner
 - The XML metadata reports the legacy model dimensions as `294 × 307 × 81` (width × height × depth).
 - The binary model contains separate meshes named `border` and `front`. The embedded Haxe executor explicitly stores them as `borderMesh` and `frontMesh`.
 - The `front` mesh is the authoritative legacy reference for the white/enamel face. The current `public/shapes/urns/heart.svg` is only the silhouette source and must not be treated as an exact replacement for the legacy front mesh.
-- The proprietary mesh serialization has been identified but is not yet converted into a reusable SVG/JSON asset. Do not delete `m3d/heart.m3d`; it is the reference needed for a future exact front-mesh extractor.
+- The zlib payload contains embedded 3DS mesh chunks. The front mesh has 114 vertices and 112 triangles. Fitting its boundary to the modern SVG made the steel band visibly narrow on both shoulders near the cleft because the two silhouettes differ.
 
 ### Current Three.js implementation
 
-- `components/three/headstone/UrnEnamelInlay.tsx` renders the urn front inlay from `api.outlinePoints`.
-- Heart uses a fixed-distance parallel edge offset rather than whole-shape scaling. Scaling caused a visibly different border width at the top, left, and right sides.
-- The Heart SVG's tiny three-point flat at the bottom cusp is collapsed to one point before offsetting. This prevents the extra `ShapeGeometry`/earcut triangle at the bottom tip.
-- The top cleft must remain a sharp, straight V-style connection. Do not add a rounded arc there: the legacy `front` reference joins the two offset branches at one point.
+- [heart-urn-enamel-outline.ts](components/three/headstone/heart-urn-enamel-outline.ts) contains a symmetric 18 mm inset of the current SVG at its nominal 302 × 307 mm size. The offset Bézier curves meet at the center axis. `UrnEnamelInlay.tsx` fits those normalized points to the steel silhouette.
 - Other urn shapes continue to use the existing `insetPolygon` + `removeLoops` path. Heart-specific handling is isolated behind the `/heart.svg` check.
 - `components/three/headstone/ShapeSwapper.tsx` passes `shapeUrl` into `UrnEnamelInlay` so the Heart-specific geometry path can be selected safely.
 
 ### Verification
 
-After the latest Heart geometry changes:
-
-```bash
-& .\node_modules\.bin\tsc.cmd --noEmit
-git diff --check
-```
-
-Both commands pass. Browser rendering still needs to be checked after the next local/deployed preview; `screen.png` remains a user-provided visual reference and must not be reverted.
+The local browser check confirmed a mirrored inlay contour and an even steel band around the cleft from the front and from both sides.
 
 ---
 

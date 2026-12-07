@@ -435,7 +435,7 @@ export default function InscriptionEditPanel() {
                       className="h-6 w-6 rounded-md border border-white/20 shadow-sm"
                       style={{ backgroundColor: '#c99d44' }}
                     />
-                    <span className="font-serif text-xs font-normal text-white day:text-[#1a1714]">
+                    <span className="font-sans text-xs font-normal text-white day:text-[#1a1714]">
                       Gold Gilding
                     </span>
                   </button>
@@ -459,7 +459,7 @@ export default function InscriptionEditPanel() {
                       className="h-6 w-6 rounded-md border border-white/20 shadow-sm"
                       style={{ backgroundColor: '#eeeeee' }}
                     />
-                    <span className="font-serif text-xs font-normal text-white day:text-[#1a1714]">
+                    <span className="font-sans text-xs font-normal text-white day:text-[#1a1714]">
                       Silver Gilding
                     </span>
                   </button>

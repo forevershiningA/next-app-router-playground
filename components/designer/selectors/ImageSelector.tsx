@@ -1425,7 +1425,7 @@ export default function ImageSelector({ onImageSelect }: ImageSelectorProps) {
                       />
                     </div>
                     <div className="flex min-h-[58px] items-center justify-center p-2">
-                      <span className="line-clamp-2 text-center font-serif text-xs leading-snug font-normal text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]">
+                      <span className="line-clamp-2 text-center font-sans text-xs leading-snug font-medium text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]">
                         {getImageTypeLabel(imageType.name)}
                       </span>
                     </div>

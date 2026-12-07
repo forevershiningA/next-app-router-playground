@@ -194,7 +194,7 @@ export default function MotifSelectorPanel({
   const categoryPreviewClass =
     'relative aspect-[4/3] w-full overflow-hidden border-b border-white/10 bg-[#0c0b0a] day:border-[#dfd7ca] day:bg-[#f4efe6]';
   const categoryTitleClass =
-    'line-clamp-2 text-center font-serif text-xs font-medium leading-snug text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]';
+    'line-clamp-2 text-center font-sans text-xs font-medium leading-snug text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]';
 
   // Styling tokens for individual motif cards
   const motifCardClass =

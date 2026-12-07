@@ -37,6 +37,13 @@ const blankPreviews: Record<string, string | undefined> = {
   '100': getPreviewSrc('laser-monument-blank'),
   '101': getPreviewSrc('traditional-monument-blank'),
   '124': getPreviewSrc('traditional-blank'),
+  '2350': getPreviewSrc('urn-blank'),
+};
+
+const urnTemplatePreviews: Record<string, string | undefined> = {
+  'one-person': 'urn-one-person',
+  'two-people': 'urn-two-people',
+  family: 'urn-family',
 };
 
 const photoPreviewColours: Record<string, string | undefined> = {
@@ -151,6 +158,8 @@ export default function TemplateSelectionGallery() {
             </button>
             {templates.map((template) => {
               const isSelected = activeTemplateId === template.id;
+              const preview = template.preview ??
+                (productId === '2350' ? urnTemplatePreviews[template.id] : undefined);
               return (
               <button
                 key={template.id}
@@ -172,10 +181,10 @@ export default function TemplateSelectionGallery() {
                     <CheckIcon className="size-3.5 stroke-[2.5]" />
                   </span>
                 )}
-                {template.preview ? (
+                {preview ? (
                   <div className="relative aspect-[16/11] overflow-hidden rounded-lg">
                     <Image
-                      src={getPreviewSrc(template.preview)}
+                      src={getPreviewSrc(preview)}
                       alt=""
                       fill
                       unoptimized
@@ -188,11 +197,11 @@ export default function TemplateSelectionGallery() {
                         className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-dashed border-current p-1 ${
                           template.id === 'photo-tribute'
                             ? `${
-                                template.preview.includes('-monument-')
+                                preview.includes('-monument-')
                                   ? 'top-[37%] size-[8%]'
                                   : 'top-[39%] size-[12%]'
-                              } ${photoPreviewColours[template.preview] ?? 'text-white/90'}`
-                            : `top-[44%] size-[14%] ${photoPreviewColours[template.preview] ?? 'text-white'}`
+                              } ${photoPreviewColours[preview] ?? 'text-white/90'}`
+                            : `top-[44%] size-[14%] ${photoPreviewColours[preview] ?? 'text-white'}`
                         }`}
                       />
                     )}

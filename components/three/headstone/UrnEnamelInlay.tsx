@@ -2,6 +2,7 @@
 import * as React from 'react';
 import * as THREE from 'three';
 import type { HeadstoneAPI } from '#/components/three/headstone/SvgHeadstone';
+import { heartUrnEnamelOutline } from './heart-urn-enamel-outline';
 
 // Stainless steel border width in millimetres
 const BORDER_MM = 20;
@@ -11,31 +12,6 @@ type Props = {
   textureUrl: string | null;
   shapeUrl: string | null;
 };
-
-/** Remove the legacy SVG's tiny three-point flat at the bottom cusp. */
-function collapseHeartBottomCusp(points: THREE.Vector2[]): THREE.Vector2[] {
-  if (points.length < 3) return points;
-  let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity;
-  for (const p of points) {
-    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
-    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-  }
-  const cx = (minX + maxX) / 2;
-  const spanX = maxX - minX;
-  const spanY = maxY - minY;
-  const candidates = points.map((p, i) => i).filter((i) =>
-    Math.abs(points[i].x - cx) < spanX * 0.035 &&
-    points[i].y < minY + spanY * 0.035,
-  );
-  if (candidates.length < 2) return points;
-  const first = Math.min(...candidates);
-  const last = Math.max(...candidates);
-  const tip = new THREE.Vector2(
-    candidates.reduce((sum, i) => sum + points[i].x, 0) / candidates.length,
-    Math.min(...candidates.map((i) => points[i].y)),
-  );
-  return [...points.slice(0, first), tip, ...points.slice(last + 1)];
-}
 
 /**
  * Inset a polygon by `dist` using per-vertex miter-bisector normals.
@@ -63,7 +39,6 @@ function collapseHeartBottomCusp(points: THREE.Vector2[]): THREE.Vector2[] {
 function insetPolygon(
   pts: THREE.Vector2[],
   dist: number,
-  capCentralCleft = false,
 ): THREE.Vector2[] {
   const n = pts.length;
   if (n < 3) return pts;
@@ -84,17 +59,8 @@ function insetPolygon(
   // centroid is always inward, preventing the vertex from being ejected outside
   // the outer shape.
   let cx = 0, cy = 0;
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const p of pts) { cx += p.x; cy += p.y; }
-  for (const p of pts) {
-    minX = Math.min(minX, p.x);
-    maxX = Math.max(maxX, p.x);
-    minY = Math.min(minY, p.y);
-    maxY = Math.max(maxY, p.y);
-  }
   cx /= n; cy /= n;
-  const spanX = Math.max(maxX - minX, 1);
-  const spanY = Math.max(maxY - minY, 1);
 
   const out: THREE.Vector2[] = [];
   for (let i = 0; i < n; i++) {
@@ -133,24 +99,7 @@ function insetPolygon(
     const nx = sx / sl, ny = sy / sl;
     const cosH = nx * n1x + ny * n1y;
 
-    const isCentralHeartCleft =
-      capCentralCleft &&
-      cosH <= 0 &&
-      Math.abs(curr.x - cx) < spanX * 0.12 &&
-      curr.y > minY + spanY * 0.65;
-
-    if (isCentralHeartCleft) {
-      // Keep the legacy front mesh's sharp V, but cap its depth. Intersecting
-      // the two offset edges creates a long reflex miter and the conspicuous
-      // grey wedge seen at the top of the enamel panel.
-      const p1 = new THREE.Vector2(curr.x + n1x * dist, curr.y + n1y * dist);
-      const p2 = new THREE.Vector2(curr.x + n2x * dist, curr.y + n2y * dist);
-      const towardCenter = new THREE.Vector2(cx - curr.x, cy - curr.y);
-      if (towardCenter.lengthSq() > 1e-12) towardCenter.normalize();
-      else towardCenter.set(0, -1);
-      const tip = curr.clone().addScaledVector(towardCenter, dist * 0.55);
-      out.push(p1, tip, p2);
-    } else if (cosH <= 0) {
+    if (cosH <= 0) {
       // Concave (reflex) vertex — bisector points outward.
       // Fall back to n1 offset to prevent self-intersection void.
       out.push(new THREE.Vector2(curr.x + n1x * dist, curr.y + n1y * dist));
@@ -263,9 +212,8 @@ function removeLoops(pts: THREE.Vector2[]): THREE.Vector2[] {
  * Renders a vitreous enamel inlay panel inset from the urn face.
  *
  * Architecture:
- * - Polygon inset: each outline vertex moves inward by BORDER_MM along its
- *   per-vertex normal bisector → uniform visual border on all sides including
- *   the heart notch.
+ * - Heart uses a symmetric inset fitted to the current steel silhouette.
+ * - Other shapes build the inlay by offsetting the outer outline inward.
  * - ShapeGeometry UV normalised to [0,1] (Three.js sets raw coords by default).
  * - MeshBasicMaterial (unlit) with background texture fills the shape.
  * - THREE.TextureLoader (not drei) to support blob: / data: URLs.
@@ -282,8 +230,10 @@ export default function UrnEnamelInlay({ api, textureUrl, shapeUrl }: Props) {
     const pts = api.outlinePoints;
     if (!pts || pts.length < 3) return null;
 
-    let minY = Infinity, maxY = -Infinity;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const p of pts) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
       if (p.y < minY) minY = p.y;
       if (p.y > maxY) maxY = p.y;
     }
@@ -318,19 +268,15 @@ export default function UrnEnamelInlay({ api, textureUrl, shapeUrl }: Props) {
       ));
     }
 
-    // Per-vertex normal inset → equal visual border on every side of the shape.
-    // The heart cleft is concave. An intersection of its two parallel offset
-    // edges is mathematically valid, but produces an exaggerated triangular
-    // miter in the enamel panel. Cap that miter while preserving the sharp V
-    // used by the legacy M3D front mesh.
     const isHeart = shapeUrl?.toLowerCase().endsWith('/heart.svg');
-    const inset = removeLoops(
-      insetPolygon(
-        isHeart ? collapseHeartBottomCusp(sampled) : sampled,
-        borderPU,
-        isHeart,
-      ),
-    );
+    const inset = isHeart
+      ? heartUrnEnamelOutline.map(([x, y]) =>
+          new THREE.Vector2(
+            (minX + maxX) / 2 + x * (maxX - minX),
+            y * outH,
+          ),
+        )
+      : removeLoops(insetPolygon(sampled, borderPU));
 
     const shape = new THREE.Shape(inset);
     const geom = new THREE.ShapeGeometry(shape);

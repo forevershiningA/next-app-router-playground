@@ -236,7 +236,7 @@ export default function Page() {
       >
         Skip to main content
       </a>
-      <MemorialPublicHeader />
+      <MemorialPublicHeader showOfficeContacts />
       <main
         id="main-content"
         className="day:bg-[#f8f6f0] day:text-[#1d1a17] min-h-screen bg-[#0c0b0a] text-white"

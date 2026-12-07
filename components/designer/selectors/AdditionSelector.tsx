@@ -91,7 +91,7 @@ export default function AdditionSelector({ additions }: Props) {
               key={filter.id}
               type="button"
               onClick={() => setCategory(filter.id)}
-              className={`min-w-0 overflow-hidden rounded-lg px-2 py-2 font-serif text-xs font-medium transition-all ${
+              className={`min-w-0 overflow-hidden rounded-lg px-2 py-2 font-sans text-xs font-medium transition-all ${
                 isActive
                   ? 'bg-[#c49a45] text-[#121110] shadow-sm day:bg-[#9a742f] day:text-white'
                   : 'text-white/70 hover:bg-white/[0.06] hover:text-white day:text-[#6a6156] day:hover:bg-white day:hover:text-[#1a1714]'
@@ -150,7 +150,7 @@ export default function AdditionSelector({ additions }: Props) {
                 </div>
                 <div className="flex min-h-[74px] flex-1 flex-col justify-between gap-2 p-3 text-center">
                   <div className="space-y-1">
-                    <span className="block font-serif text-xs font-medium leading-snug break-words text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]">
+                    <span className="block font-sans text-xs font-medium leading-snug break-words text-white transition-colors group-hover:text-[#f0d89f] day:text-[#1a1714] day:group-hover:text-[#9a742f]">
                       {displayName}
                     </span>
                     {dimensions && (

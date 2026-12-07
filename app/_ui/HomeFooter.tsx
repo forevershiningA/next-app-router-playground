@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { australiaContact, northAmericaContact } from '#/lib/public-office-contacts';
 
 export default function HomeFooter() {
   return (
@@ -184,17 +185,17 @@ export default function HomeFooter() {
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="min-w-0">
                   <a
-                    href="tel:+16473880931"
+                    href={northAmericaContact.phoneHref}
                     className="day:text-gray-900 day:hover:text-amber-600 cursor-pointer text-lg font-semibold text-white transition-colors hover:text-[#f3d48f]"
                   >
-                    (+1) 647 388 0931
+                    {northAmericaContact.phone}
                   </a>
                   <p className="day:text-gray-600 mt-2 break-words text-white/70">
                     <a
-                      href="mailto:admin@bronze-plaque.com"
+                      href={`mailto:${northAmericaContact.email}`}
                       className="day:hover:text-amber-600 cursor-pointer break-all transition-colors hover:text-[#f3d48f]"
                     >
-                      admin@bronze-plaque.com
+                      {northAmericaContact.email}
                     </a>
                   </p>
                   <p className="day:text-gray-600 mt-2 leading-relaxed text-white/70">
@@ -205,17 +206,17 @@ export default function HomeFooter() {
                 </div>
                 <div className="day:border-gray-200 min-w-0 border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
                   <a
-                    href="tel:+61861910396"
+                    href={australiaContact.phoneHref}
                     className="day:text-gray-900 day:hover:text-amber-600 cursor-pointer text-lg font-semibold text-white transition-colors hover:text-[#f3d48f]"
                   >
-                    +61 8 6191 0396
+                    {australiaContact.phone}
                   </a>
                   <p className="day:text-gray-600 mt-2 break-words text-white/70">
                     <a
-                      href="mailto:admin@forevershining.com.au"
+                      href={`mailto:${australiaContact.email}`}
                       className="day:hover:text-amber-600 cursor-pointer break-all transition-colors hover:text-[#f3d48f]"
                     >
-                      admin@forevershining.com.au
+                      {australiaContact.email}
                     </a>
                   </p>
                   <p className="day:text-gray-600 mt-2 leading-relaxed text-white/70">

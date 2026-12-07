@@ -195,7 +195,7 @@ export default function SelectMotifsPanel({
                 <span className="font-serif text-sm font-normal text-white day:text-[#1a1714]">
                   Color
                 </span>
-                <span className="font-serif text-xs font-medium text-white/70 day:text-[#6a6156]">
+                <span className="font-sans text-xs font-medium text-white/70 day:text-[#6a6156]">
                   {data.colors.find(
                     (c) =>
                       c.hex.toLowerCase() ===
@@ -237,7 +237,7 @@ export default function SelectMotifsPanel({
                         </svg>
                       )}
                     </span>
-                    <span className="font-serif text-xs font-medium text-white day:text-[#1a1714]">
+                    <span className="font-sans text-xs font-medium text-white day:text-[#1a1714]">
                       Gold Gilding
                     </span>
                   </button>
@@ -273,7 +273,7 @@ export default function SelectMotifsPanel({
                         </svg>
                       )}
                     </span>
-                    <span className="font-serif text-xs font-medium text-white day:text-[#1a1714]">
+                    <span className="font-sans text-xs font-medium text-white day:text-[#1a1714]">
                       Silver Gilding
                     </span>
                   </button>
