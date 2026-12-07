@@ -114,7 +114,7 @@ export function SavedDesignLoader({ designId, onLoad, mlDir = 'forevershining' }
         <p className="mb-2 text-lg font-semibold text-red-600">Failed to Load Design</p>
         <p className="text-sm text-gray-600">{error}</p>
         <button
-          onClick={() => window.location.href = '/seo'}
+          onClick={() => window.location.href = '/designs'}
           className="mt-4 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           Browse Other Designs

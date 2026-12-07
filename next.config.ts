@@ -63,7 +63,7 @@ const nextConfig = (phase: string) => ({
   },
   webpack: (config, { dev }) => {
     const vercelBuild = process.env.VERCEL === '1' && !dev;
-    // Limit concurrent module work and keep cached modules on disk on Vercel.
+    // Limit concurrent module work on Vercel's standard build machines.
     const override = Number(process.env.WEBPACK_PARALLELISM || '');
     config.parallelism =
       Number.isInteger(override) && override > 0
@@ -71,8 +71,9 @@ const nextConfig = (phase: string) => ({
         : vercelBuild
           ? 1
           : config.parallelism;
-    if (vercelBuild && config.cache?.type === 'filesystem') {
-      config.cache.maxMemoryGenerations = 0;
+    if (vercelBuild) {
+      // Avoid retaining and serializing Webpack's persistent compilation cache.
+      config.cache = false;
     }
 
     // Do not trigger file watching / hot recompilation on generated drafts, outputs, or test scripts
@@ -133,6 +134,31 @@ const nextConfig = (phase: string) => ({
         source: '/:path*',
         has: [{ type: 'host', value: 'www.forevershining.org' }],
         destination: 'https://forevershining.org/:path*',
+        permanent: true,
+      },
+      {
+        source: '/select-product/:path+',
+        destination: '/select-product',
+        permanent: true,
+      },
+      {
+        source: '/products/bronze-plaque/:path*',
+        destination: '/memorials/plaques',
+        permanent: true,
+      },
+      {
+        source: '/products/:headstone(laser-etched-black-granite-headstone|traditional-engraved-headstone)/:path*',
+        destination: '/memorials/headstones',
+        permanent: true,
+      },
+      {
+        source: '/products/:path*',
+        destination: '/memorials',
+        permanent: true,
+      },
+      {
+        source: '/seo',
+        destination: '/designs',
         permanent: true,
       },
     ];

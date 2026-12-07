@@ -1,5 +1,4 @@
 import { MetadataRoute } from 'next';
-import { productSEOData } from '#/lib/seo-templates';
 import { memorialTypePages } from '#/lib/memorial-product-pages';
 import {
   getSeoReadyDesigns,
@@ -72,15 +71,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.65,
   }));
 
-  const seoProductPages: MetadataRoute.Sitemap = Object.keys(
-    productSEOData,
-  ).map((productSlug) => ({
-    url: `${BASE_URL}/products/${productSlug}`,
-    lastModified: SITE_LAUNCH_DATE,
-    changeFrequency: 'monthly' as const,
-    priority: 0.7,
-  }));
-
   const memorialTypePagesSitemap: MetadataRoute.Sitemap = Object.keys(
     memorialTypePages,
   ).map((typeSlug) => ({
@@ -144,7 +134,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...staticPages,
     ...guidePages,
-    ...seoProductPages,
     ...memorialTypePagesSitemap,
     ...productPages,
     ...categoryPages,
