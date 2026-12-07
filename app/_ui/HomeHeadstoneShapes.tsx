@@ -3,24 +3,15 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
-import { getDesignerProductStepHref } from '#/lib/designer-product-routes';
+import { featuredHeadstoneShapeHref, featuredHeadstoneShapes } from '#/lib/home-headstone-shapes';
 import {
   BLUE_PEARL_TEXTURE,
   LASER_ETCHED_BLACK_GRANITE_TEXTURE,
   SHAPES_BASE,
 } from '#/lib/headstone-constants';
 
-const featuredShapes = [
-  { id: '38', label: 'Heart-Shaped Headstone', image: 'headstone_27.svg' },
-  { id: '10', label: 'Serpentine-Shaped Headstone', image: 'serpentine.svg' },
-  { id: '55', label: 'Butterfly-Shaped Headstone', image: 'headstone_46.svg' },
-  { id: '56', label: 'Pentagon-Shaped Headstone', image: 'military/pentagon.svg' },
-  { id: '36', label: 'Cross-Shaped Headstone', image: 'headstone_25.svg' },
-];
-
 export default function HomeHeadstoneShapes() {
   const [productId, setProductId] = useState('4');
-  const designerHref = getDesignerProductStepHref('select-shape', productId);
   const textureUrl = productId === '124'
     ? BLUE_PEARL_TEXTURE
     : LASER_ETCHED_BLACK_GRANITE_TEXTURE;
@@ -51,10 +42,10 @@ export default function HomeHeadstoneShapes() {
           </label>
         </div>
         <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
-          {featuredShapes.map(({ id, label, image }) => (
+          {featuredHeadstoneShapes.map(({ id, label, image }) => (
             <li key={id}>
               <Link
-                href={`${designerHref}?shapeId=${id}`}
+                href={featuredHeadstoneShapeHref(productId, id)}
                 prefetch={false}
                 className="group block h-full overflow-hidden rounded-sm border border-white/15 hover:border-[#cfac6c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cfac6c] day:border-[#d5c9b7] day:bg-white day:hover:border-[#8a651f] day:focus-visible:outline-[#8a651f]"
               >

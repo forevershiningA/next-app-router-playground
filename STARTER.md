@@ -1,6 +1,6 @@
 # Next-DYO (Design Your Own) Headstone Application
 
-**Last Updated:** 2026-12-04
+**Last Updated:** 2026-12-06
 
 **Status entry order:** Add new dated status entries immediately after the table of contents, before the existing status entries. Keep status entries in reverse chronological order (newest first); do not append them to the end of this file.
 **Tech Stack:** Next.js 15.5.26, React 19, Three.js, R3F (React Three Fiber), Zustand, TypeScript, Tailwind CSS, PostgreSQL (local PostgreSQL + remote home.pl PostgreSQL), Nodemailer + React Email (email system), Playwright (dev screenshots), **Vitest 4.1.8** (unit tests), **Playwright 1.59.1** (E2E tests)
@@ -170,8 +170,15 @@
 157. [December 2 Designer Templates, Shortcuts, and Element Editors](#current-status-2026-12-02--designer-templates-shortcuts-and-element-editors)
 158. [December 3 Bespoke Designer Templates and Studio UI Polish](#current-status-2026-12-03--bespoke-designer-templates-and-studio-ui-polish)
 159. [December 4 Public SEO, Accessibility, Performance & Pre-Build Audit](#current-status-2026-12-04--public-seo-accessibility-performance--pre-build-audit)
+160. [December 6 Homepage Memorial Carousel and Vercel Build Memory](#current-status-2026-12-06--homepage-memorial-carousel-and-vercel-build-memory)
 
 ---
+
+## Current Status (2026-12-06) — Homepage Memorial Carousel and Vercel Build Memory
+
+- **Homepage hero.** The memorial carousel replaces the hero video and its poster preload. It starts with Headstones, then shows Plaques, Full Monuments, Urns, Pet Memorials, and Memorial Gallery. Product slides share the category pages’ flagship card, including a catalog-based **Starting from** price when available and **Customize this Style in 3D**. The gallery card opens `/memorials/gallery`. All slides share the height of the tallest card at the current viewport width. Left and right arrows wrap through the cards. Automatic rotation runs every 10 seconds when reduced motion is off. [Homepage hero](app/_ui/HomeSplash.tsx) · [Carousel](app/_ui/HomeMemorialCarousel.tsx) · [Shared card](components/MemorialFlagshipCard.tsx)
+- **Vercel build failure and fix.** The 8 GB Standard Build Machine in `iad1` reported a container OOM while compiling `6a8e3d1`. Two local production attempts reached the 4,096 MiB Node.js heap limit. Commit `ac52591a5d` raises the heap limit to 5,120 MiB. On Vercel, Webpack defaults to parallelism of 1, retains its filesystem cache with zero in-memory generations, and keeps the separate build worker disabled. `WEBPACK_PARALLELISM` can override the default. Sentry error reporting remains enabled. Set `SENTRY_BUILD_SOURCEMAPS=1` to re-enable build-time source maps on Vercel. [Build script](package.json) · [Next configuration](next.config.ts)
+- **Verification.** Playwright confirmed that both arrows work and the gallery and Headstones cards have equal heights at 1440 px and 390 px. TypeScript passed. A local production build with `VERCEL=1` and the 5,120 MiB heap completed, generating all 129 pages. It reported Edge Runtime warnings from `jose`. A successful build on Vercel’s 8 GB machine is still unverified.
 
 ## Current Status (2026-12-04) — Public SEO, Accessibility, Performance & Pre-Build Audit
 

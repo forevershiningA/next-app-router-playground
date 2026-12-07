@@ -11,6 +11,7 @@ type Props = {
   price?: string | null;
   actionLabel?: string;
   priority?: boolean;
+  imageFillsFrame?: boolean;
 };
 
 export default function MemorialFlagshipCard({
@@ -22,6 +23,7 @@ export default function MemorialFlagshipCard({
   price,
   actionLabel = 'Customize this Style in 3D',
   priority,
+  imageFillsFrame,
 }: Props) {
   return (
     <div className="day:border-[#e2dad0] day:bg-white day:shadow-xl relative flex h-full flex-col overflow-hidden rounded-sm border border-white/12 bg-[#161513] p-5 shadow-2xl">
@@ -35,7 +37,7 @@ export default function MemorialFlagshipCard({
           alt={name}
           fill
           priority={priority}
-          className="object-contain p-4 transition-transform duration-700 hover:scale-105"
+          className={`transition-transform duration-700 hover:scale-105 ${imageFillsFrame ? 'object-cover' : 'object-contain p-4'}`}
           sizes="(max-width: 1024px) 100vw, 500px"
         />
         {badge && (
