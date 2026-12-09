@@ -29,6 +29,7 @@ export default function HomeSplash() {
       key="bronze-plaque"
       href={getDesignerProductStepHref('select-shape', '5')}
       name="Bronze Plaque"
+      description="Cast bronze plaques with polished natural bronze details, custom-coloured backgrounds and a protective lacquer finish."
       src="/visuals/home-bronze-plaque.webp"
       imageFillsFrame
     />,
@@ -40,6 +41,7 @@ export default function HomeSplash() {
       key="traditional-engraved-plaque"
       href={getDesignerProductStepHref('select-shape', '34')}
       name="Traditional Engraved Plaque"
+      description="Traditionally engraved plaques in a range of durable natural stones and colours, with a finish made to last."
       src="/visuals/home-traditional-engraved-plaque.webp"
       imageFillsFrame
     />,
@@ -51,6 +53,7 @@ export default function HomeSplash() {
       key="laser-etched-black-granite-plaque"
       href={getDesignerProductStepHref('select-shape', '30')}
       name="Laser-Etched Black Granite Plaque"
+      description="Precise laser engraving of intricate images, motifs, logos and photographs on granite surfaces."
       src="/visuals/home-laser-etched-black-granite-plaque.webp"
       imageFillsFrame
     />,
@@ -62,6 +65,7 @@ export default function HomeSplash() {
       key="full-color-plaque"
       href={getDesignerProductStepHref('select-shape', '32')}
       name="Full-color Plaque"
+      description="Full-colour porcelain plaques with kiln-fired designs, combining vibrant colours, durability and long-lasting quality."
       src="/visuals/home-full-color-plaque-ocean.webp"
       imageFillsFrame
     />,
@@ -70,7 +74,8 @@ export default function HomeSplash() {
     <MemorialFlagshipCard
       key="stainless-steel-urn"
       href={getDesignerProductStepHref('select-shape', '2350')}
-      name="Stainless Steel Urn"
+      name="Stainless Steel Inlaid Urn"
+      description="Personalized stainless steel urns with full-colour porcelain inlays featuring intricate images, motifs and photographs."
       src="/visuals/home-stainless-steel-urn-ocean-inscribed.webp"
       imageFillsFrame
     />,

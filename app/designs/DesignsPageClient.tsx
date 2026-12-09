@@ -6,6 +6,7 @@ import { isHiddenDesign } from '#/lib/design-hidden';
 import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import Image from 'next/image';
+import { getDesignThumbnail } from '#/lib/design-studio-images';
 import MobileNavToggle from '#/components/shared/MobileNavToggle';
 import DesignsTreeNav from '#/components/designs/DesignsTreeNav';
 import DesignSmartSearch from '#/components/designs/DesignSmartSearch';
@@ -219,7 +220,7 @@ export default function DesignsPageClient({ initialQuery = '' }: { initialQuery?
                   {/* Thumbnail — v2026-3d regenerated screenshot */}
                   <div className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden">
                     <Image
-                      src={`/screenshots/v2026-3d/${design.id}_small.png`}
+                      src={getDesignThumbnail(design.id)}
                       alt={design.title}
                       fill
                       className="object-cover object-top transition-transform duration-500 group-hover:scale-105"

@@ -33,6 +33,11 @@ const homeGalleryCategories: GalleryCategory[] = visibleGalleryGroups.map(
   }),
 );
 
+const socialTitle = 'Design a Custom Headstone or Memorial Plaque';
+const socialDescription =
+  'Personalize a headstone or memorial plaque with your own inscription, photos and motifs. Preview your design in 3D with live pricing.';
+const socialImage = '/social/forever-shining-home-v1.jpg';
+
 export const metadata: Metadata = {
   title: {
     absolute: 'Custom Headstones & Grave Markers | Forever Shining USA',
@@ -47,28 +52,27 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Custom Headstones & Grave Markers | Forever Shining USA',
-    description:
-      'Design custom headstones, grave markers and memorial plaques online in the USA with live 3D preview and clear pricing.',
+    title: socialTitle,
+    description: socialDescription,
     url: 'https://forevershining.org',
     siteName: 'Forever Shining',
     locale: 'en_US',
     type: 'website',
     images: [
       {
-        url: '/backgrounds/tree-2916763_1920.webp',
-        width: 1920,
-        height: 1139,
-        alt: 'A peaceful memorial landscape by Forever Shining',
+        url: socialImage,
+        type: 'image/jpeg',
+        width: 1200,
+        height: 630,
+        alt: 'Forever Shining’s online design studio beside a finished granite headstone',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Custom Headstones & Grave Markers | Forever Shining USA',
-    description:
-      'Design custom headstones, grave markers and memorial plaques online in the USA with live 3D preview and clear pricing.',
-    images: ['/backgrounds/tree-2916763_1920.webp'],
+    title: socialTitle,
+    description: socialDescription,
+    images: [socialImage],
   },
 };
 

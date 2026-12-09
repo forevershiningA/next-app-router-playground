@@ -6,6 +6,8 @@ import os from 'node:os';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import fixtures from './utils/design-preview-fixtures.cjs';
+import sanitizer from './utils/inscription-sanitizer.js';
+import { writeStudioAssets } from './utils/studio-preview-assets.mjs';
 const { PORTRAIT_PATH, PORTRAIT_SVG, preparePreviewContent } = fixtures;
 const demoPortrait = await sharp(Buffer.from(PORTRAIT_SVG)).png().toBuffer();
 
@@ -28,15 +30,25 @@ const arg = (key) =>
     ?.split('=')
     .slice(1)
     .join('=');
-const ids = arg('ids')?.split(',') ?? pilot.map((design) => design.id);
-if (ids.some((id) => !pilot.some((design) => design.id === id)))
-  throw new Error('Only audited pilot IDs may be rendered');
+const studioQueue = arg('catalog-studio');
+const contentPolicy = studioQueue
+  ? 'catalog-example-inscriptions-and-demo-portrait-v1'
+  : 'synthetic-word-length-and-demo-portrait-v2';
+const hidden = new Set(JSON.parse(await fs.readFile(
+  path.join(root, 'lib/design-hidden-manifest.json'), 'utf8',
+)).map(({ id }) => id));
+const queue = studioQueue
+  ? JSON.parse(await fs.readFile(studioQueue, 'utf8'))
+  : pilot.map((design) => design.id);
+const requested = arg('ids')?.split(',') ?? queue;
+if (requested.some((id) => !queue.includes(id) || !catalog[id]))
+  throw new Error('Unknown ID or design missing from the render queue');
 const base = arg('base') ?? 'http://localhost:3002';
 if (!['localhost', '127.0.0.1'].includes(new URL(base).hostname))
   throw new Error('Candidate rendering requires a local development server');
 const destination = path.join(
   root,
-  'docs/audits/2026-10-16-designs/preview-candidates',
+  studioQueue ? 'tmp/catalog-studio-candidates' : 'docs/audits/2026-10-16-designs/preview-candidates',
 );
 const previousManifest = await fs
   .readFile(path.join(destination, 'manifest.json'), 'utf8')
@@ -45,6 +57,19 @@ const previousManifest = await fs
     if (error.code === 'ENOENT') return { records: [] };
     throw error;
   });
+const currentRecords = previousManifest.records.filter(record => record.contentPolicy === contentPolicy);
+const completed = new Set(currentRecords
+  .filter(record => record.errors.length === 0 && record.images.length === 4)
+  .map(({ id }) => id));
+const attempted = new Set(currentRecords.map(({ id }) => id));
+const limit = arg('limit') === undefined ? Infinity : Number(arg('limit'));
+if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1))
+  throw new Error('Limit must be a positive integer');
+const ids = [...new Set(requested)]
+  .filter(id => !studioQueue || (
+    !hidden.has(id) && !(arg('ids') ? completed : attempted).has(id)
+  ))
+  .slice(0, limit);
 const retainedRecords = previousManifest.records.filter(
   (record) => !ids.includes(record.id),
 );
@@ -119,8 +144,8 @@ try {
     const record = {
       id,
       approval: 'pending',
-      contentPolicy: 'synthetic-word-length-and-demo-portrait-v2',
-      cameraPolicy: 'product-front-bounds-v2',
+      contentPolicy,
+      cameraPolicy: studioQueue ? 'studio-and-front-bounds-v1' : 'product-front-bounds-v2',
       source: source.path,
       runtimeSha256,
       images: [],
@@ -168,7 +193,9 @@ try {
               String(payload.product?.id) !== source.productId
             )
               throw new Error('Source mismatch');
-            preparePreviewContent(payload);
+            preparePreviewContent(payload, studioQueue
+              ? text => sanitizer.sanitizeInscription(text, metadata.category)
+              : undefined);
             await route.fulfill({
               status: 200,
               contentType: 'application/json',
@@ -330,7 +357,7 @@ try {
         .update(sourceBytes)
         .digest('hex');
       record.configurationVersion = source.version;
-      for (const role of ['overview', 'detail']) {
+      for (const role of studioQueue ? ['front', 'studio'] : ['overview', 'detail']) {
         const render = await evaluate(
           ({ role }) => {
             const scene = window.__r3fScene,
@@ -373,14 +400,19 @@ try {
               (radius / Math.sin(Math.min(vertical, horizontal))) * 1.12;
             const direction = camera.position
               .clone()
-              .set(0.08, 0.12, 1)
-              .transformDirection(headstone.matrixWorld);
+              .set(role === 'studio' ? 0.34 : role === 'front' ? 0 : 0.08,
+                role === 'studio' ? 0.14 : role === 'front' ? 0 : 0.12, 1);
+            const studio = role === 'front' || role === 'studio';
+            const rotation = studio ? headstone.getWorldQuaternion(camera.quaternion.clone()) : null;
+            if (rotation) direction.applyQuaternion(rotation);
+            else direction.transformDirection(headstone.matrixWorld);
             camera.up.copy(
               camera.position
                 .clone()
-                .set(0, 1, 0)
-                .transformDirection(headstone.matrixWorld),
+                .set(0, 1, 0),
             );
+            if (rotation) camera.up.applyQuaternion(rotation);
+            else camera.up.transformDirection(headstone.matrixWorld);
             if (role === 'detail') {
               headstone.geometry.computeBoundingBox();
               headstone.geometry.boundingBox
@@ -411,13 +443,14 @@ try {
                 Math.abs(point.y) > 0.94 ||
                 Math.abs(point.z) > 1,
             );
-            if (role === 'overview' && clipped)
+            if ((studio || role === 'overview') && clipped)
               throw new Error('Product is clipped by the overview camera');
             scene.traverse((object) => {
               if (
                 object.userData?.selectionGeometry ||
                 object.userData?.outlineGeometry ||
-                object.isLineSegments
+                object.isLineSegments ||
+                (studio && ['concrete-foundation', 'foundation-contact-shadow'].includes(object.name))
               )
                 object.visible = false;
             });
@@ -457,6 +490,11 @@ try {
           }
         if (opaque < 1600 * 1200 * 0.01)
           throw new Error('Empty or microscopic render');
+        if (studioQueue) {
+          if (touchesEdge) throw new Error('Rendered project touches the edge');
+          record.images.push(...await writeStudioAssets({ id, role, png, output }));
+          continue;
+        }
         for (const width of [480, 960, 1600]) {
           const filename = id + '-' + role + '-' + width + '.webp';
           const budget = { 480: 50000, 960: 150000, 1600: 300000 }[width];
@@ -501,10 +539,21 @@ try {
       console.log(id + ': ' + error.message);
     } finally {
       await bounded(context.close(), 15000);
-      await bounded(browser.close(), 15000);
-      browser = await launchBrowser();
+      if (!studioQueue) {
+        await bounded(browser.close(), 15000);
+        browser = await launchBrowser();
+      }
     }
-    await fs.writeFile(path.join(output, 'manifest.json'), manifest(records));
+    if (studioQueue) {
+      for (const { filename } of record.images)
+        await fs.rename(path.join(output, filename), path.join(destination, filename))
+          .catch(async error => {
+            if (error.code !== 'EXDEV') throw error;
+            await fs.copyFile(path.join(output, filename), path.join(destination, filename));
+            await fs.unlink(path.join(output, filename));
+          });
+    }
+    await fs.writeFile(path.join(studioQueue ? destination : output, 'manifest.json'), manifest(records));
   }
 } finally {
   await bounded(browser.close(), 15000);

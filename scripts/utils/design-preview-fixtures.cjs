@@ -13,11 +13,11 @@ function demonstrationText(value) {
       '19402020'.repeat(Math.ceil(digits.length / 8)).slice(0, digits.length),
     );
 }
-function preparePreviewContent(payload) {
+function preparePreviewContent(payload, formatText = demonstrationText) {
   if (payload.elements?.logos?.length)
     throw new Error('A reviewed demonstration logo is required');
   for (const inscription of payload.elements?.inscriptions ?? [])
-    inscription.text = demonstrationText(inscription.text ?? '');
+    inscription.text = formatText(inscription.text ?? '');
   for (const photo of payload.elements?.photos ?? [])
     photo.source = {
       url: PORTRAIT_PATH,
@@ -55,7 +55,7 @@ function preparePreviewContent(payload) {
       throw new Error('A reviewed demonstration logo is required');
     for (const key of ['label', 'text'])
       if (typeof item[key] === 'string')
-        item[key] = demonstrationText(item[key]);
+        item[key] = formatText(item[key]);
     if (item.type === 'Photo' || item.type === 'Picture') {
       item.src = PORTRAIT_PATH;
       item.item = PORTRAIT_PATH;

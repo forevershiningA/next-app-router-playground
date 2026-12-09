@@ -11,15 +11,17 @@ export const designDetailActionClass =
 export function DesignDetailImage({
   src,
   title,
+  view = '3D preview',
 }: {
   src: string;
   title: string;
+  view?: string;
 }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
-      alt={`${title} — 3D preview`}
+      alt={`${title} — ${view}`}
       className="h-auto max-h-[34vh] w-auto max-w-full object-contain sm:max-h-[45vh]"
       loading="eager"
     />

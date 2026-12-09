@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import { getDesignThumbnail } from '#/lib/design-studio-images';
 import Link from 'next/link';
 import { ChevronRightIcon } from '@heroicons/react/24/outline';
 
@@ -98,7 +99,7 @@ export default function CategoryDesignGrid({
           >
             <div className="day:border-[#e8e2d7] day:bg-[#f6f3ed] relative aspect-[4/3] overflow-hidden border-b border-white/10 bg-[#0e0d0c]">
               <Image
-                src={`/screenshots/v2026-3d/${design.id}_small.png`}
+                src={getDesignThumbnail(design.id)}
                 alt={`${design.title} ${categoryTitle.toLowerCase()} ${productKind} design preview`}
                 fill
                 priority={index < 3}

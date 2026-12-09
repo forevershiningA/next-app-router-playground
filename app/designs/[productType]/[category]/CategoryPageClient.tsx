@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { getDesignThumbnail } from '#/lib/design-studio-images';
 import type { DesignCategory, SavedDesignMetadata } from '#/lib/saved-designs-data';
 import { isHiddenDesign } from '#/lib/design-hidden';
 import { ChevronRightIcon } from '@heroicons/react/24/outline';
@@ -272,7 +273,7 @@ export default function CategoryPageClient({ productSlug, category }: CategoryPa
                 {/* 3D Preview Image */}
                 <div className="relative bg-gradient-to-b from-slate-50 to-white overflow-hidden">
                   <img
-                    src={`/screenshots/v2026-3d/${design.id}_small.png`}
+                    src={getDesignThumbnail(design.id)}
                     alt={formatDesignTitle(design)}
                     className="w-full h-56 object-contain p-4"
                     loading="lazy"

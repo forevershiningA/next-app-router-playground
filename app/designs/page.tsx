@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import DesignCreatorCredit from '#/components/designs/DesignCreatorCredit';
 import CreatorPublicationArtwork from '#/components/designs/CreatorPublicationArtwork';
 import Image from 'next/image';
+import { getDesignThumbnail } from '#/lib/design-studio-images';
 import Link from 'next/link';
 import {
   ChevronRightIcon,
@@ -305,7 +306,7 @@ export default async function DesignsPage({
                       >
                         <div className="relative aspect-[4/3] bg-[radial-gradient(circle_at_50%_28%,#ffffff_0%,#f4f0e7_52%,#e6e0d3_100%)]">
                           <Image
-                            src={`/screenshots/v2026-3d/${design.id}_small.png`}
+                            src={getDesignThumbnail(design.id)}
                             alt={`${design.title} memorial design preview`}
                             fill
                             className="object-contain p-4"

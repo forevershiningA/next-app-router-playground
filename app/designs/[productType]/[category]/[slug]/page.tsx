@@ -6,6 +6,8 @@ import { getProductFromId } from '#/lib/product-utils';
 import { isDesignIndexable } from '#/lib/design-publication';
 import { isHiddenDesign } from '#/lib/design-hidden';
 import { getDesignPresentation } from '#/lib/design-presentation';
+import { getDesignStudioImages } from '#/lib/design-studio-images';
+import DesignImageGallery, { DesignImageSelection } from '#/components/designs/DesignImageGallery';
 import DesignCreatorCredit from '#/components/designs/DesignCreatorCredit';
 import StartSavedDesignButton from './StartSavedDesignButton';
 import DesignPageClient from './DesignPageClient';
@@ -221,6 +223,8 @@ export async function generateMetadata({
   const canonicalSlug = design.slug; // Use the clean, SEO-friendly slug from metadata
   const currentPath = `/designs/${design.productSlug}/${design.category}/${canonicalSlug}`;
   const canonicalUrl = `${baseUrl}${currentPath}`;
+  const studioImages = getDesignStudioImages(design.id);
+  const socialImage = studioImages?.social ?? `/screenshots/v2026-3d/${design.id}.png`;
 
   return {
     title: seoTitle,
@@ -238,7 +242,8 @@ export async function generateMetadata({
       type: 'website',
       images: [
         {
-          url: `/screenshots/v2026-3d/${design.id}.png`,
+          url: socialImage,
+          ...(studioImages && { type: 'image/jpeg' }),
           width: 1200,
           height: 630,
           alt: `${seoTitle} preview`,
@@ -249,7 +254,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title: seoTitle,
       description,
-      images: [`/screenshots/v2026-3d/${design.id}.png`],
+      images: [socialImage],
     },
     robots: isDesignIndexable(design)
       ? undefined
@@ -350,7 +355,8 @@ export default async function SavedDesignPage({
   // Build canonical URL with clean slug
   const baseUrl = 'https://forevershining.org';
   const canonicalUrl = `${baseUrl}${canonicalPath}`;
-  const previewScreenshotSrc = `/screenshots/v2026-3d/${design.id}.png`;
+  const studioImages = getDesignStudioImages(designId);
+  const previewScreenshotSrc = studioImages?.main ?? `/screenshots/v2026-3d/${designId}.png`;
 
   const editorialTitle = getEditorialTitle(design);
   const formattedH1 = editorialTitle ?? buildDesignSeoTitle({
@@ -413,7 +419,7 @@ export default async function SavedDesignPage({
               ]
             : []),
         ],
-        image: [`${baseUrl}/screenshots/v2026-3d/${design.id}.png`],
+        image: [`${baseUrl}${previewScreenshotSrc}`],
         sku: sku,
         mpn: sku,
         offers: {
@@ -460,8 +466,8 @@ export default async function SavedDesignPage({
       {
         '@type': 'ImageObject',
         '@id': `${canonicalUrl}#image`,
-        url: `${baseUrl}/screenshots/v2026-3d/${design.id}.png`,
-        contentUrl: `${baseUrl}/screenshots/v2026-3d/${design.id}.png`,
+        url: `${baseUrl}${previewScreenshotSrc}`,
+        contentUrl: `${baseUrl}${previewScreenshotSrc}`,
         name: `${productTitle} Preview`,
         description: `Preview of ${formattedH1.toLowerCase()}`,
       },
@@ -524,7 +530,7 @@ export default async function SavedDesignPage({
   };
 
   return (
-    <>
+    <DesignImageSelection key={designId}>
       <DesignViewTracker designId={designId} />
       <a
         href="#main-content"
@@ -598,18 +604,24 @@ export default async function SavedDesignPage({
         </div>
 
         <div className="container mx-auto max-w-7xl px-4 py-8 md:px-8">
-          <div className="mx-auto mb-8 flex justify-center">
-            <div className="relative aspect-[1200/630] w-full max-w-3xl overflow-hidden rounded-lg bg-stone-50 shadow-md">
-              <Image
-                src={previewScreenshotSrc}
-                alt={`${formattedH1} preview`}
-                fill
-                priority
-                className="object-contain"
-                sizes="(max-width: 768px) 100vw, 896px"
-              />
+          {studioImages ? (
+            <div className="mx-auto mb-8 max-w-3xl bg-[#f3f0e8] p-4">
+              <DesignImageGallery images={studioImages} title={formattedH1} />
             </div>
-          </div>
+          ) : (
+            <div className="mx-auto mb-8 flex justify-center">
+              <div className="relative aspect-[1200/630] w-full max-w-3xl overflow-hidden rounded-lg bg-stone-50 shadow-md">
+                <Image
+                  src={previewScreenshotSrc}
+                  alt={`${formattedH1} preview`}
+                  fill
+                  priority
+                  className="object-contain"
+                  sizes="(max-width: 768px) 100vw, 896px"
+                />
+              </div>
+            </div>
+          )}
 
           <section
             aria-labelledby="about-design-heading"
@@ -892,6 +904,6 @@ export default async function SavedDesignPage({
         design={design}
         personalization={presentation.personalization}
       />
-    </>
+    </DesignImageSelection>
   );
 }

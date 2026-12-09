@@ -6,7 +6,7 @@ import DesignDetailAccordion from '#/components/designs/DesignDetailAccordion';
 import DesignDetailPanels from '#/components/designs/DesignDetailPanels';
 import { formatMarketingList, getDesignDetailFeatures, getSimplifiedProductName } from '#/lib/design-detail-features';
 
-import { useEffect, useState, Suspense, useRef, useMemo, useCallback } from 'react';
+import { useEffect, useLayoutEffect, useState, Suspense, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSavedDesign, convertSavedDesignToDYO } from '#/components/projects/SavedDesignLoader';
@@ -32,6 +32,8 @@ import { MotifsData } from '#/motifs_data';
 import DesignContentBlock from '#/components/designs/DesignContentBlock';
 import HomeFooter from '#/app/_ui/HomeFooter';
 import type { CropBounds } from '#/lib/screenshot-crop';
+import { getDesignStudioImages } from '#/lib/design-studio-images';
+import DesignImageGallery from '#/components/designs/DesignImageGallery';
 import { getMotifCategoryName } from '#/lib/motif-translations';
 import './design-detail.css';
 import { logger } from '#/lib/logger';
@@ -1142,6 +1144,7 @@ export default function DesignPageClient({
   personalization,
   design: designMetadata
 }: DesignPageClientProps) {
+  const studioImages = getDesignStudioImages(designId);
   const router = useRouter();
   const [loadingIntoEditor, setLoadingIntoEditor] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1177,12 +1180,6 @@ export default function DesignPageClient({
     };
   }, [designMetadata.preview]);
   
-  // Hide SSR fallback content once client hydrates (hidden, not removed, to avoid React DOM conflicts)
-  useEffect(() => {
-    const el = document.getElementById('design-ssr-content');
-    if (el) el.style.display = 'none';
-  }, []);
-
   useEffect(() => {
     legacyLoadedRef.current = false;
     canonicalStateIdRef.current = null;
@@ -2896,8 +2893,18 @@ export default function DesignPageClient({
         })
     : [];
 
+  const keepStudioFallback = Boolean(studioImages) && (loading || !nameDatabase);
+  useLayoutEffect(() => {
+    if (keepStudioFallback) return;
+    const el = document.getElementById('design-ssr-content');
+    if (!el) return;
+    el.style.display = 'none';
+    return () => { el.style.display = ''; };
+  }, [designId, keepStudioFallback]);
+
   // Wait for both design data and name database to be loaded before rendering
   if (loading || !nameDatabase) {
+    if (keepStudioFallback) return null;
     return (
       <>
         <div className="bg-gradient-to-br from-slate-50 via-white to-slate-100 min-h-screen md:ml-[400px]">
@@ -2947,13 +2954,15 @@ export default function DesignPageClient({
         ]}
         subtitle={`${categoryTitle} · ${simplifiedProductName} ${productTypeDisplay}`}
         credit={<DesignCreatorCredit />}
-        preview={
+        preview={studioImages ? (
+          <DesignImageGallery images={studioImages} title={formattedDesignTitle} />
+        ) : (
           <DesignDetailImage
             src={`/screenshots/v2026-3d/${designId}.png`}
             title={formattedDesignTitle}
           />
-        }
-        imageHref={`/screenshots/v2026-3d/${designId}.png`}
+        )}
+        imageHref={studioImages ? undefined : `/screenshots/v2026-3d/${designId}.png`}
         actions={
           <>
             <button

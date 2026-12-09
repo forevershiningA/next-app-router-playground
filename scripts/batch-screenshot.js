@@ -35,6 +35,7 @@ const { sanitizeInscription } = require('./utils/inscription-sanitizer');
 
 const ROOT = path.resolve(__dirname, '..');
 const DESIGNS_DATA_PATH = path.join(ROOT, 'lib', 'saved-designs-data.json');
+const HIDDEN_DESIGNS_PATH = path.join(ROOT, 'lib', 'design-hidden-manifest.json');
 const DEFAULT_OUTPUT_DIR = path.join(ROOT, 'public', 'screenshots', 'v2026-3d');
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3001';
 const DESIGNER_PATH = '/select-size';
@@ -138,7 +139,9 @@ function loadSavedDesigns() {
 
 function loadDesignIds(opts) {
   const designs = loadSavedDesigns();
-  const allIds = Object.keys(designs);
+  const hidden = JSON.parse(fs.readFileSync(HIDDEN_DESIGNS_PATH, 'utf8'));
+  const hiddenIds = new Set(hidden.map(({ id }) => id));
+  const allIds = Object.keys(designs).filter(id => !hiddenIds.has(id));
 
   let candidates = allIds;
 
