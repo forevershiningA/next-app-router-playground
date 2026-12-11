@@ -19,13 +19,15 @@ const headerMemorialLinks: MemorialTypeSlug[] = [
 
 export default function MemorialPublicHeader({
   activeType,
+  className = '',
 }: {
   activeType?: MemorialTypeSlug | 'gallery' | 'contact' | 'my-account';
+  className?: string;
 }) {
   const showOfficeContacts = activeType !== 'my-account';
 
   return (
-    <header className="day:border-neutral-200 day:bg-white day:text-[#1d1a17] relative z-50 border-b border-white/10 bg-[#141311] text-white transition-colors">
+    <header className={`day:border-neutral-200 day:bg-[var(--public-header-background,white)] day:text-[#1d1a17] relative z-50 border-b border-white/10 bg-[#141311] text-white transition-colors ${className}`}>
       <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:min-h-24 sm:px-6 lg:min-h-28 lg:flex-nowrap lg:px-8 lg:py-1">
         <Link
           href="/"
@@ -97,7 +99,7 @@ export default function MemorialPublicHeader({
             Menu
           </summary>
           <nav
-            className="day:border-neutral-200 day:bg-white day:text-[#1d1a17] absolute top-full right-0 mt-2 flex w-64 flex-col gap-1 rounded-sm border border-white/15 bg-[#171614] p-2 text-white shadow-xl"
+            className="day:border-neutral-200 day:bg-[var(--public-header-background,white)] day:text-[#1d1a17] absolute top-full right-0 mt-2 flex w-64 flex-col gap-1 rounded-sm border border-white/15 bg-[#171614] p-2 text-white shadow-xl"
             aria-label="Memorial product pages"
           >
             <Link
