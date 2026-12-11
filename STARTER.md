@@ -1,6 +1,6 @@
 # Next-DYO (Design Your Own) Headstone Application
 
-**Last Updated:** 2026-12-09
+**Last Updated:** 2026-12-11
 
 **Status entry order:** Add new dated status entries immediately after the table of contents, before the existing status entries. Keep status entries in reverse chronological order (newest first); do not append them to the end of this file.
 **Tech Stack:** Next.js 15.5.26, React 19, Three.js, R3F (React Three Fiber), Zustand, TypeScript, Tailwind CSS, PostgreSQL (local PostgreSQL + remote home.pl PostgreSQL), Nodemailer + React Email (email system), Playwright (dev screenshots), **Vitest 4.1.8** (unit tests), **Playwright 1.59.1** (E2E tests)
@@ -173,8 +173,16 @@
 160. [December 6 Homepage Memorial Carousel and Vercel Build Memory](#current-status-2026-12-06--homepage-memorial-carousel-and-vercel-build-memory)
 161. [December 7 Homepage Renders, Urn Designer, and Legacy Routes](#current-status-2026-12-07--homepage-renders-urn-designer-and-legacy-routes)
 162. [December 9 Design Catalog Studio Renders and Build](#current-status-2026-12-09--design-catalog-studio-renders-and-build)
+163. [December 11 Studio Render Cleanup and Homepage Updates](#current-status-2026-12-11--studio-render-cleanup-and-homepage-updates)
 
 ---
+
+## Current Status (2026-12-11) — Studio Render Cleanup and Homepage Updates
+
+- **Studio render cleanup.** The catalog renderer checks each attachment against its assigned stone surface and hides unsupported motifs, inscriptions, photos, emblems, and additions during the front and angled captures. A resumable scan completed all 2,678 assigned designs with zero scan errors. It flagged 310 designs, and all 1,240 regenerated images were verified after copying them to `public/screenshots/studio/`. Commit `830c0c2e2c` contains the corrected example `1584914887160`. Production delivery of that commit remains unverified. [Surface check](lib/studio-preview-attachments.ts) · [Scan and rerender script](scripts/repair-catalog-studio-attachments.mjs) · [Example image](public/screenshots/studio/1584914887160.webp)
+- **Bronze plaque layout follow-up.** The corrected render for `1660029809716` hides two unsupported elements. The remaining inscriptions are visible in both views. Some still overlap or cross the plaque edge and require a layout correction. [Angled render](public/screenshots/studio/1660029809716.webp) · [Front view](public/screenshots/studio/1660029809716-front.webp)
+- **Homepage carousel and actions.** All ten slides have product-specific titles such as “Personalize Heart-shaped Headstone.” The card uses the outlined “Customize this style in 3D” link, while “Start designing in 3D” remains the primary hero action. “Browse ready designs” has a dark-mode style, and the hero label omits the sparkles icon. The carousel now uses manual arrows with a position counter, and the arrows wrap between the first and last slides. Playwright verified the counter, wraparound, outline in both themes, and all ten title and CTA pairs on mobile. [Homepage hero](app/_ui/HomeSplash.tsx) · [Carousel](app/_ui/HomeMemorialCarousel.tsx) · [Shared card](components/MemorialFlagshipCard.tsx)
+- **Public header.** The homepage, memorial categories, gallery, and Contact show the USA and Canada and Australia office contacts below the benefit icons. My Account omits the contact row. The light header and navigation use `#fafafa` on the homepage and white on the other pages that share the component. Browser checks confirmed both theme styles and the mobile menu. [Public header](components/MemorialPublicHeader.tsx) · [Category navigation](components/MemorialCategoryNav.tsx) · [Homepage](app/page.tsx)
 
 ## Current Status (2026-12-09) — Design Catalog Studio Renders and Build
 

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { SparklesIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import MemorialFlagshipCard from '#/components/MemorialFlagshipCard';
 import { getDesignerProductStepHref } from '#/lib/designer-product-routes';
 import {
@@ -17,6 +17,8 @@ export default function HomeSplash() {
         name={label}
         src={`/visuals/home-headstone-shapes/${studioRender}`}
         description={studioDescription}
+        title={`Personalize ${label.replace('-Shaped', '-shaped')}`}
+        actionVariant="outline"
         imageFillsFrame
         priority={index === 0}
       />
@@ -31,6 +33,8 @@ export default function HomeSplash() {
       name="Bronze Plaque"
       description="Cast bronze plaques with polished natural bronze details, custom-coloured backgrounds and a protective lacquer finish."
       src="/visuals/home-bronze-plaque.webp"
+      title="Design a Bronze Plaque"
+      actionVariant="outline"
       imageFillsFrame
     />,
   );
@@ -43,6 +47,8 @@ export default function HomeSplash() {
       name="Traditional Engraved Plaque"
       description="Traditionally engraved plaques in a range of durable natural stones and colours, with a finish made to last."
       src="/visuals/home-traditional-engraved-plaque.webp"
+      title="Design a Traditionally Engraved Plaque"
+      actionVariant="outline"
       imageFillsFrame
     />,
   );
@@ -55,6 +61,8 @@ export default function HomeSplash() {
       name="Laser-Etched Black Granite Plaque"
       description="Precise laser engraving of intricate images, motifs, logos and photographs on granite surfaces."
       src="/visuals/home-laser-etched-black-granite-plaque.webp"
+      title="Personalize a Laser-etched Granite Plaque"
+      actionVariant="outline"
       imageFillsFrame
     />,
   );
@@ -67,6 +75,8 @@ export default function HomeSplash() {
       name="Full-color Plaque"
       description="Full-colour porcelain plaques with kiln-fired designs, combining vibrant colours, durability and long-lasting quality."
       src="/visuals/home-full-color-plaque-ocean.webp"
+      title="Create a Full-colour Plaque"
+      actionVariant="outline"
       imageFillsFrame
     />,
   );
@@ -77,6 +87,8 @@ export default function HomeSplash() {
       name="Stainless Steel Inlaid Urn"
       description="Personalized stainless steel urns with full-colour porcelain inlays featuring intricate images, motifs and photographs."
       src="/visuals/home-stainless-steel-urn-ocean-inscribed.webp"
+      title="Personalize a Stainless Steel Urn"
+      actionVariant="outline"
       imageFillsFrame
     />,
   );
@@ -90,7 +102,6 @@ export default function HomeSplash() {
           <div className="flex max-w-xl flex-col items-start text-left">
             {/* Category / Craftsmanship pill */}
             <span className="day:border-[#d0c2ad] day:bg-[#e8e0d1] day:text-[#74551d] mb-4 inline-flex items-center gap-1.5 rounded-full border border-[#cfac6c]/40 bg-[#cfac6c]/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#e6cb8b] uppercase">
-              <SparklesIcon className="size-3.5" aria-hidden="true" />
               Handcrafted Precision · 3D Online Studio
             </span>
 
@@ -123,14 +134,14 @@ export default function HomeSplash() {
                 className="day:bg-[#1d1a17] day:text-white day:hover:bg-[#342e26] inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-[#cfac6c] px-6 py-3 text-center text-sm font-semibold tracking-[0.015em] text-[#1d1a17] shadow-sm transition-all hover:bg-[#e0c48c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6f511c]"
                 aria-label="Design your memorial in 3D"
               >
-                <span>Start Designing in 3D</span>
+                <span>Start designing in 3D</span>
                 <ArrowRightIcon className="size-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/designs"
                 className="day:border-[#b8ad9e] day:bg-white day:text-[#1d1a17] day:hover:bg-[#f1ede3] day:focus-visible:outline-[#6f511c] inline-flex min-h-12 items-center justify-center rounded-sm border border-white/35 bg-white/5 px-5 py-3 text-center text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#cfac6c]"
               >
-                Browse Ready Designs
+                Browse ready designs
               </Link>
             </div>
           </div>

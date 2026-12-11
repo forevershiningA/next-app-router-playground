@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
 const controlClass =
@@ -8,26 +8,7 @@ const controlClass =
 
 export default function HomeMemorialCarousel({ slides }: { slides: ReactElement[] }) {
   const [active, setActive] = useState(0);
-  const [autoRotate, setAutoRotate] = useState(false);
   const total = slides.length;
-
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateRotation = () => setAutoRotate(!preference.matches);
-    updateRotation();
-    preference.addEventListener('change', updateRotation);
-    return () => preference.removeEventListener('change', updateRotation);
-  }, []);
-
-  useEffect(() => {
-    if (!autoRotate || total < 2) return;
-
-    const timer = window.setTimeout(
-      () => setActive((index) => (index + 1) % total),
-      10_000,
-    );
-    return () => window.clearTimeout(timer);
-  }, [active, autoRotate, total]);
 
   if (!total) return null;
 
@@ -37,7 +18,7 @@ export default function HomeMemorialCarousel({ slides }: { slides: ReactElement[
       aria-roledescription="carousel"
       className="relative isolate min-w-0"
     >
-      <div className="grid" aria-live={autoRotate ? 'off' : 'polite'}>
+      <div className="grid">
         {slides.map((slide, index) => (
           <div
             key={slide.key}
@@ -66,6 +47,13 @@ export default function HomeMemorialCarousel({ slides }: { slides: ReactElement[
           >
             <ChevronRightIcon className="size-5" aria-hidden="true" />
           </button>
+          <span
+            role="status"
+            className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#171410] px-2.5 py-1 text-xs font-medium text-white tabular-nums"
+          >
+            <span className="sr-only">Style {active + 1} of {total}</span>
+            <span aria-hidden="true">{active + 1} / {total}</span>
+          </span>
         </div>
       )}
     </section>
