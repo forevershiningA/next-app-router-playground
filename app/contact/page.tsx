@@ -246,7 +246,7 @@ export default function ContactPage() {
                   <span className="day:text-[#8a651f] text-xs font-semibold tracking-wider text-[#cfac6c] uppercase">
                     Personalized Guidance
                   </span>
-                  <h2 className="day:text-[#1d1a17] mt-1 font-serif text-2xl font-normal text-white sm:text-3xl">
+                  <h2 id="cemetery-review" className="day:text-[#1d1a17] mt-1 scroll-mt-8 font-serif text-2xl font-normal text-white sm:text-3xl">
                     Request a Consultation or Quote
                   </h2>
                   <p className="day:text-[#5c544a] mt-2 text-sm leading-relaxed text-[#c3bbb0]">

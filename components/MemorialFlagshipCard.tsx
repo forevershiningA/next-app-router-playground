@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
   badge?: string;
   description?: string;
   price?: string | null;
+  priceDetails?: ReactNode;
   actionLabel?: string;
   actionVariant?: 'filled' | 'outline';
   priority?: boolean;
@@ -24,6 +26,7 @@ export default function MemorialFlagshipCard({
   badge,
   description,
   price,
+  priceDetails,
   actionVariant = 'filled',
   actionLabel = actionVariant === 'outline' ? 'Customize this style in 3D' : 'Customize this Style in 3D',
   priority,
@@ -50,6 +53,11 @@ export default function MemorialFlagshipCard({
           </div>
         )}
       </Link>
+      {priceDetails && (
+        <div className="pointer-events-none absolute inset-x-8 top-9 flex justify-center">
+          {priceDetails}
+        </div>
+      )}
 
       <div className="my-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>

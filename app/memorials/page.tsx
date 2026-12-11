@@ -167,6 +167,12 @@ export default function MemorialsIndexPage() {
               <p className="day:text-[#625a51] mt-4 text-base font-light leading-relaxed text-[#c3bbb0] sm:text-lg">
                 Explore our range of personalized memorials. Choose a category below to browse styles, compare materials, read cemetery guidelines and design online with live 3D preview.
               </p>
+              <Link
+                href="/memorials/cemetery-requirements"
+                className="day:text-[#74551d] mt-4 inline-block font-medium text-[#ecd39b] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                View cemetery requirements and dimensions
+              </Link>
             </header>
           </div>
         </section>

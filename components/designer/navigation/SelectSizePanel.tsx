@@ -16,6 +16,8 @@ import { FixedPlaqueSizeControl } from '#/components/designer/navigation/FixedPl
 import { SizeTargetSelector } from '#/components/designer/navigation/SizeTargetSelector';
 import { useSizeAdjustmentControls } from '#/components/designer/navigation/useSizeAdjustmentControls';
 import StandardSizePresets from '#/components/designer/navigation/StandardSizePresets';
+import CemeterySizeReference from '#/components/designer/navigation/CemeterySizeReference';
+import type { CemeteryDimensions } from '#/lib/cemetery-requirements';
 
 type SelectSizePanelProps = {
   isPlaque: boolean;
@@ -42,6 +44,7 @@ export default function SelectSizePanel({
   );
   const lengthUnit = getLengthUnitLabel(unitSystem);
   const catalog = useHeadstoneStore((s) => s.catalog);
+  const isLoading = useHeadstoneStore((s) => s.loading || s.baseSwapping);
   const editingObject = useHeadstoneStore((s) => s.editingObject);
   const setEditingObject = useHeadstoneStore((s) => s.setEditingObject);
   const setSelected = useHeadstoneStore((s) => s.setSelected);
@@ -195,6 +198,33 @@ export default function SelectSizePanel({
     }
   };
 
+  const canApplyCemeteryDimensions = ({ widthMm, heightMm, thicknessMm, product }: CemeteryDimensions) => {
+    const state = useHeadstoneStore.getState();
+    const productId = catalog?.product?.id;
+    const matchesProduct = product === 'upright'
+      ? productId === '124' && headstoneStyle === 'upright'
+      : product === 'bronze-plaque'
+        ? productId === '5'
+        : productId === '5' || productId === '34';
+
+    return !isLoading && editingObject === 'headstone' && matchesProduct &&
+      widthMm >= Math.max(minWidth, state.minWidthMm) &&
+      widthMm <= Math.min(maxWidth, state.maxWidthMm) &&
+      heightMm >= Math.max(minHeight, state.minHeightMm) &&
+      heightMm <= Math.min(maxHeight, state.maxHeightMm) &&
+      (thicknessMm === undefined ||
+        (thicknessMm >= Math.max(minThickness, state.minThicknessMm) &&
+          thicknessMm <= Math.min(maxThickness, state.maxThicknessMm)));
+  };
+
+  const applyCemeteryDimensions = (dimensions: CemeteryDimensions) => {
+    setWidthMm(dimensions.widthMm);
+    setHeightMm(dimensions.heightMm);
+    if (dimensions.thicknessMm !== undefined) {
+      setCurrentHeadstoneThickness(dimensions.thicknessMm);
+    }
+  };
+
   const dimensionCardClass =
     'p-2.5 transition-colors md:min-h-0 md:p-3';
   const dimensionHeaderClass =
@@ -265,6 +295,13 @@ export default function SelectSizePanel({
         (editingObject === 'headstone' || editingObject === 'base') && (
           <StandardSizePresets target={editingObject} />
         )}
+
+      {!isSizeAdjustmentCompact && (
+        <CemeterySizeReference
+          canApply={canApplyCemeteryDimensions}
+          apply={applyCemeteryDimensions}
+        />
+      )}
 
       {/* Fixed size slider for Full Colour Plaque (product 32) */}
       {catalog?.product?.id === '32' &&

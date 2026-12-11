@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [
+    { url: `${BASE_URL}/memorials/cemetery-requirements`, changeFrequency: 'monthly', priority: 0.65 },
     { url: `${BASE_URL}/contact`, changeFrequency: 'monthly', priority: 0.5 },
     {
       url: `${BASE_URL}/memorials/gallery`,
@@ -61,7 +62,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const guidePages: MetadataRoute.Sitemap = [
     'buying-guide',
-    'cemetery-regulations',
     'design-your-own',
     'pricing',
   ].map((slug) => ({

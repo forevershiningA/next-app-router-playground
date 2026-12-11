@@ -2,13 +2,24 @@ import Link from 'next/link';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import MemorialFlagshipCard from '#/components/MemorialFlagshipCard';
 import { getDesignerProductStepHref } from '#/lib/designer-product-routes';
+import { getProductPriceSamples } from '#/lib/server/product-pricing';
 import {
   featuredHeadstoneShapeHref,
   featuredHeadstoneShapes,
 } from '#/lib/home-headstone-shapes';
 import HomeMemorialCarousel from './HomeMemorialCarousel';
+import HomeMemorialPrice from './HomeMemorialPrice';
 
-export default function HomeSplash() {
+export default async function HomeSplash() {
+  const prices = await getProductPriceSamples([
+    ...new Set(featuredHeadstoneShapes.map(({ studioProductId = '4' }) => studioProductId)),
+    '5', '34', '30', '32', '2350',
+  ]);
+  const priceDetails = (productId: string) => {
+    const sample = prices[productId];
+    return sample ? <HomeMemorialPrice sample={sample} /> : null;
+  };
+
   const slides = featuredHeadstoneShapes.map(
     ({ id, label, studioRender, studioProductId = '4', studioDescription }, index) => (
       <MemorialFlagshipCard
@@ -19,6 +30,7 @@ export default function HomeSplash() {
         description={studioDescription}
         title={`Personalize ${label.replace('-Shaped', '-shaped')}`}
         actionVariant="outline"
+        priceDetails={priceDetails(studioProductId)}
         imageFillsFrame
         priority={index === 0}
       />
@@ -34,6 +46,7 @@ export default function HomeSplash() {
       description="Cast bronze plaques with polished natural bronze details, custom-coloured backgrounds and a protective lacquer finish."
       src="/visuals/home-bronze-plaque.webp"
       title="Design a Bronze Plaque"
+      priceDetails={priceDetails('5')}
       actionVariant="outline"
       imageFillsFrame
     />,
@@ -48,6 +61,7 @@ export default function HomeSplash() {
       description="Traditionally engraved plaques in a range of durable natural stones and colours, with a finish made to last."
       src="/visuals/home-traditional-engraved-plaque.webp"
       title="Design a Traditionally Engraved Plaque"
+      priceDetails={priceDetails('34')}
       actionVariant="outline"
       imageFillsFrame
     />,
@@ -62,6 +76,7 @@ export default function HomeSplash() {
       description="Precise laser engraving of intricate images, motifs, logos and photographs on granite surfaces."
       src="/visuals/home-laser-etched-black-granite-plaque.webp"
       title="Personalize a Laser-etched Granite Plaque"
+      priceDetails={priceDetails('30')}
       actionVariant="outline"
       imageFillsFrame
     />,
@@ -76,6 +91,7 @@ export default function HomeSplash() {
       description="Full-colour porcelain plaques with kiln-fired designs, combining vibrant colours, durability and long-lasting quality."
       src="/visuals/home-full-color-plaque-ocean.webp"
       title="Create a Full-colour Plaque"
+      priceDetails={priceDetails('32')}
       actionVariant="outline"
       imageFillsFrame
     />,
@@ -88,6 +104,7 @@ export default function HomeSplash() {
       description="Personalized stainless steel urns with full-colour porcelain inlays featuring intricate images, motifs and photographs."
       src="/visuals/home-stainless-steel-urn-ocean-inscribed.webp"
       title="Personalize a Stainless Steel Urn"
+      priceDetails={priceDetails('2350')}
       actionVariant="outline"
       imageFillsFrame
     />,
@@ -116,8 +133,13 @@ export default function HomeSplash() {
             <div className="day:text-[#5c544a] mt-5 max-w-lg space-y-3 text-base leading-7 text-pretty text-[#bdb3a5] sm:text-lg sm:leading-8">
               <p>
                 Choose your stone and shape, then add an inscription, motifs,
-                and your own photo. Adjust the dimensions to meet your local
-                cemetery’s requirements.
+                and your own photo. Adjust the dimensions to meet your{' '}
+                <Link
+                  href="/memorials/cemetery-requirements"
+                  className="day:text-[#74551d] font-medium text-[#e6cb8b] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+                >
+                  local cemetery’s requirements
+                </Link>.
               </p>
               <p>
                 Preview your design in 3D with live pricing. Save or share it,

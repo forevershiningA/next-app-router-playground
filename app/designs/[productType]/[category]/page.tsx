@@ -439,7 +439,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 Pricing Guide
               </Link>
               <Link
-                href="/designs/guide/cemetery-regulations"
+                href="/memorials/cemetery-requirements"
                 className="day:text-[#74551d] day:hover:text-[#1d1a17] font-medium text-[#e6cb8b] underline underline-offset-4 transition-colors hover:text-white"
               >
                 Cemetery Regulations

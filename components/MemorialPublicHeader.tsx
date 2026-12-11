@@ -21,7 +21,7 @@ export default function MemorialPublicHeader({
   activeType,
   className = '',
 }: {
-  activeType?: MemorialTypeSlug | 'gallery' | 'contact' | 'my-account';
+  activeType?: MemorialTypeSlug | 'gallery' | 'contact' | 'guide' | 'my-account';
   className?: string;
 }) {
   const showOfficeContacts = activeType !== 'my-account';

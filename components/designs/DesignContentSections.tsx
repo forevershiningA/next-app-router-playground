@@ -324,7 +324,7 @@ export default function DesignContentSections({
             </Link>
 
             <Link
-              href="/designs/guide/cemetery-regulations"
+              href="/memorials/cemetery-requirements"
               className="group flex items-start gap-4 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-slate-300 hover:shadow-md"
             >
               <ResourceIcon icon={BuildingOffice2Icon} />

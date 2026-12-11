@@ -736,7 +736,7 @@ export default async function DesignsPage({
               {[
                 ['Buying Guide', '/designs/guide/buying-guide'],
                 ['Pricing Guide', '/designs/guide/pricing'],
-                ['Cemetery Regulations', '/designs/guide/cemetery-regulations'],
+                ['Cemetery Regulations', '/memorials/cemetery-requirements'],
                 ['Design Your Own', '/designs/guide/design-your-own'],
               ].map(([label, href]) => (
                 <Link

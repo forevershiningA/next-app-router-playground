@@ -161,6 +161,11 @@ const nextConfig = (phase: string) => ({
         destination: '/designs',
         permanent: true,
       },
+      {
+        source: '/designs/guide/cemetery-regulations',
+        destination: '/memorials/cemetery-requirements',
+        permanent: true,
+      },
     ];
   },
   async headers() {
