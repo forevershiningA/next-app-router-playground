@@ -19,13 +19,13 @@ const headerMemorialLinks: MemorialTypeSlug[] = [
 
 export default function MemorialPublicHeader({
   activeType,
-  showOfficeContacts = false,
 }: {
   activeType?: MemorialTypeSlug | 'gallery' | 'contact' | 'my-account';
-  showOfficeContacts?: boolean;
 }) {
+  const showOfficeContacts = activeType !== 'my-account';
+
   return (
-    <header className="day:border-[#bdb4a6] day:bg-[#eee9df] day:text-[#1d1a17] relative z-50 border-b border-white/10 bg-[#141311] text-white transition-colors">
+    <header className="day:border-neutral-200 day:bg-white day:text-[#1d1a17] relative z-50 border-b border-white/10 bg-[#141311] text-white transition-colors">
       <div className="mx-auto flex min-h-20 max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:min-h-24 sm:px-6 lg:min-h-28 lg:flex-nowrap lg:px-8 lg:py-1">
         <Link
           href="/"
@@ -97,7 +97,7 @@ export default function MemorialPublicHeader({
             Menu
           </summary>
           <nav
-            className="day:border-[#cfc5b7] day:bg-[#f7f4ee] day:text-[#1d1a17] absolute top-full right-0 mt-2 flex w-64 flex-col gap-1 rounded-sm border border-white/15 bg-[#171614] p-2 text-white shadow-xl"
+            className="day:border-neutral-200 day:bg-white day:text-[#1d1a17] absolute top-full right-0 mt-2 flex w-64 flex-col gap-1 rounded-sm border border-white/15 bg-[#171614] p-2 text-white shadow-xl"
             aria-label="Memorial product pages"
           >
             <Link
@@ -105,8 +105,8 @@ export default function MemorialPublicHeader({
               aria-current={activeType === undefined ? 'page' : undefined}
               className={`rounded-sm px-3 py-2 text-sm transition-colors ${
                 activeType === undefined
-                  ? 'day:bg-[#e8dfd0] day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
-                  : 'day:hover:bg-white hover:bg-white/10'
+                  ? 'day:bg-neutral-100 day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
+                  : 'day:hover:bg-neutral-100 hover:bg-white/10'
               }`}
             >
               Home
@@ -120,8 +120,8 @@ export default function MemorialPublicHeader({
                   aria-current={isActive ? 'page' : undefined}
                   className={`rounded-sm px-3 py-2 text-sm transition-colors ${
                     isActive
-                      ? 'day:bg-[#e8dfd0] day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
-                      : 'day:hover:bg-white hover:bg-white/10'
+                      ? 'day:bg-neutral-100 day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
+                      : 'day:hover:bg-neutral-100 hover:bg-white/10'
                   }`}
                 >
                   {memorialTypePages[slug].navLabel}
@@ -133,8 +133,8 @@ export default function MemorialPublicHeader({
               aria-current={activeType === 'gallery' ? 'page' : undefined}
               className={`rounded-sm px-3 py-2 text-sm transition-colors ${
                 activeType === 'gallery'
-                  ? 'day:bg-[#e8dfd0] day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
-                  : 'day:hover:bg-white hover:bg-white/10'
+                  ? 'day:bg-neutral-100 day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
+                  : 'day:hover:bg-neutral-100 hover:bg-white/10'
               }`}
             >
               Gallery
@@ -144,8 +144,8 @@ export default function MemorialPublicHeader({
               aria-current={activeType === 'contact' ? 'page' : undefined}
               className={`rounded-sm px-3 py-2 text-sm transition-colors ${
                 activeType === 'contact'
-                  ? 'day:bg-[#e8dfd0] day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
-                  : 'day:hover:bg-white hover:bg-white/10'
+                  ? 'day:bg-neutral-100 day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
+                  : 'day:hover:bg-neutral-100 hover:bg-white/10'
               }`}
             >
               Contact
@@ -155,8 +155,8 @@ export default function MemorialPublicHeader({
               aria-current={activeType === 'my-account' ? 'page' : undefined}
               className={`rounded-sm px-3 py-2 text-sm transition-colors ${
                 activeType === 'my-account'
-                  ? 'day:bg-[#e8dfd0] day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
-                  : 'day:hover:bg-white hover:bg-white/10'
+                  ? 'day:bg-neutral-100 day:text-[#6f511c] bg-white/10 font-semibold text-[#cfac6c]'
+                  : 'day:hover:bg-neutral-100 hover:bg-white/10'
               }`}
             >
               My Account

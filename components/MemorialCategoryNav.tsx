@@ -24,7 +24,7 @@ export default function MemorialCategoryNav({
   return (
     <nav
       aria-label="Memorial categories"
-      className={`hidden border-y border-white/10 bg-[#121110] transition-colors day:border-[#cfc5b7]/80 day:bg-[#e7e1d5] xl:block ${className}`}
+      className={`hidden border-y border-white/10 bg-[#121110] transition-colors day:border-neutral-200 day:bg-white xl:block ${className}`}
     >
       <div className="mx-auto flex h-11 max-w-7xl items-center justify-center gap-8 px-8 2xl:gap-9">
         {MEMORIAL_LINKS.map((link) => (

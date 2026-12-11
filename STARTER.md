@@ -1,6 +1,6 @@
 # Next-DYO (Design Your Own) Headstone Application
 
-**Last Updated:** 2026-12-06
+**Last Updated:** 2026-12-09
 
 **Status entry order:** Add new dated status entries immediately after the table of contents, before the existing status entries. Keep status entries in reverse chronological order (newest first); do not append them to the end of this file.
 **Tech Stack:** Next.js 15.5.26, React 19, Three.js, R3F (React Three Fiber), Zustand, TypeScript, Tailwind CSS, PostgreSQL (local PostgreSQL + remote home.pl PostgreSQL), Nodemailer + React Email (email system), Playwright (dev screenshots), **Vitest 4.1.8** (unit tests), **Playwright 1.59.1** (E2E tests)
@@ -172,8 +172,15 @@
 159. [December 4 Public SEO, Accessibility, Performance & Pre-Build Audit](#current-status-2026-12-04--public-seo-accessibility-performance--pre-build-audit)
 160. [December 6 Homepage Memorial Carousel and Vercel Build Memory](#current-status-2026-12-06--homepage-memorial-carousel-and-vercel-build-memory)
 161. [December 7 Homepage Renders, Urn Designer, and Legacy Routes](#current-status-2026-12-07--homepage-renders-urn-designer-and-legacy-routes)
+162. [December 9 Design Catalog Studio Renders and Build](#current-status-2026-12-09--design-catalog-studio-renders-and-build)
 
 ---
+
+## Current Status (2026-12-09) — Design Catalog Studio Renders and Build
+
+- **Catalog rollout.** Studio images are assigned to 2,678 design cards. Each set contains an angled render from the 3D designer, a front view, a gallery thumbnail, and a 1200 × 630 social image. The asset check found all 10,712 expected files, totaling about 650 MB. The user confirmed that the build passed. [Studio image manifest](lib/design-studio-ids.json) · [Bulk assignment script](scripts/publish-catalog-studio.ts)
+- **Remaining render queue.** First pass and retries produced 2,669 complete sets from the 2,965 queued designs. The remaining 296 cards use their previous previews. Of these, 234 still have render errors and 62 need source data review. The catalog also hides six confirmed test or empty designs identified during this work. [Candidate renderer](scripts/render-design-preview-candidates.mjs) · [Excluded designs](lib/design-hidden-manifest.json)
+- **Known visual issue in an assigned set.** Bronze plaque `1660029809716` has overlapping inscriptions and text outside the plaque in the angled view. The placement issue was also visible in its previous preview. The new front view shows the plaque without its 16 inscriptions. Keep this design on the follow-up list separately from the 296 cards without a complete set. [Angled render](public/screenshots/studio/1660029809716.webp) · [Front view](public/screenshots/studio/1660029809716-front.webp)
 
 ## Current Status (2026-12-07) — Homepage Renders, Urn Designer, and Legacy Routes
 

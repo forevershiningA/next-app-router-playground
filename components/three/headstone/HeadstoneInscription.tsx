@@ -979,6 +979,7 @@ const HeadstoneInscription = React.forwardRef<THREE.Object3D, Props>(
         ref={groupRef}
         position={groupPosition}
         rotation={groupRotation}
+        userData={{ studioAttachmentSurface: surface }}
         visible={coordinateSpace !== 'mm-center' || !!surfaceBounds || (isBaseSurface && !!baseMesh)}
       >
         {!isLedgerSurface && surfaceBounds && guideProgress > 0.01 ? (

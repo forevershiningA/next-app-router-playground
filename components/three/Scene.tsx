@@ -2,6 +2,10 @@
 import { OrbitControls, Environment, ContactShadows, useTexture, Sparkles } from '@react-three/drei';
 // REMOVED: EffectComposer & DepthOfField (Causing artifacts)
 import * as THREE from 'three';
+import {
+  findUnsupportedStudioAttachments,
+  hideUnsupportedStudioAttachments,
+} from '#/lib/studio-preview-attachments';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import HeadstoneAssembly from './headstone/HeadstoneAssembly';
 import SunRays from './SunRays';
@@ -654,10 +658,16 @@ export default function Scene({
     (window as unknown as Record<string, unknown>).__r3fScene = scene;
     (window as unknown as Record<string, unknown>).__r3fGL = gl;
     (window as unknown as Record<string, unknown>).__r3fCamera = camera;
+    (window as unknown as Record<string, unknown>).__hideUnsupportedStudioAttachments =
+      () => hideUnsupportedStudioAttachments(scene);
+    (window as unknown as Record<string, unknown>).__countUnsupportedStudioAttachments =
+      () => findUnsupportedStudioAttachments(scene).length;
     return () => {
       delete (window as unknown as Record<string, unknown>).__r3fScene;
       delete (window as unknown as Record<string, unknown>).__r3fGL;
       delete (window as unknown as Record<string, unknown>).__r3fCamera;
+      delete (window as unknown as Record<string, unknown>).__hideUnsupportedStudioAttachments;
+      delete (window as unknown as Record<string, unknown>).__countUnsupportedStudioAttachments;
     };
   }, [scene, gl, camera]);
 

@@ -31,6 +31,13 @@ const arg = (key) =>
     .slice(1)
     .join('=');
 const studioQueue = arg('catalog-studio');
+const scanReport = arg('scan-attachments');
+const retryErrors = process.argv.includes('--retry-errors');
+if (scanReport && !studioQueue)
+  throw new Error('Attachment scans require --catalog-studio');
+const workers = Number(arg('workers') ?? 1);
+if (!Number.isSafeInteger(workers) || workers < 1 || (!scanReport && workers !== 1))
+  throw new Error('--workers must be a positive integer and requires --scan-attachments');
 const contentPolicy = studioQueue
   ? 'catalog-example-inscriptions-and-demo-portrait-v1'
   : 'synthetic-word-length-and-demo-portrait-v2';
@@ -57,7 +64,24 @@ const previousManifest = await fs
     if (error.code === 'ENOENT') return { records: [] };
     throw error;
   });
-const currentRecords = previousManifest.records.filter(record => record.contentPolicy === contentPolicy);
+const cameraPolicy = studioQueue ? 'studio-and-front-bounds-v1' : 'product-front-bounds-v2';
+const attachmentPolicy = studioQueue ? 'supported-surface-v1' : undefined;
+const scanRecords = scanReport
+  ? await fs.readFile(scanReport, 'utf8').then(contents =>
+      contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line)),
+    ).catch(error => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    })
+  : [];
+const scanned = new Set(scanRecords
+  .filter(record => record.attachmentPolicy === attachmentPolicy &&
+    record.configurationVersion === sources[record.id]?.version &&
+    !record.errors.length)
+  .map(({ id }) => id));
+const currentRecords = previousManifest.records.filter(record =>
+  record.contentPolicy === contentPolicy && record.attachmentPolicy === attachmentPolicy,
+);
 const completed = new Set(currentRecords
   .filter(record => record.errors.length === 0 && record.images.length === 4)
   .map(({ id }) => id));
@@ -67,7 +91,7 @@ if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1))
   throw new Error('Limit must be a positive integer');
 const ids = [...new Set(requested)]
   .filter(id => !studioQueue || (
-    !hidden.has(id) && !(arg('ids') ? completed : attempted).has(id)
+    !hidden.has(id) && !(scanReport ? scanned : (retryErrors || arg('ids')) ? completed : attempted).has(id)
   ))
   .slice(0, limit);
 const retainedRecords = previousManifest.records.filter(
@@ -84,8 +108,8 @@ const manifest = (records) =>
   ) + '\n';
 // Writing assets into the watched repo during capture can trigger Fast Refresh
 // between HTML and chunk requests. Stage the whole batch outside the repo.
-const output = await fs.mkdtemp(path.join(os.tmpdir(), 'fs-design-previews-'));
-await fs.mkdir(destination, { recursive: true });
+const output = scanReport ? undefined : await fs.mkdtemp(path.join(os.tmpdir(), 'fs-design-previews-'));
+await fs.mkdir(scanReport ? path.dirname(scanReport) : destination, { recursive: true });
 const launchBrowser = () =>
   chromium.launch({
     headless: true,
@@ -137,28 +161,16 @@ async function bounded(promise, milliseconds = 60000) {
     clearTimeout(timer);
   }
 }
-try {
-  for (const id of ids) {
+async function processDesign(id, record) {
     const metadata = catalog[id],
       source = sources[id];
-    const record = {
-      id,
-      approval: 'pending',
-      contentPolicy,
-      cameraPolicy: studioQueue ? 'studio-and-front-bounds-v1' : 'product-front-bounds-v2',
-      source: source.path,
-      runtimeSha256,
-      images: [],
-      errors: [],
-    };
-    records.push(record);
-    if (source.status !== 'source-ready') {
+    if (source?.status !== 'source-ready') {
       record.errors.push('Source requires review');
-      continue;
+      return;
     }
     if (source.elementCounts.logos) {
       record.errors.push('Demonstration photo/logo required before rendering');
-      continue;
+      return;
     }
     const context = await browser.newContext({
       viewport: { width: 1600, height: 1200 },
@@ -292,6 +304,13 @@ try {
         }
         if (stable < 12) throw new Error('Scene did not settle');
       });
+      if (scanReport) {
+        record.hiddenAttachments = await evaluate(() =>
+          window.__countUnsupportedStudioAttachments(),
+        );
+        console.log(id + ': ' + record.hiddenAttachments + ' unsupported attachment(s)');
+        return;
+      }
       record.layout = await evaluate(() => {
         const state = window.__headstoneStore.getState();
         const scene = window.__r3fScene;
@@ -459,12 +478,19 @@ try {
             renderer.setPixelRatio(1);
             renderer.setSize(1600, 1200, false);
             renderer.setClearColor(0, 0);
-            renderer.render(scene, camera);
-            return {
-              png: renderer.domElement.toDataURL('image/png').split(',')[1],
-              bounds: { min: bounds.min.toArray(), max: bounds.max.toArray() },
-              projected: projected.map((p) => p.toArray()),
-            };
+            const restoreAttachments = studio
+              ? window.__hideUnsupportedStudioAttachments()
+              : undefined;
+            try {
+              renderer.render(scene, camera);
+              return {
+                png: renderer.domElement.toDataURL('image/png').split(',')[1],
+                bounds: { min: bounds.min.toArray(), max: bounds.max.toArray() },
+                projected: projected.map((p) => p.toArray()),
+              };
+            } finally {
+              restoreAttachments?.();
+            }
           },
           { role },
         );
@@ -544,7 +570,7 @@ try {
         browser = await launchBrowser();
       }
     }
-    if (studioQueue) {
+    if (studioQueue && !scanReport) {
       for (const { filename } of record.images)
         await fs.rename(path.join(output, filename), path.join(destination, filename))
           .catch(async error => {
@@ -553,13 +579,58 @@ try {
             await fs.unlink(path.join(output, filename));
           });
     }
-    await fs.writeFile(path.join(studioQueue ? destination : output, 'manifest.json'), manifest(records));
+}
+
+async function processQueue(queue) {
+  for (const id of queue) {
+    const record = scanReport
+      ? { id, attachmentPolicy, configurationVersion: sources[id]?.version, errors: [] }
+      : {
+          id,
+          approval: 'pending',
+          contentPolicy,
+          cameraPolicy,
+          attachmentPolicy,
+          source: sources[id]?.path,
+          runtimeSha256,
+          images: [],
+          errors: [],
+        };
+    try {
+      await processDesign(id, record);
+    } catch (error) {
+      if (!scanReport) throw error;
+      record.errors.push(error.message);
+      console.error(id + ': ' + error.message);
+    }
+    if (scanReport) {
+      const line = JSON.stringify(record) + '\n';
+      scanWrite = scanWrite.then(() => scanLog.appendFile(line));
+      await scanWrite;
+    } else {
+      records.push(record);
+      await fs.writeFile(path.join(studioQueue ? destination : output, 'manifest.json'), manifest(records));
+    }
   }
+}
+
+const scanLog = scanReport ? await fs.open(scanReport, 'a') : undefined;
+let scanWrite = Promise.resolve();
+try {
+  const queue = ids.values();
+  const results = await Promise.allSettled(
+    Array.from({ length: Math.min(workers, ids.length) }, () => processQueue(queue)),
+  );
+  const failure = results.find(result => result.status === 'rejected');
+  if (failure) throw failure.reason;
 } finally {
   await bounded(browser.close(), 15000);
-  await fs.writeFile(path.join(output, 'manifest.json'), manifest(records));
-  await fs.cp(output, destination, { recursive: true });
-  for (const filename of await fs.readdir(output))
-    await fs.unlink(path.join(output, filename));
-  await fs.rmdir(output);
+  if (scanLog) await scanLog.close();
+  if (output) {
+    await fs.writeFile(path.join(output, 'manifest.json'), manifest(records));
+    await fs.cp(output, destination, { recursive: true });
+    for (const filename of await fs.readdir(output))
+      await fs.unlink(path.join(output, filename));
+    await fs.rmdir(output);
+  }
 }

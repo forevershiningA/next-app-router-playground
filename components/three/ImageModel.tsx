@@ -791,7 +791,7 @@ export default function ImageModel({
 
   return (
     <group ref={ref} name={`image-${id}`} position={groupPosition} rotation={groupRotation}
-      userData={{ previewImageId: id, previewImageUrl: textureInfo.sourceUrl, previewImagePlaceholder: isPlaceholder }}>
+      userData={{ previewImageId: id, previewImageUrl: textureInfo.sourceUrl, previewImagePlaceholder: isPlaceholder, studioAttachmentSurface: surface }}>
       {!isLedgerSurface && centerGuideProgress > 0.01 && (
         <Line
           points={[
